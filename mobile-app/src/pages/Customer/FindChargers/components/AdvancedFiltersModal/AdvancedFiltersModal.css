@@ -1,0 +1,199 @@
+.pg-afmodal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 8, 20, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.pg-afmodal {
+  background: rgba(8, 18, 38, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  animation: pg-modal-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pg-afmodal__header {
+  padding: 20px 24px;
+  background: rgba(14, 28, 55, 0.65);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pg-afmodal__title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.pg-afmodal__close {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.pg-afmodal__close:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.pg-afmodal__body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pg-afmodal__section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pg-afmodal__label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.pg-afmodal__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pg-afmodal__chip {
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pg-afmodal__chip:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.pg-afmodal__chip--active {
+  background: #39e600;
+  border-color: #39e600;
+  color: #060d19;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(57, 230, 0, 0.35);
+}
+
+.pg-afmodal__toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+.pg-afmodal__toggle-row strong {
+  display: block;
+  font-size: 0.88rem;
+  color: #ffffff;
+}
+
+.pg-afmodal__toggle-row p {
+  font-size: 0.76rem;
+  color: #94a3b8;
+  margin: 2px 0 0 0;
+}
+
+.pg-afmodal__checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #39e600;
+  cursor: pointer;
+}
+
+.pg-afmodal__select {
+  height: 42px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 0 12px;
+  font-size: 0.88rem;
+  color: #ffffff;
+  outline: none;
+}
+
+.pg-afmodal__select option {
+  background: #0b172a;
+  color: #ffffff;
+}
+
+.pg-afmodal__footer {
+  padding: 16px 24px;
+  background: rgba(14, 28, 55, 0.5);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.pg-afmodal__reset {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pg-afmodal__reset:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.pg-afmodal__apply {
+  background: #39e600;
+  border: none;
+  color: #060d19;
+  padding: 9px 22px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(57, 230, 0, 0.35);
+  transition: all 0.15s ease;
+}
+
+.pg-afmodal__apply:hover {
+  background: #44ff00;
+  box-shadow: 0 4px 20px rgba(57, 230, 0, 0.5);
+}

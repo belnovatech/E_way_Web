@@ -1,4 +1,4 @@
-export type UserRole = 'customer' | 'admin';
+export type UserRole = 'customer' | 'admin' | 'super_admin';
 
 export interface User {
   id: string;
@@ -47,7 +47,7 @@ export interface AuthState {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
-  isLoading: boolean;
   pendingPhoneNumber: string | null;
   pendingCountryCode: string;
+  pendingRole: UserRole;
 }

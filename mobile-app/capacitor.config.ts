@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.voltgrid.ev.mobile',
-  appName: 'Voltgrid EV',
+  appName: 'E-way',
   webDir: 'dist',
   server: {
     androidScheme: 'https',
@@ -11,7 +11,7 @@ const config: CapacitorConfig = {
   plugins: {
     StatusBar: {
       style: 'DARK',
-      backgroundColor: '#071B32',
+      backgroundColor: '#030B17',
     },
     Keyboard: {
       resize: 'body',

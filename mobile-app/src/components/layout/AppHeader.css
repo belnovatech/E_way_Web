@@ -1,123 +1,146 @@
-.app-header {
+.eway-mobile-header {
   position: sticky;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 100;
-  background-color: var(--color-bg-primary);
-  border-bottom: 1px solid var(--color-border-subtle);
-  padding-top: var(--safe-area-top);
-  transition: background-color 0.2s ease;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  z-index: 50;
+  background-color: #030b17;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: env(safe-area-inset-top);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 
-.app-header-inner {
-  height: var(--header-height);
+.eway-mobile-header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--space-lg);
-  max-width: 600px;
-  margin: 0 auto;
+  height: 60px;
+  padding: 0 16px;
 }
 
-.app-header-left {
+.eway-mobile-header-left {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  gap: 12px;
 }
 
-.app-header-back-btn {
+.eway-header-back-btn {
   width: 38px;
   height: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-full);
-  background-color: var(--color-surface);
-  color: var(--color-text-white);
-  border: 1px solid var(--color-border);
-  transition: all 0.15s ease;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  transition: background 0.15s;
 }
 
-.app-header-back-btn:active {
-  transform: scale(0.92);
-  background-color: var(--color-surface-hover);
+.eway-header-back-btn:active {
+  background: rgba(255, 255, 255, 0.14);
 }
 
-.app-header-brand {
+.eway-header-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.eway-mobile-brand-group {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  text-decoration: none;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
 }
 
-.app-header-logo {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
-  border-radius: 50%;
-  box-shadow: 0 0 10px rgba(57, 230, 0, 0.3);
-}
-
-.app-header-title {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-white);
-  letter-spacing: -0.3px;
-}
-
-.app-header-title-accent {
-  color: var(--color-neon-green);
-}
-
-.app-header-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.app-header-icon-btn {
-  width: 38px;
-  height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-full);
-  background-color: var(--color-surface);
-  color: var(--color-text-subtle);
-  border: 1px solid var(--color-border);
-  position: relative;
-  transition: all 0.15s ease;
-}
-
-.app-header-icon-btn:active {
-  transform: scale(0.92);
-}
-
-.app-header-badge {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 8px;
-  height: 8px;
-  background-color: var(--color-neon-green);
-  border-radius: 50%;
-  box-shadow: 0 0 8px var(--color-neon-green);
-}
-
-.app-header-avatar {
+.eway-header-logo-wrap {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-neon-green), var(--color-cyan));
-  color: #071B32;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
+  border-radius: 10px;
+  background: #071526;
+  border: 1px solid rgba(163, 230, 53, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--color-bg-primary);
-  box-shadow: 0 0 8px rgba(0, 212, 242, 0.4);
+  overflow: hidden;
+  box-shadow: 0 0 12px rgba(163, 230, 53, 0.2);
+}
+
+.eway-header-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.eway-header-brand-texts {
+  display: flex;
+  flex-direction: column;
+}
+
+.eway-header-brand-title {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  line-height: 1.15;
+}
+
+.eway-header-brand-sub {
+  color: #a3e635;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.eway-header-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eway-header-icon-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  transition: all 0.15s;
+}
+
+.eway-header-icon-btn:active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  transform: scale(0.96);
+}
+
+.eway-header-menu-btn {
+  color: #a3e635;
+  background: rgba(163, 230, 53, 0.08);
+  border-color: rgba(163, 230, 53, 0.2);
+}
+
+.eway-header-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #030b17;
+  padding: 0 3px;
 }

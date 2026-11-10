@@ -1,0 +1,84 @@
+.powergrid-history-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.powergrid-history-filters__tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.powergrid-history-filters__tab {
+  padding: 8px 18px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.powergrid-history-filters__tab:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.powergrid-history-filters__tab--active {
+  background: #39e600;
+  border-color: #39e600;
+  color: #060d19;
+  font-weight: 700;
+  box-shadow: 0 0 14px rgba(57, 230, 0, 0.35);
+}
+
+.powergrid-history-filters__tab--active:hover {
+  background: #44ff00;
+  color: #060d19;
+}
+
+.powergrid-history-filters__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.powergrid-history-filters__filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  color: #94a3b8;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.powergrid-history-filters__filter-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 600px) {
+  .powergrid-history-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .powergrid-history-filters__tabs {
+    overflow-x: auto;
+    padding-bottom: 4px;
+    flex-wrap: nowrap;
+  }
+}

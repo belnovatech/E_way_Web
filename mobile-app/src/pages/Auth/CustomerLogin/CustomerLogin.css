@@ -1,0 +1,222 @@
+/* ==========================================================================
+   CUSTOMER LOGIN — AI GLASSMORPHISM REDESIGN
+   ========================================================================== */
+
+.pg-clogin-page {
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--bg-canvas, #030814);
+  background-image: var(--bg-canvas-gradient, radial-gradient(circle at 50% 0%, #0a1930 0%, #030814 80%));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  box-sizing: border-box;
+}
+
+.pg-clogin-container {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pg-clogin-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.pg-clogin-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(57, 230, 0, 0.12);
+  border: 1px solid rgba(57, 230, 0, 0.3);
+  color: #39e600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  box-shadow: 0 0 20px rgba(57, 230, 0, 0.25);
+}
+
+.pg-clogin-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.pg-clogin-subtitle {
+  font-size: 0.95rem;
+  color: #94a3b8;
+}
+
+/* CARD */
+.pg-clogin-card {
+  width: 100%;
+  background: rgba(11, 23, 44, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 20px;
+  padding: 32px 26px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  margin-bottom: 24px;
+  box-sizing: border-box;
+}
+
+.pg-clogin-error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  font-size: 0.85rem;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.pg-clogin-field {
+  margin-bottom: 20px;
+}
+
+.pg-clogin-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.pg-clogin-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pg-clogin-prefix {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+  user-select: none;
+}
+
+.pg-clogin-input {
+  flex: 1;
+  height: 48px;
+  padding: 0 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.pg-clogin-input::placeholder {
+  color: #64748b;
+}
+
+.pg-clogin-input:focus {
+  border-color: #39e600;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 3px rgba(57, 230, 0, 0.2);
+}
+
+.pg-clogin-btn {
+  width: 100%;
+  height: 48px;
+  background: linear-gradient(135deg, #39e600 0%, #2cb300 100%);
+  color: #030814;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 18px rgba(57, 230, 0, 0.35);
+}
+
+.pg-clogin-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(57, 230, 0, 0.45);
+}
+
+.pg-clogin-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pg-clogin-terms {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.pg-clogin-back-btn {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.pg-clogin-back-btn:hover {
+  color: #ffffff;
+}
+
+.pg-clogin-demo-hint {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  margin-top: 16px;
+}
+
+.pg-clogin-demo-hint strong {
+  color: #39e600;
+}
+
+
+.pg-clogin-quick-demo {
+  margin: -8px 0 18px 0;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.pg-clogin-demo-chip {
+  background: rgba(57, 230, 0, 0.1);
+  border: 1px dashed rgba(57, 230, 0, 0.45);
+  color: #39e600;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.pg-clogin-demo-chip:hover,
+.pg-clogin-demo-chip:active {
+  background: rgba(57, 230, 0, 0.22);
+  border-color: #39e600;
+  transform: translateY(-1px);
+}

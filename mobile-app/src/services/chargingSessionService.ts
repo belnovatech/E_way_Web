@@ -1,16 +1,19 @@
-import { ChargingSession, ChargingSummaryData, ChargerQRPayload } from '../types/charging';
-import { CustomerVehicle, CustomerReservation } from '../types/customer';
-import { walletService } from './walletService';
+import {
+  ChargingSession,
+  ChargingSummaryData,
+  ChargerQRPayload,
+} from '../types/charging';
+import { CustomerReservation, CustomerVehicle } from '../types/customer';
 import { customerService } from './customerService';
+import { authoritativeWalletService } from './walletService';
 
-const SESSION_STORAGE_KEY = 'vg_mob_active_session';
-const SUMMARY_STORAGE_KEY = 'vg_mob_latest_summary';
+const SESSION_STORAGE_KEY = 'vg_active_charging_session';
+const SUMMARY_STORAGE_KEY = 'vg_latest_charging_summary';
 
 type SessionListener = (session: ChargingSession | null) => void;
 
 class ChargingSessionService {
   private activeSession: ChargingSession | null = null;
-  private latestSummary: ChargingSummaryData | null = null;
   private listeners: Set<SessionListener> = new Set();
   private intervalId: number | null = null;
 
@@ -20,17 +23,13 @@ class ChargingSessionService {
 
   private restoreSession() {
     try {
-      const saved = localStorage.getItem(SESSION_STORAGE_KEY) || sessionStorage.getItem(SESSION_STORAGE_KEY);
+      const saved = sessionStorage.getItem(SESSION_STORAGE_KEY);
       if (saved) {
         const parsed: ChargingSession = JSON.parse(saved);
         if (parsed && parsed.status === 'CHARGING') {
           this.activeSession = parsed;
           this.startSimulationTimer();
         }
-      }
-      const sum = localStorage.getItem(SUMMARY_STORAGE_KEY) || sessionStorage.getItem(SUMMARY_STORAGE_KEY);
-      if (sum) {
-        this.latestSummary = JSON.parse(sum);
       }
     } catch {
       this.activeSession = null;
@@ -47,10 +46,8 @@ class ChargingSessionService {
 
   private notify() {
     if (this.activeSession) {
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(this.activeSession));
       sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(this.activeSession));
     } else {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
     }
     this.listeners.forEach((listener) => listener(this.activeSession));
@@ -60,40 +57,49 @@ class ChargingSessionService {
     return this.activeSession;
   }
 
-  public getLatestSummary(): ChargingSummaryData | null {
-    return this.latestSummary;
-  }
-
   public hasActiveSession(): boolean {
     return !!this.activeSession && this.activeSession.status === 'CHARGING';
   }
 
+  /**
+   * Start a new charging session starting strictly from ZERO
+   */
   public async startSession(params: {
     charger: ChargerQRPayload;
     vehicle?: CustomerVehicle;
     reservation?: CustomerReservation;
   }): Promise<ChargingSession> {
+    // Stop any existing session
     this.stopSimulationTimer();
 
+    const profile = await customerService.getProfile();
     const vehicles = await customerService.getVehicles();
-    const selectedVehicle =
-      params.vehicle ||
-      vehicles.find((v) => v.isDefault) ||
-      vehicles[0] || {
+    
+    // Determine vehicle
+    let selectedVehicle = params.vehicle;
+    if (!selectedVehicle && params.reservation?.vehicleName) {
+      selectedVehicle = vehicles.find(
+        (v) => v.name.toLowerCase() === params.reservation?.vehicleName?.toLowerCase() ||
+               v.licensePlate === params.reservation?.vehiclePlate
+      );
+    }
+    if (!selectedVehicle) {
+      selectedVehicle = vehicles.find((v) => v.isDefault) || vehicles[0] || {
         id: 'veh_def',
-        name: 'Tata Nexon EV Max',
+        name: 'Tata Nexon EV',
         model: 'Nexon EV Max',
-        type: 'Car' as const,
-        licensePlate: 'AP 39 AB 1234',
+        type: 'Car',
+        licensePlate: 'AP-39-AB-1234',
         batteryCapacityKWh: 40.5,
-        connector: 'CCS2' as const,
-        batteryPercentage: 24,
+        connector: 'CCS2',
+        batteryPercentage: 22,
         isDefault: true,
         ratePerKWh: 12,
       };
+    }
 
-    const walletBal = walletService.getBalance();
-    const startSoc = selectedVehicle.batteryPercentage || 24;
+    const initialWallet = profile.walletBalance || 1000;
+    const startSoc = selectedVehicle.batteryPercentage || 20;
 
     const newSession: ChargingSession = {
       sessionId: `SES-${Date.now().toString().slice(-6)}`,
@@ -102,7 +108,7 @@ class ChargingSessionService {
       stationId: params.charger.stationId,
       stationName: params.charger.stationName,
       location: params.charger.location,
-      vehicleName: selectedVehicle.name || selectedVehicle.model,
+      vehicleName: selectedVehicle.name || selectedVehicle.model || 'Tata Nexon EV',
       vehiclePlate: selectedVehicle.licensePlate,
       vehicleBatteryCapacityKWh: selectedVehicle.batteryCapacityKWh || 40.5,
       vehicleStartBatteryPercentage: startSoc,
@@ -112,8 +118,8 @@ class ChargingSessionService {
       energyDeliveredKwh: 0,
       durationSeconds: 0,
       currentCost: 0,
-      walletRemaining: walletBal,
-      initialWalletBalance: walletBal,
+      walletRemaining: initialWallet,
+      initialWalletBalance: initialWallet,
       batteryPercentage: startSoc,
       status: 'CHARGING',
       startedAt: new Date().toISOString(),
@@ -129,6 +135,7 @@ class ChargingSessionService {
   private startSimulationTimer() {
     this.stopSimulationTimer();
 
+    // Simulation tick every 1000ms
     this.intervalId = window.setInterval(() => {
       this.tick();
     }, 1000);
@@ -141,110 +148,129 @@ class ChargingSessionService {
     }
   }
 
+  /**
+   * Internal tick to increment charging parameters dynamically
+   */
   private tick() {
     if (!this.activeSession || this.activeSession.status !== 'CHARGING') {
       this.stopSimulationTimer();
       return;
     }
 
-    const cur = this.activeSession;
-    const duration = cur.durationSeconds + 1;
+    const session = { ...this.activeSession };
+    session.durationSeconds += 1;
 
-    // Delivery calculation: powerKw scaled for simulation (fast demonstration rate)
-    // 1 second delivered = (powerKw / 3600) * 8 for responsive demo feedback
-    const speedMultiplier = 12;
-    const energyIncrement = (cur.powerKw / 3600) * speedMultiplier;
-    const energy = Math.round((cur.energyDeliveredKwh + energyIncrement) * 100) / 100;
+    // Realistic demo energy accumulation:
+    // Power (kW) charging dynamic rate with slight random variance
+    // In demo mode: increment energy smoothly so user sees live numbers count up
+    // e.g. ~0.05 to 0.1 kWh per second simulation rate for clear visual progression
+    const baseIncrement = (session.powerKw / 3600) * 1.8; // accelerated demo simulation
+    const variation = (Math.random() * 0.02 - 0.01);
+    const stepEnergy = Math.max(0.01, baseIncrement + variation);
 
-    const cost = Math.round(energy * cur.ratePerKwh * 100) / 100;
-    const remainingWallet = Math.max(0, Math.round((cur.initialWalletBalance - cost) * 100) / 100);
+    session.energyDeliveredKwh = Number((session.energyDeliveredKwh + stepEnergy).toFixed(2));
+    session.currentCost = Number((session.energyDeliveredKwh * session.ratePerKwh).toFixed(2));
+    session.walletRemaining = Math.max(0, Number((session.initialWalletBalance - session.currentCost).toFixed(2)));
 
-    // Battery percentage calculation
-    const addedSoc = (energy / cur.vehicleBatteryCapacityKWh) * 100;
-    const newSoc = Math.min(100, Math.round(cur.vehicleStartBatteryPercentage + addedSoc));
+    // Battery calculation
+    const addedSoc = (session.energyDeliveredKwh / (session.vehicleBatteryCapacityKWh || 40.5)) * 100;
+    session.batteryPercentage = Math.min(100, Math.round(session.vehicleStartBatteryPercentage + addedSoc));
 
-    // Auto-stop conditions: battery reaches 100% or wallet empty
-    if (newSoc >= 100 || (remainingWallet <= 0 && cur.initialWalletBalance > 0)) {
-      this.stopSession();
-      return;
-    }
-
-    this.activeSession = {
-      ...cur,
-      durationSeconds: duration,
-      energyDeliveredKwh: energy,
-      currentCost: cost,
-      walletRemaining: remainingWallet,
-      batteryPercentage: newSoc,
-    };
-
+    this.activeSession = session;
     this.notify();
   }
 
-  public async stopSession(): Promise<ChargingSummaryData> {
+  /**
+   * Stop the active session and generate final summary
+   */
+  public async stopSession(): Promise<ChargingSummaryData | null> {
     this.stopSimulationTimer();
 
     if (!this.activeSession) {
-      if (this.latestSummary) return this.latestSummary;
-      throw new Error('No active charging session to stop.');
+      return this.getLatestSummary();
     }
 
-    const s = this.activeSession;
-    const stoppedAt = new Date().toISOString();
+    const session = { ...this.activeSession };
+    session.status = 'COMPLETED';
+    session.stoppedAt = new Date().toISOString();
 
-    const minutes = Math.floor(s.durationSeconds / 60);
-    const seconds = s.durationSeconds % 60;
-    const durationFormatted = `${minutes}m ${seconds}s`;
+    const hours = Math.floor(session.durationSeconds / 3600);
+    const mins = Math.floor((session.durationSeconds % 3600) / 60);
+    const secs = session.durationSeconds % 60;
+    const durationFormatted =
+      hours > 0
+        ? `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+        : `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
     const summary: ChargingSummaryData = {
-      sessionId: s.sessionId,
-      chargerId: s.chargerId,
-      stationName: s.stationName,
-      location: s.location,
-      vehicleName: s.vehicleName,
-      vehiclePlate: s.vehiclePlate,
-      energyDeliveredKwh: s.energyDeliveredKwh,
-      durationSeconds: s.durationSeconds,
+      sessionId: session.sessionId,
+      chargerId: session.chargerId,
+      stationName: session.stationName,
+      location: session.location,
+      vehicleName: session.vehicleName,
+      vehiclePlate: session.vehiclePlate,
+      energyDeliveredKwh: session.energyDeliveredKwh,
+      durationSeconds: session.durationSeconds,
       durationFormatted,
-      totalCost: s.currentCost,
-      ratePerKwh: s.ratePerKwh,
-      walletRemaining: s.walletRemaining,
-      startedAt: s.startedAt,
-      stoppedAt,
-      finalBatteryPercentage: s.batteryPercentage,
+      totalCost: session.currentCost,
+      ratePerKwh: session.ratePerKwh,
+      walletRemaining: session.walletRemaining,
+      startedAt: session.startedAt,
+      stoppedAt: session.stoppedAt,
+      finalBatteryPercentage: session.batteryPercentage,
     };
 
-    this.latestSummary = summary;
-    localStorage.setItem(SUMMARY_STORAGE_KEY, JSON.stringify(summary));
+    // Save summary to session storage
     sessionStorage.setItem(SUMMARY_STORAGE_KEY, JSON.stringify(summary));
 
-    // Deduct cost from wallet
-    if (s.currentCost > 0) {
-      walletService.debit(s.currentCost, `${s.stationName} · ${s.energyDeliveredKwh} kWh`);
-    }
+    // Deduct cost and save history in customer service
+    try {
+      if (session.currentCost > 0) {
+        await authoritativeWalletService.debitWallet({
+          amountINR: session.currentCost,
+          title: 'Charging Session Completed',
+          description: `${session.stationName} · ${session.energyDeliveredKwh} kWh delivered`,
+          category: 'charging_fee',
+          metadata: {
+            stationName: session.stationName,
+            chargerId: session.chargerId,
+            kwh: session.energyDeliveredKwh,
+            duration: summary.durationFormatted,
+          },
+        });
+      } else {
+        await customerService.updateProfile({ walletBalance: session.walletRemaining });
+      }
 
-    // Add record to customer history
-    await customerService.addChargingHistoryItem({
-      id: `ch-${s.sessionId}`,
-      stationName: s.stationName,
-      city: s.location.split(',')[0],
-      chargerId: s.chargerId,
-      date: 'Just now',
-      startTime: new Date(s.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      endTime: new Date(stoppedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      energyConsumedKWh: s.energyDeliveredKwh,
-      durationMinutes: Math.max(1, Math.round(s.durationSeconds / 60)),
-      ratePerKWh: s.ratePerKwh,
-      totalCostINR: s.currentCost,
-      vehicleName: s.vehicleName,
-      vehiclePlate: s.vehiclePlate,
-      status: 'completed',
-    });
+      if (session.reservationId) {
+        // mark reservation completed
+        const reservations = await customerService.getReservations();
+        const target = reservations.find((r) => r.id === session.reservationId);
+        if (target) {
+          target.status = 'completed';
+        }
+      }
+    } catch {
+      // ignore
+    }
 
     this.activeSession = null;
     this.notify();
 
     return summary;
+  }
+
+  public getLatestSummary(): ChargingSummaryData | null {
+    try {
+      const saved = sessionStorage.getItem(SUMMARY_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  public clearSummary() {
+    sessionStorage.removeItem(SUMMARY_STORAGE_KEY);
   }
 }
 

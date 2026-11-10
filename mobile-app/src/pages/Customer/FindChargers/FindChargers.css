@@ -1,0 +1,139 @@
+/* ==========================================================================
+   FIND CHARGERS SCREEN — MOBILE ARCHITECTURE & AI GLASSMORPHISM
+   ========================================================================== */
+
+.pg-find-page {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Toast Alert */
+.pg-find__toast {
+  position: sticky;
+  top: 14px;
+  z-index: 100;
+  background: rgba(8, 18, 38, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #ffffff;
+  border-left: 4px solid #39e600;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  font-size: 0.85rem;
+  font-weight: 500;
+  animation: pg-toast-slide 0.3s ease-out;
+}
+
+.pg-find__toast-close {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.pg-find__toast-close:hover {
+  color: #ffffff;
+}
+
+/* Main Layout Grid — 2 column on Desktop, Clean 1 Column on Mobile */
+.pg-find__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 440px);
+  gap: 20px;
+  height: calc(100vh - 120px);
+  min-height: 600px;
+}
+
+/* Map Column */
+.pg-find__map-col {
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* Right Panel Column */
+.pg-find__panel-col {
+  height: 100%;
+  min-height: 0;
+}
+
+.pg-find__panel-card {
+  background: rgba(11, 23, 44, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 18px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   MOBILE & TABLET RESPONSIVE LAYOUT (<1024px)
+   Eliminates nested scroll traps; ensures 100% visible, non-clipped cards
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .pg-find__layout {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: auto;
+    min-height: auto;
+  }
+
+  /* Compact, beautifully proportioned responsive map */
+  .pg-find__map-col {
+    height: 210px;
+    min-height: 200px;
+    max-height: 220px;
+    width: 100%;
+    flex-shrink: 0;
+    border-radius: 16px;
+  }
+
+  .pg-find__panel-col {
+    width: 100%;
+    height: auto;
+    flex: none;
+  }
+
+  .pg-find__panel-card {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 14px;
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .pg-find__map-col {
+    height: 200px;
+    min-height: 190px;
+    max-height: 210px;
+  }
+
+  .pg-find__panel-card {
+    padding: 12px;
+  }
+}

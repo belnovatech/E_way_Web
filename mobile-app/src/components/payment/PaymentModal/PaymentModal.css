@@ -1,0 +1,905 @@
+/* ==========================================================================
+   Eway to Your EVs - Redesigned PaymentModal (AI Glassmorphism Theme)
+   ========================================================================== */
+
+.eway-pay-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(3, 8, 20, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+  animation: ewayPayFade 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.eway-pay-container {
+  width: 100%;
+  max-width: 540px;
+  background-color: rgba(8, 18, 38, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: ewayPayScale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Header */
+.eway-pay-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(14, 28, 55, 0.65);
+}
+
+.eway-pay-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.eway-pay-logo-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #0B1B2A;
+  box-shadow: 0 0 12px rgba(57, 230, 0, 0.35);
+  flex-shrink: 0;
+}
+
+.eway-pay-logo-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.eway-pay-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #39e600;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.eway-pay-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.eway-pay-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.eway-pay-security-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  background-color: rgba(57, 230, 0, 0.15);
+  border: 1px solid rgba(57, 230, 0, 0.35);
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #39e600;
+}
+
+.eway-pay-close-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.eway-pay-close-btn:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+/* Content Body */
+.eway-pay-content-body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: calc(85vh - 120px);
+  overflow-y: auto;
+}
+
+/* Amount Section */
+.eway-pay-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.eway-pay-section-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #cbd5e1;
+}
+
+.eway-pay-zero-fee-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #39e600;
+  background-color: rgba(57, 230, 0, 0.15);
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(57, 230, 0, 0.35);
+}
+
+.eway-pay-presets-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.eway-pay-preset-chip {
+  padding: 10px 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+
+.eway-pay-preset-chip:hover {
+  border-color: rgba(56, 189, 248, 0.35);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.eway-pay-preset-chip--active {
+  background: #39e600 !important;
+  color: #060d19 !important;
+  border-color: #39e600 !important;
+  box-shadow: 0 0 12px rgba(57, 230, 0, 0.35);
+}
+
+.eway-pay-custom-box {
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin-top: 8px;
+}
+
+.eway-pay-currency-sign {
+  position: absolute;
+  left: 14px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #39e600;
+}
+
+.eway-pay-custom-input {
+  width: 100%;
+  padding: 11px 14px 11px 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.05);
+  outline: none;
+}
+
+.eway-pay-custom-input:focus {
+  border-color: #39e600;
+  box-shadow: 0 0 0 2px rgba(57, 230, 0, 0.2);
+}
+
+.eway-pay-inline-error {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #ef4444;
+  margin-top: 4px;
+}
+
+/* Cost Breakdown */
+.eway-pay-breakdown-card {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.eway-pay-breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.eway-pay-breakdown-val--free {
+  color: #39e600;
+  font-weight: 700;
+}
+
+.eway-pay-breakdown-row--total {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 6px;
+  margin-top: 2px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.eway-pay-breakdown-val--total {
+  font-size: 1.05rem;
+  color: #39e600;
+}
+
+/* Method Selector Tabs */
+.eway-pay-method-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 8px;
+}
+
+.eway-pay-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.eway-pay-tab-btn:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.eway-pay-tab-btn--active {
+  background-color: rgba(57, 230, 0, 0.15);
+  border-color: rgba(57, 230, 0, 0.35);
+  color: #39e600;
+}
+
+.eway-pay-tab-count {
+  font-size: 0.7rem;
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 1px 6px;
+  border-radius: 9999px;
+  color: #ffffff;
+}
+
+.eway-pay-tab-fast {
+  font-size: 0.65rem;
+  background-color: rgba(57, 230, 0, 0.15);
+  color: #39e600;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* Tab Content */
+.eway-pay-tab-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Saved Items List */
+.eway-pay-saved-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eway-pay-saved-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.eway-pay-saved-item:hover {
+  border-color: rgba(56, 189, 248, 0.35);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.eway-pay-saved-item--selected {
+  border-color: #39e600 !important;
+  background-color: rgba(57, 230, 0, 0.12) !important;
+  box-shadow: 0 0 12px rgba(57, 230, 0, 0.25);
+}
+
+.eway-pay-radio-circle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.eway-pay-saved-item--selected .eway-pay-radio-circle {
+  border-color: #39e600;
+}
+
+.eway-pay-radio-inner {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #39e600;
+}
+
+.eway-pay-saved-icon {
+  font-size: 1.25rem;
+}
+
+.eway-pay-saved-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.eway-pay-saved-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eway-pay-saved-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.eway-pay-default-pill {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #39e600;
+  background-color: rgba(57, 230, 0, 0.15);
+  border: 1px solid rgba(57, 230, 0, 0.35);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.eway-pay-saved-sub {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.eway-pay-cvv-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eway-pay-cvv-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.eway-pay-cvv-input {
+  width: 50px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-size: 0.85rem;
+  text-align: center;
+  outline: none;
+}
+
+.eway-pay-cvv-input:focus {
+  border-color: #39e600;
+}
+
+/* UPI Subnav */
+.eway-pay-upi-subnav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.eway-pay-subnav-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.eway-pay-subnav-btn--active {
+  background-color: #39e600;
+  color: #060d19;
+  border-color: #39e600;
+}
+
+.eway-pay-upi-apps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.eway-pay-upi-app-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.eway-pay-upi-app-btn:hover {
+  border-color: rgba(56, 189, 248, 0.35);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.eway-pay-upi-app-btn--active {
+  border-color: #39e600 !important;
+  background-color: rgba(57, 230, 0, 0.15) !important;
+  box-shadow: 0 0 12px rgba(57, 230, 0, 0.25);
+}
+
+.eway-pay-upi-app-icon {
+  font-size: 1.2rem;
+}
+
+.eway-pay-upi-app-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* QR Box */
+.eway-pay-qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.eway-pay-qr-graphic {
+  background-color: #ffffff;
+  padding: 8px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.eway-pay-qr-desc {
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  margin: 10px 0 4px 0;
+}
+
+.eway-pay-qr-timer {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+/* Card Fields */
+.eway-pay-card-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eway-pay-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.eway-pay-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.eway-pay-input {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 0.92rem;
+  color: #ffffff;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.eway-pay-input:focus {
+  border-color: #39e600;
+  box-shadow: 0 0 0 3px rgba(57, 230, 0, 0.15);
+}
+
+.eway-pay-row {
+  display: flex;
+  gap: 10px;
+}
+
+.eway-pay-col {
+  flex: 1;
+}
+
+.eway-pay-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.eway-pay-checkbox {
+  accent-color: #39e600;
+}
+
+/* Net Banking Grid */
+.eway-pay-nb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.eway-pay-nb-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.eway-pay-nb-card:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.eway-pay-nb-card--active {
+  border-color: #39e600 !important;
+  background-color: rgba(57, 230, 0, 0.15) !important;
+  box-shadow: 0 0 12px rgba(57, 230, 0, 0.25);
+}
+
+.eway-pay-nb-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Footer Action */
+.eway-pay-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.eway-pay-footer-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.eway-pay-net-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+.eway-pay-net-val {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.eway-pay-submit-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  border-radius: 12px;
+  border: none;
+  background: #39e600;
+  color: #060d19;
+  font-size: 0.98rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(57, 230, 0, 0.35);
+  transition: all 0.15s ease;
+}
+
+.eway-pay-submit-btn:hover {
+  background: #44ff00;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(57, 230, 0, 0.5);
+}
+
+.eway-pay-submit-btn--full {
+  width: 100%;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* State Screens: Processing, OTP, Success, Failed */
+.eway-pay-state-screen {
+  padding: 36px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.eway-pay-spinner-large {
+  width: 50px;
+  height: 50px;
+  border: 4px solid rgba(255, 255, 255, 0.1);
+  border-top-color: #39e600;
+  border-radius: 50%;
+  animation: ewaySpin 0.8s linear infinite;
+  margin-bottom: 20px;
+}
+
+.eway-pay-state-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 8px 0;
+}
+
+.eway-pay-state-desc {
+  font-size: 0.88rem;
+  color: #94a3b8;
+  line-height: 1.5;
+  margin: 0 0 16px 0;
+  max-width: 360px;
+}
+
+.eway-pay-security-note-mini {
+  font-size: 0.75rem;
+  color: #39e600;
+  font-weight: 700;
+}
+
+/* OTP Screen */
+.eway-pay-otp-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #39e600;
+  background-color: rgba(57, 230, 0, 0.15);
+  border: 1px solid rgba(57, 230, 0, 0.35);
+  padding: 3px 10px;
+  border-radius: 9999px;
+  margin-bottom: 12px;
+}
+
+.eway-pay-otp-input {
+  width: 180px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 1.5rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+  font-weight: 800;
+  outline: none;
+}
+
+.eway-pay-otp-input:focus {
+  border-color: #39e600;
+  box-shadow: 0 0 12px rgba(57, 230, 0, 0.35);
+}
+
+.eway-pay-otp-timer-row {
+  margin: 12px 0;
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.eway-pay-resend-btn {
+  background: none;
+  border: none;
+  color: #39e600;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* Success Screen */
+.eway-pay-success-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #39e600;
+  color: #060d19;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 900;
+  box-shadow: 0 0 24px rgba(57, 230, 0, 0.5);
+  margin-bottom: 16px;
+}
+
+.eway-pay-receipt-mini {
+  width: 100%;
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 16px 0;
+}
+
+.eway-pay-rec-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.eway-pay-rec-row strong {
+  color: #ffffff;
+}
+
+.eway-pay-rec-row--bal {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 8px;
+  font-size: 0.9rem;
+}
+
+.eway-pay-new-bal {
+  color: #39e600 !important;
+  font-size: 1.1rem;
+}
+
+/* Failed Screen */
+.eway-pay-fail-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: #ef4444;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 900;
+  margin-bottom: 16px;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+}
+
+.eway-pay-failed-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.eway-pay-btn-retry {
+  flex: 1;
+  padding: 11px;
+  border-radius: 10px;
+  border: none;
+  background-color: #39e600;
+  color: #060d19;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.eway-pay-btn-close-sec {
+  padding: 11px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Animations */
+@keyframes ewayPayFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ewayPayScale {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes ewaySpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Responsive adjustments */
+@media (max-width: 540px) {
+  .eway-pay-presets-row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .eway-pay-container {
+    border-radius: 16px;
+    max-height: 94vh;
+  }
+  .eway-pay-header,
+  .eway-pay-content-body {
+    padding: 16px;
+  }
+  .eway-pay-upi-apps-grid,
+  .eway-pay-nb-grid {
+    grid-template-columns: 1fr;
+  }
+}

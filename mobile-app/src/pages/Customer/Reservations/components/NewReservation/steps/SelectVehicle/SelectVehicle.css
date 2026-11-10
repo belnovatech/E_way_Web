@@ -1,0 +1,115 @@
+.pg-step-vehicle {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.pg-step-vehicle__list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pg-step-vehicle__card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 18px 24px;
+  background: rgba(11, 23, 44, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.pg-step-vehicle__card:hover {
+  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(16, 32, 60, 0.82);
+  transform: translateY(-1px);
+}
+
+.pg-step-vehicle__card--selected {
+  border-color: #39e600;
+  box-shadow: 0 0 16px rgba(57, 230, 0, 0.25), 0 4px 18px rgba(0, 0, 0, 0.4);
+  background: rgba(14, 28, 55, 0.88);
+}
+
+.pg-step-vehicle__icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: #38bdf8;
+}
+
+.pg-step-vehicle__card--selected .pg-step-vehicle__icon-wrap {
+  background: rgba(57, 230, 0, 0.15);
+  color: #39e600;
+  border-color: rgba(57, 230, 0, 0.3);
+}
+
+.pg-step-vehicle__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pg-step-vehicle__name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 4px 0;
+}
+
+.pg-step-vehicle__meta {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  margin: 0;
+}
+
+.pg-step-vehicle__rate-side {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.pg-step-vehicle__rate {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #39e600;
+}
+
+.pg-step-vehicle__type {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+.pg-step-vehicle__loading,
+.pg-step-vehicle__empty {
+  text-align: center;
+  padding: 48px 20px;
+  color: #94a3b8;
+}
+
+.pg-step-vehicle__spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  border-top-color: #39e600;
+  border-radius: 50%;
+  animation: pgStepSpin 0.8s linear infinite;
+  margin: 0 auto 16px;
+}

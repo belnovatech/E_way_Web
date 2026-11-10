@@ -1,0 +1,131 @@
+.powergrid-filter-modal__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 8, 20, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+  box-sizing: border-box;
+  animation: pgFilterFade 0.2s ease;
+}
+
+@keyframes pgFilterFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.powergrid-filter-modal__card {
+  background: rgba(8, 18, 38, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 460px;
+  padding: 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  box-sizing: border-box;
+}
+
+.powergrid-filter-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.powergrid-filter-modal__title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+}
+
+.powergrid-filter-modal__close-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.powergrid-filter-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.powergrid-filter-modal__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.powergrid-filter-modal__input,
+.powergrid-filter-modal__select {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  font-size: 0.92rem;
+  color: #ffffff;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.powergrid-filter-modal__select option {
+  background: #0b172a;
+  color: #ffffff;
+}
+
+.powergrid-filter-modal__input:focus,
+.powergrid-filter-modal__select:focus {
+  border-color: #39e600;
+  box-shadow: 0 0 0 2px rgba(57, 230, 0, 0.2);
+}
+
+.powergrid-filter-modal__actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.powergrid-filter-modal__reset-btn {
+  flex: 1;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.powergrid-filter-modal__apply-btn {
+  flex: 1.5;
+  padding: 12px 16px;
+  background: #39e600;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #060d19;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(57, 230, 0, 0.35);
+}
+
+.powergrid-filter-modal__apply-btn:hover {
+  background: #44ff00;
+}

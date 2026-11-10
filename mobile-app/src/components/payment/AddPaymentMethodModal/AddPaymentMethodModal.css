@@ -1,0 +1,529 @@
+/* ==========================================================================
+   Eway to Your EVs - Add Payment Method Modal (Glassmorphism Theme)
+   ========================================================================== */
+
+.eway-apm-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(3, 8, 20, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+  animation: ewayFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.eway-apm-modal {
+  width: 100%;
+  max-width: 520px;
+  background-color: rgba(8, 18, 38, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: ewayScaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Header */
+.eway-apm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(14, 28, 55, 0.65);
+}
+
+.eway-apm-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.eway-apm-logo-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #0B1B2A;
+  box-shadow: 0 0 14px rgba(57, 230, 0, 0.35);
+  flex-shrink: 0;
+}
+
+.eway-apm-logo-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.eway-apm-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #39e600;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.eway-apm-title {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.eway-apm-close {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.eway-apm-close:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+/* Tabs */
+.eway-apm-tabs {
+  display: flex;
+  padding: 12px 24px 0 24px;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(11, 23, 44, 0.5);
+  overflow-x: auto;
+}
+
+.eway-apm-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px 10px 0 0;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.eway-apm-tab:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.eway-apm-tab--active {
+  background-color: rgba(14, 28, 55, 0.9);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.2);
+  position: relative;
+}
+
+.eway-apm-tab--active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #39e600;
+}
+
+.eway-apm-tab-icon {
+  font-size: 1rem;
+}
+
+/* Body & Forms */
+.eway-apm-body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: calc(85vh - 140px);
+  overflow-y: auto;
+}
+
+.eway-apm-card-form,
+.eway-apm-upi-form,
+.eway-apm-nb-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.eway-apm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.eway-apm-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eway-apm-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #cbd5e1;
+}
+
+.eway-apm-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.eway-apm-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  box-sizing: border-box;
+}
+
+.eway-apm-input:focus {
+  outline: none;
+  border-color: #39e600;
+  box-shadow: 0 0 0 3px rgba(57, 230, 0, 0.15);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.eway-apm-input--error {
+  border-color: #ef4444 !important;
+  background-color: rgba(239, 68, 68, 0.15);
+}
+
+.eway-apm-lock-icon {
+  position: absolute;
+  right: 12px;
+  font-size: 0.9rem;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.eway-apm-error-msg {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fca5a5;
+  margin-top: 2px;
+}
+
+.eway-apm-row {
+  display: flex;
+  gap: 12px;
+}
+
+.eway-apm-col {
+  flex: 1;
+}
+
+/* Brand pills */
+.eway-apm__brand-pill {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.05em;
+}
+
+.eway-apm__brand-pill--visa {
+  background-color: #00579f;
+  color: #ffffff;
+}
+
+.eway-apm__brand-pill--mc {
+  background-color: #eb001b;
+  color: #ffffff;
+}
+
+.eway-apm__brand-pill--rupay {
+  background-color: #097938;
+  color: #ffffff;
+}
+
+.eway-apm__brand-pill--amex {
+  background-color: #007bc1;
+  color: #ffffff;
+}
+
+.eway-apm__brand-pill--card {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+}
+
+/* Checkbox */
+.eway-apm-checkbox-row {
+  display: flex;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.eway-apm-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.eway-apm-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #39e600;
+  cursor: pointer;
+}
+
+/* Security Note */
+.eway-apm-security-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background-color: rgba(57, 230, 0, 0.1);
+  border: 1px solid rgba(57, 230, 0, 0.25);
+  font-size: 0.78rem;
+  color: #39e600;
+  line-height: 1.4;
+}
+
+.eway-apm-shield {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.eway-apm-security-note strong {
+  color: #ffffff;
+}
+
+/* Quick Handles for UPI */
+.eway-apm-handle-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.eway-apm-handle-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.eway-apm-handle-pill {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.eway-apm-handle-pill:hover {
+  border-color: #39e600;
+  background-color: rgba(57, 230, 0, 0.15);
+  color: #39e600;
+}
+
+/* Net Banking Grid */
+.eway-apm-banks-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.eway-apm-bank-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.eway-apm-bank-btn:hover {
+  border-color: rgba(56, 189, 248, 0.3);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.eway-apm-bank-btn--selected {
+  border-color: #39e600 !important;
+  background-color: rgba(57, 230, 0, 0.15) !important;
+  box-shadow: 0 0 12px rgba(57, 230, 0, 0.25);
+}
+
+.eway-apm-bank-logo {
+  font-size: 1.25rem;
+}
+
+.eway-apm-bank-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Alert */
+.eway-apm-alert {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  margin: 12px 24px 0 24px;
+}
+
+.eway-apm-alert--error {
+  background-color: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+}
+
+/* Footer Actions */
+.eway-apm-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(14, 28, 55, 0.65);
+}
+
+.eway-apm-btn-cancel {
+  padding: 11px 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.eway-apm-btn-cancel:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.eway-apm-btn-submit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 24px;
+  border-radius: 10px;
+  border: none;
+  background: #39e600;
+  color: #060d19;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(57, 230, 0, 0.35);
+  transition: all 0.15s ease;
+}
+
+.eway-apm-btn-submit:hover:not(:disabled) {
+  background: #44ff00;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(57, 230, 0, 0.5);
+}
+
+.eway-apm-btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.eway-apm-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(6, 13, 25, 0.3);
+  border-top-color: #060d19;
+  border-radius: 50%;
+  animation: ewaySpin 0.7s linear infinite;
+}
+
+/* Animations */
+@keyframes ewayFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ewayScaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes ewaySpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Responsive adjustments */
+@media (max-width: 540px) {
+  .eway-apm-modal {
+    border-radius: 16px;
+    max-height: 94vh;
+  }
+  .eway-apm-header,
+  .eway-apm-body {
+    padding: 16px;
+  }
+  .eway-apm-tabs {
+    padding: 10px 16px 0 16px;
+  }
+  .eway-apm-banks-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .eway-apm-btn-submit,
+  .eway-apm-btn-cancel {
+    flex: 1;
+    justify-content: center;
+  }
+}

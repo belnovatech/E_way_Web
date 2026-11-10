@@ -1,0 +1,248 @@
+/* ================================================================
+   REAL LEAFLET MAP — RESPONSIVE, COMPACT & CLEAN
+   ================================================================ */
+
+.pg-realmap-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  background: #0b172a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+}
+
+.pg-realmap__container {
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  z-index: 1;
+}
+
+/* Ensure Leaflet tiles fill and render properly */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+  background-color: #0b172a;
+}
+
+.leaflet-tile {
+  visibility: inherit !important;
+}
+
+/* Top Badge Overlay — Compact */
+.pg-realmap__top-badge {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(8, 18, 38, 0.9);
+  color: #ffffff;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.pg-realmap__live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #39e600;
+  box-shadow: 0 0 8px #39e600;
+}
+
+/* Map Controls Top-Right */
+.pg-realmap__controls {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pg-realmap__ctrl-btn {
+  width: 32px;
+  height: 32px;
+  background: rgba(8, 18, 38, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all 0.15s ease;
+}
+
+.pg-realmap__ctrl-btn:hover {
+  background: rgba(18, 36, 68, 0.95);
+  border-color: rgba(0, 212, 242, 0.4);
+  transform: translateY(-1px);
+}
+
+.pg-realmap__ctrl-btn--locate {
+  color: #00d4f2;
+}
+
+/* Custom Marker Styling */
+.pg-leaflet-custom-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.pg-rmarker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pg-rmarker:hover,
+.pg-rmarker--selected {
+  transform: scale(1.18) translateY(-2px);
+  z-index: 1000 !important;
+}
+
+.pg-rmarker__badge {
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  margin-bottom: 2px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+.pg-rmarker__pin {
+  width: 24px;
+  height: 24px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  border: 1.5px solid #ffffff;
+}
+
+.pg-rmarker__pin svg {
+  transform: rotate(45deg);
+}
+
+/* Marker Status Themes */
+.pg-rmarker--available .pg-rmarker__badge,
+.pg-rmarker--available .pg-rmarker__pin {
+  background: #39e600;
+  color: #030814;
+}
+
+.pg-rmarker--partial .pg-rmarker__badge,
+.pg-rmarker--partial .pg-rmarker__pin {
+  background: #00d4f2;
+  color: #030814;
+}
+
+.pg-rmarker--full .pg-rmarker__badge,
+.pg-rmarker--full .pg-rmarker__pin {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.pg-rmarker--selected .pg-rmarker__pin {
+  box-shadow: 0 0 0 3px rgba(57, 230, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* Tooltips */
+.pg-map-tooltip {
+  background: rgba(8, 18, 38, 0.96) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 8px !important;
+  padding: 6px 10px !important;
+  font-size: 0.76rem !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+.pg-map-tooltip::before {
+  border-top-color: rgba(8, 18, 38, 0.96) !important;
+}
+
+.pg-tip-content strong {
+  display: block;
+  font-size: 0.8rem;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.pg-tip-content span {
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+/* Legend Bottom-Left */
+.pg-realmap__legend {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(8, 18, 38, 0.9);
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.pg-realmap__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.pg-realmap__legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.pg-realmap__legend-dot--available { background: #39e600; }
+.pg-realmap__legend-dot--partial { background: #00d4f2; }
+.pg-realmap__legend-dot--full { background: #ef4444; }
+
+/* Mobile Map Dimension: Proportioned & Sleek */
+@media (max-width: 1024px) {
+  .pg-realmap-wrapper,
+  .pg-realmap__container {
+    height: 210px !important;
+    min-height: 200px !important;
+    max-height: 220px !important;
+  }
+}

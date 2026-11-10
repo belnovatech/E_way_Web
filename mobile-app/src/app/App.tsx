@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { AppRoutes } from './routes';
-import { BottomNavigation } from '../components/layout/BottomNavigation';
 import { App as CapApp } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import './App.css';
@@ -16,39 +15,37 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     try {
       StatusBar.setStyle({ style: Style.Dark });
-      StatusBar.setBackgroundColor({ color: '#071B32' });
+      StatusBar.setBackgroundColor({ color: '#030B17' });
     } catch {
-      // Not on native device
+      // Not on native device or plugin unavailable
     }
 
     const backListener = CapApp.addListener('backButton', ({ canGoBack }) => {
-      if (location.pathname === '/home' || location.pathname === '/login') {
+      const p = location.pathname;
+      if (
+        p === '/customer/dashboard' ||
+        p === '/dashboard' ||
+        p === '/' ||
+        p === '/home' ||
+        p === '/login' ||
+        p === '/auth/customer-login'
+      ) {
         CapApp.exitApp();
       } else if (canGoBack) {
         navigate(-1);
       } else {
-        navigate('/home');
+        navigate(isAuthenticated ? '/customer/dashboard' : '/login');
       }
     });
 
     return () => {
       backListener.then((sub) => sub.remove()).catch(() => {});
     };
-  }, [location.pathname, navigate]);
-
-  // Show bottom nav on main user tabs when authenticated
-  const showBottomNav =
-    isAuthenticated &&
-    ['/home', '/explore', '/bookings', '/activity', '/profile'].some((path) =>
-      location.pathname.startsWith(path)
-    );
+  }, [location.pathname, navigate, isAuthenticated]);
 
   return (
     <div className="mobile-app-root">
-      <div className="mobile-app-viewport">
-        <AppRoutes />
-      </div>
-      {showBottomNav && <BottomNavigation />}
+      <AppRoutes />
     </div>
   );
 };

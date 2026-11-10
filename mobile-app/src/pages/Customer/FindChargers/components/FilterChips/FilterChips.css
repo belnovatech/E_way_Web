@@ -1,0 +1,84 @@
+/* ==========================================================================
+   VEHICLE FILTER CHIPS — SMOOTH SCROLL, NO CLIPPING & HIGH CONTRAST
+   ========================================================================== */
+
+.pg-fchips-container {
+  width: 100%;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 2px 6px 2px;
+  box-sizing: border-box;
+}
+
+.pg-fchips-container::-webkit-scrollbar {
+  display: none;
+}
+
+.pg-fchips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: max-content;
+}
+
+.pg-fchip {
+  height: 38px;
+  padding: 0 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  user-select: none;
+}
+
+.pg-fchip:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.pg-fchip--active {
+  background: rgba(0, 212, 242, 0.16) !important;
+  border-color: #00d4f2 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(0, 212, 242, 0.3) !important;
+}
+
+.pg-fchip__icon {
+  font-size: 0.95rem;
+}
+
+.pg-fchip__rate {
+  font-size: 0.78rem;
+  color: #39e600;
+  font-weight: 800;
+  margin-left: 2px;
+  background: rgba(57, 230, 0, 0.15);
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(57, 230, 0, 0.35);
+}
+
+.pg-fchip--filters-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  margin-left: auto;
+}
+
+.pg-fchip--filters-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+}
