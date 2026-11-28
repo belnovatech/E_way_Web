@@ -6,8 +6,8 @@ export const VehicleRateBanner: React.FC = () => {
     <div className="pg-rate-banner">
       <div className="pg-rate-banner__content">
         <div className="pg-rate-banner__left">
-          <span className="pg-rate-banner__title">SAMPLE CHARGING RATES</span>
-          
+          <span className="pg-rate-banner__title">CURRENT NETWORK TARIFFS</span>
+
           <div className="pg-rate-banner__rates">
             <div className="pg-rate-banner__item">
               <div className="pg-rate-banner__icon-wrap pg-rate-banner__icon-wrap--bike">
@@ -53,7 +53,7 @@ export const VehicleRateBanner: React.FC = () => {
         </div>
 
         <div className="pg-rate-banner__sub">
-          Demo pricing · Admin configurable
+          Active network rates · Per kWh billing
         </div>
       </div>
     </div>

@@ -5,30 +5,30 @@
    ========================================================================== */
 
 :root {
-  --sa-bg: #070d18;
-  --sa-bg-surface: #0c1626;
-  --sa-bg-surface-elevated: #111e33;
-  --sa-bg-card: rgba(12, 22, 38, 0.85);
-  --sa-bg-card-hover: rgba(17, 30, 51, 0.95);
-  --sa-border: #1a2942;
-  --sa-border-subtle: rgba(255, 255, 255, 0.07);
-  --sa-border-active: #2a4166;
+  --sa-bg: #f8fafc;
+  --sa-bg-surface: #ffffff;
+  --sa-bg-surface-elevated: #f1f5f9;
+  --sa-bg-card: #ffffff;
+  --sa-bg-card-hover: #f8fafc;
+  --sa-border: #e2e8f0;
+  --sa-border-subtle: #f1f5f9;
+  --sa-border-active: #cbd5e1;
   
-  --sa-lime: #9ae600;
-  --sa-lime-glow: rgba(154, 230, 0, 0.25);
-  --sa-cyan: #06b6d4;
-  --sa-cyan-glow: rgba(6, 182, 212, 0.25);
+  --sa-lime: #059669;
+  --sa-lime-glow: rgba(5, 150, 105, 0.15);
+  --sa-cyan: #0284c7;
+  --sa-cyan-glow: rgba(2, 132, 199, 0.15);
   --sa-emerald: #10b981;
-  --sa-amber: #f59e0b;
-  --sa-amber-glow: rgba(245, 158, 11, 0.2);
-  --sa-rose: #f43f5e;
-  --sa-rose-glow: rgba(244, 63, 94, 0.2);
-  --sa-indigo: #6366f1;
+  --sa-amber: #d97706;
+  --sa-amber-glow: rgba(217, 119, 6, 0.15);
+  --sa-rose: #e11d48;
+  --sa-rose-glow: rgba(225, 29, 72, 0.15);
+  --sa-indigo: #4f46e5;
 
-  --sa-text: #f8fafc;
-  --sa-text-muted: #94a3b8;
+  --sa-text: #0f172a;
+  --sa-text-muted: #475569;
   --sa-text-dim: #64748b;
-  --sa-text-inverted: #070d18;
+  --sa-text-inverted: #ffffff;
 
   --sa-radius-sm: 6px;
   --sa-radius-md: 10px;
@@ -40,8 +40,8 @@
   --sa-sidebar-collapsed-width: 76px;
   --sa-header-height: 72px;
 
-  --sa-shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
-  --sa-shadow-glow: 0 0 25px -5px rgba(154, 230, 0, 0.15);
+  --sa-shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.07), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+  --sa-shadow-glow: 0 4px 12px rgba(5, 150, 105, 0.08);
   --sa-transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -96,13 +96,12 @@
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: var(--sa-bg-surface-elevated);
-  border: 1px solid var(--sa-border);
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: 0 0 12px var(--sa-lime-glow);
 }
 
 .sa-sidebar__logo img {
@@ -120,7 +119,7 @@
   font-size: 1rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: #ffffff;
+  color: var(--sa-text);
 }
 
 .sa-sidebar__subtitle {
@@ -173,14 +172,14 @@
 }
 
 .sa-sidebar__nav-item:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.05);
+  color: var(--sa-text);
+  background: var(--sa-bg-surface-elevated);
 }
 
 .sa-sidebar__nav-item--active {
   color: var(--sa-lime) !important;
-  background: rgba(154, 230, 0, 0.08) !important;
-  border: 1px solid rgba(154, 230, 0, 0.2);
+  background: #ecfdf5 !important;
+  border: 1px solid #a7f3d0;
 }
 
 .sa-sidebar__nav-item--active::before {
@@ -219,8 +218,8 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #9ae600 0%, #06b6d4 100%);
-  color: #070d18;
+  background: linear-gradient(135deg, #059669 0%, #0284c7 100%);
+  color: #ffffff;
   font-weight: 800;
   font-size: 0.85rem;
   display: flex;
@@ -241,7 +240,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #ffffff;
+  color: var(--sa-text);
 }
 
 .sa-sidebar__user-role {
@@ -287,7 +286,7 @@
 /* Top Header */
 .sa-header {
   height: var(--sa-header-height);
-  background: rgba(12, 22, 38, 0.8);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--sa-border);
   padding: 0 28px;
@@ -324,7 +323,7 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   margin: 0;
-  color: #ffffff;
+  color: var(--sa-text);
 }
 
 .sa-header__welcome {
@@ -339,9 +338,9 @@
 }
 
 .sa-header__badge-role {
-  background: rgba(154, 230, 0, 0.12);
-  border: 1px solid rgba(154, 230, 0, 0.3);
-  color: var(--sa-lime);
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #059669;
   font-size: 0.725rem;
   font-weight: 800;
   padding: 4px 10px;
@@ -412,7 +411,7 @@
    PRIMARY WORKFLOW BAR (Area -> Admin -> Drilldown)
    ========================================================================== */
 .sa-workflow-bar {
-  background: linear-gradient(145deg, rgba(17, 30, 51, 0.9) 0%, rgba(12, 22, 38, 0.95) 100%);
+  background: #ffffff;
   border: 1px solid var(--sa-border);
   border-radius: var(--sa-radius-lg);
   padding: 16px 20px;
@@ -463,7 +462,7 @@
   font-size: 0.95rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: #ffffff;
+  color: var(--sa-text);
   margin: 0;
 }
 
@@ -471,9 +470,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(6, 182, 212, 0.1);
-  border: 1px solid rgba(6, 182, 212, 0.25);
-  color: var(--sa-cyan);
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #059669;
   font-size: 0.8rem;
   font-weight: 600;
   padding: 4px 12px;
@@ -557,7 +556,7 @@
 }
 
 .sa-btn-reset {
-  background: rgba(255, 255, 255, 0.06);
+  background: #f1f5f9;
   border: 1px solid var(--sa-border);
   color: var(--sa-text-muted);
   padding: 9px 16px;
@@ -574,8 +573,8 @@
 }
 
 .sa-btn-reset:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--sa-text);
+  background: #e2e8f0;
   border-color: var(--sa-border-active);
 }
 
@@ -606,13 +605,13 @@
 .sa-metric-card:hover {
   transform: translateY(-2px);
   border-color: var(--sa-border-active);
-  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   background: var(--sa-bg-card-hover);
 }
 
 .sa-metric-card--highlight {
-  border-color: rgba(154, 230, 0, 0.35);
-  background: linear-gradient(135deg, rgba(154, 230, 0, 0.05) 0%, rgba(12, 22, 38, 0.9) 100%);
+  border-color: #a7f3d0;
+  background: #f0fdf4;
 }
 
 .sa-metric-card__top {
@@ -640,18 +639,18 @@
   flex-shrink: 0;
 }
 
-.sa-icon-lime { background: rgba(154, 230, 0, 0.12); color: var(--sa-lime); }
-.sa-icon-cyan { background: rgba(6, 182, 212, 0.12); color: var(--sa-cyan); }
+.sa-icon-lime { background: rgba(5, 150, 105, 0.12); color: var(--sa-lime); }
+.sa-icon-cyan { background: rgba(2, 132, 199, 0.12); color: var(--sa-cyan); }
 .sa-icon-emerald { background: rgba(16, 185, 129, 0.12); color: var(--sa-emerald); }
-.sa-icon-amber { background: rgba(245, 158, 11, 0.12); color: var(--sa-amber); }
-.sa-icon-rose { background: rgba(244, 63, 94, 0.12); color: var(--sa-rose); }
-.sa-icon-indigo { background: rgba(99, 102, 241, 0.12); color: var(--sa-indigo); }
+.sa-icon-amber { background: rgba(217, 119, 6, 0.12); color: var(--sa-amber); }
+.sa-icon-rose { background: rgba(225, 29, 72, 0.12); color: var(--sa-rose); }
+.sa-icon-indigo { background: rgba(79, 70, 229, 0.12); color: var(--sa-indigo); }
 
 .sa-metric-card__value {
   font-size: 1.65rem;
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: #ffffff;
+  color: var(--sa-text);
   margin: 0 0 8px 0;
   font-variant-numeric: tabular-nums;
 }
@@ -704,7 +703,7 @@
 .sa-card__title {
   font-size: 1.05rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--sa-text);
   margin: 0;
   letter-spacing: -0.015em;
   display: flex;
@@ -833,19 +832,19 @@
 }
 
 .sa-btn-primary:hover {
-  background: #bbf700;
-  box-shadow: 0 0 16px var(--sa-lime-glow);
+  background: #047857;
+  box-shadow: 0 4px 12px var(--sa-lime-glow);
 }
 
 .sa-btn-secondary {
-  background: var(--sa-bg-surface-elevated);
+  background: #ffffff;
   border-color: var(--sa-border);
   color: var(--sa-text);
 }
 
 .sa-btn-secondary:hover {
   border-color: var(--sa-border-active);
-  background: rgba(255, 255, 255, 0.08);
+  background: #f8fafc;
 }
 
 .sa-btn-sm {
@@ -858,8 +857,8 @@
 .sa-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(4, 8, 15, 0.85);
-  backdrop-filter: blur(8px);
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(6px);
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -869,10 +868,10 @@
 }
 
 .sa-modal-box {
-  background: var(--sa-bg-surface);
-  border: 1px solid var(--sa-border-active);
+  background: #ffffff;
+  border: 1px solid var(--sa-border);
   border-radius: var(--sa-radius-xl);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
   width: 100%;
   max-width: 680px;
   max-height: 90vh;
@@ -893,7 +892,7 @@
   font-size: 1.15rem;
   font-weight: 800;
   margin: 0;
-  color: #ffffff;
+  color: var(--sa-text);
 }
 
 .sa-modal-close {
@@ -909,8 +908,8 @@
 }
 
 .sa-modal-close:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--sa-text);
+  background: #f1f5f9;
 }
 
 .sa-modal-body {

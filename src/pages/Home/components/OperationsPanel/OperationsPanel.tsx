@@ -2,7 +2,6 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../../context/AuthContext';
 import { OperationsSummary } from '../../../../types/operations';
-import { User } from '../../../../types/auth';
 import { formatCurrencyINR } from '../../../../utils/dashboardHelpers';
 import './OperationsPanel.css';
 
@@ -16,22 +15,14 @@ export const OperationsPanel: React.FC<OperationsPanelProps> = ({
   isLoading = false,
 }) => {
   const navigate = useNavigate();
-  const { loginUser } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   const handleAdminLogin = () => {
-    const adminUser: User = {
-      id: 'usr_super_admin',
-      name: 'Super Admin',
-      email: 'admin@powergrid.in',
-      phoneNumber: '9999999999',
-      role: 'admin',
-      createdAt: new Date().toISOString(),
-    };
-    const token = `pg_admin_tok_${Date.now()}`;
-    sessionStorage.setItem('vg_auth_token', token);
-    sessionStorage.setItem('vg_user_info', JSON.stringify(adminUser));
-    loginUser(adminUser, token);
-    navigate('/admin/dashboard');
+    if (isAuthenticated && (user?.role === 'admin' || user?.role === 'super_admin')) {
+      navigate('/admin/dashboard');
+      return;
+    }
+    navigate('/login?role=admin');
   };
 
   return (

@@ -1,0 +1,332 @@
+{
+  "/v1/auth/send-otp": [
+    "post"
+  ],
+  "/v1/auth/verify-otp": [
+    "post"
+  ],
+  "/v1/auth/login": [
+    "post"
+  ],
+  "/v1/auth/logout": [
+    "post"
+  ],
+  "/v1/auth/me": [
+    "get"
+  ],
+  "/v1/auth/change-password": [
+    "post"
+  ],
+  "/v1/stations": [
+    "get"
+  ],
+  "/v1/stations/{station_id}": [
+    "get"
+  ],
+  "/v1/stations/{station_id}/chargers": [
+    "get"
+  ],
+  "/v1/chargers/{charger_ref}/validate": [
+    "get"
+  ],
+  "/v1/zones/nearby": [
+    "get"
+  ],
+  "/v1/operations/summary": [
+    "get"
+  ],
+  "/v1/operations/chargers": [
+    "get"
+  ],
+  "/v1/customer/profile": [
+    "get",
+    "patch"
+  ],
+  "/v1/customer/settings": [
+    "get",
+    "put"
+  ],
+  "/v1/customer/dashboard": [
+    "get"
+  ],
+  "/v1/customer/vehicles": [
+    "get",
+    "post"
+  ],
+  "/v1/customer/vehicles/{vehicle_id}": [
+    "patch",
+    "delete"
+  ],
+  "/v1/customer/vehicles/{vehicle_id}/default": [
+    "post"
+  ],
+  "/v1/customer/reservations": [
+    "get",
+    "post"
+  ],
+  "/v1/customer/reservations/{reservation_id}": [
+    "get"
+  ],
+  "/v1/customer/reservations/{reservation_id}/cancel": [
+    "post"
+  ],
+  "/v1/customer/charging-history": [
+    "get"
+  ],
+  "/v1/customer/support-tickets": [
+    "get",
+    "post"
+  ],
+  "/v1/customer/support-tickets/{ticket_id}/replies": [
+    "post"
+  ],
+  "/v1/customer/support-tickets/{ticket_id}": [
+    "patch"
+  ],
+  "/v1/vehicles": [
+    "get"
+  ],
+  "/v1/dashboard/summary": [
+    "get"
+  ],
+  "/v1/charging/sessions": [
+    "post"
+  ],
+  "/v1/charging/sessions/active": [
+    "get"
+  ],
+  "/v1/charging/sessions/{session_id}": [
+    "get"
+  ],
+  "/v1/charging/sessions/{session_id}/stop": [
+    "post"
+  ],
+  "/v1/wallet/balance": [
+    "get"
+  ],
+  "/v1/wallet/transactions": [
+    "get"
+  ],
+  "/v1/wallet/statement.csv": [
+    "get"
+  ],
+  "/v1/wallet/topup/intents": [
+    "post"
+  ],
+  "/v1/wallet/topup/confirm": [
+    "post"
+  ],
+  "/v1/wallet/payment-methods": [
+    "get"
+  ],
+  "/v1/wallet/payment-methods/cards": [
+    "post"
+  ],
+  "/v1/wallet/payment-methods/upi": [
+    "post"
+  ],
+  "/v1/wallet/payment-methods/netbanking": [
+    "post"
+  ],
+  "/v1/wallet/payment-methods/{method_id}/default": [
+    "post"
+  ],
+  "/v1/wallet/payment-methods/{method_id}": [
+    "delete"
+  ],
+  "/v1/notifications": [
+    "get"
+  ],
+  "/v1/notifications/{notification_id}/read": [
+    "post"
+  ],
+  "/v1/notifications/read-all": [
+    "post"
+  ],
+  "/v1/admin/dashboard": [
+    "get"
+  ],
+  "/v1/admin/zones": [
+    "get",
+    "post"
+  ],
+  "/v1/admin/zones/{zone_id}": [
+    "get",
+    "patch"
+  ],
+  "/v1/admin/stations": [
+    "get"
+  ],
+  "/v1/admin/zones/{zone_id}/stations": [
+    "post"
+  ],
+  "/v1/admin/charging-points": [
+    "get",
+    "post"
+  ],
+  "/v1/admin/charging-points/{point_id}": [
+    "get",
+    "patch",
+    "delete"
+  ],
+  "/v1/admin/users": [
+    "get"
+  ],
+  "/v1/admin/users/{user_id}/status": [
+    "patch"
+  ],
+  "/v1/admin/vehicles": [
+    "get"
+  ],
+  "/v1/admin/vehicles/{vehicle_id}/verify": [
+    "patch"
+  ],
+  "/v1/admin/charging-sessions": [
+    "get"
+  ],
+  "/v1/admin/charging-sessions/{session_id}/stop": [
+    "post"
+  ],
+  "/v1/admin/charging-sessions/{session_id}/refund": [
+    "post"
+  ],
+  "/v1/admin/reservations": [
+    "get"
+  ],
+  "/v1/admin/reservations/{reservation_id}/cancel": [
+    "post"
+  ],
+  "/v1/admin/tariffs": [
+    "get",
+    "post"
+  ],
+  "/v1/admin/tariffs/{tariff_id}": [
+    "patch",
+    "delete"
+  ],
+  "/v1/admin/wallet-transactions": [
+    "get"
+  ],
+  "/v1/admin/wallet-adjustments": [
+    "post"
+  ],
+  "/v1/admin/field-engineers": [
+    "get"
+  ],
+  "/v1/admin/field-engineers/{engineer_id}": [
+    "patch"
+  ],
+  "/v1/admin/maintenance-tickets": [
+    "get",
+    "post"
+  ],
+  "/v1/admin/maintenance-tickets/{ticket_id}": [
+    "get",
+    "patch"
+  ],
+  "/v1/admin/maintenance-tickets/{ticket_id}/assign": [
+    "post"
+  ],
+  "/v1/admin/maintenance-tickets/{ticket_id}/notes": [
+    "post"
+  ],
+  "/v1/admin/maintenance-tickets/{ticket_id}/resolve": [
+    "post"
+  ],
+  "/v1/admin/audit-logs": [
+    "get"
+  ],
+  "/v1/admin/reports": [
+    "get"
+  ],
+  "/v1/admin/reports/sessions.csv": [
+    "get"
+  ],
+  "/v1/admin/settings": [
+    "get",
+    "put"
+  ],
+  "/v1/admin/support-tickets": [
+    "get"
+  ],
+  "/v1/admin/support-tickets/{ticket_id}/replies": [
+    "post"
+  ],
+  "/v1/admin/support-tickets/{ticket_id}": [
+    "patch"
+  ],
+  "/v1/admin/permissions": [
+    "get"
+  ],
+  "/v1/admin/roles": [
+    "get",
+    "post"
+  ],
+  "/v1/admin/roles/{role_id}": [
+    "get",
+    "patch",
+    "delete"
+  ],
+  "/v1/admin/staff": [
+    "get"
+  ],
+  "/v1/admin/staff/{staff_id}/role": [
+    "put"
+  ],
+  "/v1/admin/staff/{staff_id}/status": [
+    "patch"
+  ],
+  "/v1/super-admin/areas": [
+    "get"
+  ],
+  "/v1/super-admin/admins": [
+    "get",
+    "post"
+  ],
+  "/v1/super-admin/admins/{admin_id}": [
+    "patch"
+  ],
+  "/v1/super-admin/admins/{admin_id}/status": [
+    "patch"
+  ],
+  "/v1/super-admin/admins/{admin_id}/areas": [
+    "put"
+  ],
+  "/v1/super-admin/customers": [
+    "get"
+  ],
+  "/v1/super-admin/transactions": [
+    "get"
+  ],
+  "/v1/super-admin/settlements": [
+    "get",
+    "post"
+  ],
+  "/v1/super-admin/settlements/{settlement_id}/verify": [
+    "post"
+  ],
+  "/v1/super-admin/settlements/{settlement_id}/dispute": [
+    "post"
+  ],
+  "/v1/super-admin/dashboard": [
+    "get"
+  ],
+  "/v1/super-admin/audit-logs": [
+    "get"
+  ],
+  "/v1/super-admin/reports/{report_type}": [
+    "get"
+  ],
+  "/v1/ocpp/heartbeat": [
+    "post"
+  ],
+  "/v1/ocpp/meter-values": [
+    "post"
+  ],
+  "/v1/ocpp/status-notification": [
+    "post"
+  ],
+  "/health": [
+    "get"
+  ]
+}

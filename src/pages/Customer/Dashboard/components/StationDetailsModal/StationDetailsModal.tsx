@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NearbyStationItem } from '../NearbyStations/NearbyStations';
+import { stationService, EVStation } from '../../../../../services/stationService';
 import './StationDetailsModal.css';
 
 interface StationDetailsModalProps {
@@ -13,7 +14,28 @@ export const StationDetailsModal: React.FC<StationDetailsModalProps> = ({
   onClose,
   onReserve,
 }) => {
+  const [liveStation, setLiveStation] = useState<EVStation | null>(null);
+
+  useEffect(() => {
+    if (!station) {
+      setLiveStation(null);
+      return;
+    }
+    stationService
+      .getStationById(station.id)
+      .then((res) => {
+        if (res) setLiveStation(res);
+      })
+      .catch(() => {});
+  }, [station]);
+
   if (!station) return null;
+
+  const displayAddress = liveStation?.address || station.address || `${station.city}, Andhra Pradesh`;
+  const displayPower = liveStation?.powerKw || station.powerKw;
+  const displayAvail = liveStation?.availableChargers ?? station.availablePoints;
+  const displayTotal = liveStation?.totalChargers ?? station.totalPoints;
+  const displayRate = liveStation?.ratePerKWh || station.ratePerKWh;
 
   return (
     <div className="pg-smodal-overlay" onClick={onClose} role="dialog" aria-modal="true">
@@ -23,7 +45,7 @@ export const StationDetailsModal: React.FC<StationDetailsModalProps> = ({
             <span className="pg-smodal__tag">POWERGRID FAST CHARGING HUB</span>
             <h2 className="pg-smodal__title">{station.name}</h2>
             <p className="pg-smodal__sub">
-              📍 {station.address || `${station.city}, Andhra Pradesh`}
+              📍 {displayAddress}
             </p>
           </div>
           <button
@@ -40,17 +62,17 @@ export const StationDetailsModal: React.FC<StationDetailsModalProps> = ({
           <div className="pg-smodal__stats-row">
             <div className="pg-smodal__stat-card">
               <span className="pg-smodal__stat-label">Power Rating</span>
-              <span className="pg-smodal__stat-val">{station.powerKw} kW DC</span>
+              <span className="pg-smodal__stat-val">{displayPower} kW DC</span>
             </div>
             <div className="pg-smodal__stat-card">
               <span className="pg-smodal__stat-label">Availability</span>
               <span className="pg-smodal__stat-val pg-smodal__stat-val--green">
-                {station.availablePoints}/{station.totalPoints} Free
+                {displayAvail}/{displayTotal} Free
               </span>
             </div>
             <div className="pg-smodal__stat-card">
               <span className="pg-smodal__stat-label">Applicable Rate</span>
-              <span className="pg-smodal__stat-val">₹{station.ratePerKWh}/kWh</span>
+              <span className="pg-smodal__stat-val">₹{displayRate}/kWh</span>
             </div>
           </div>
 
@@ -61,7 +83,7 @@ export const StationDetailsModal: React.FC<StationDetailsModalProps> = ({
                 <span className="pg-smodal__plug-icon">🔌</span>
                 <div>
                   <strong>CCS Type 2</strong>
-                  <span>High-speed DC Fast (Up to {station.powerKw} kW)</span>
+                  <span>High-speed DC Fast (Up to {displayPower} kW)</span>
                 </div>
               </div>
               <div className="pg-smodal__connector-chip">
@@ -77,7 +99,7 @@ export const StationDetailsModal: React.FC<StationDetailsModalProps> = ({
           <div className="pg-smodal__section">
             <h4 className="pg-smodal__section-title">Station Amenities & Hours</h4>
             <div className="pg-smodal__amenities">
-              <span className="pg-smodal__amenity">🕒 Open 24/7</span>
+              <span className="pg-smodal__amenity">🕒 {liveStation?.operatingHours || 'Open 24/7'}</span>
               <span className="pg-smodal__amenity">☕ Cafe & Restrooms</span>
               <span className="pg-smodal__amenity">📶 High Speed Wi-Fi</span>
               <span className="pg-smodal__amenity">🛡️ 24x7 CCTV Security</span>

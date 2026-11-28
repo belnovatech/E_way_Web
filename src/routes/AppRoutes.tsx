@@ -1,7 +1,7 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Home } from '../pages/Home/Home';
-import { CustomerLogin } from '../pages/Auth/CustomerLogin/CustomerLogin';
+import { Login } from '../pages/Login/Login';
 import { VerifyOTP } from '../pages/Auth/VerifyOTP/VerifyOTP';
 import { CompleteProfile } from '../pages/Auth/CompleteProfile/CompleteProfile';
 import { Dashboard } from '../pages/Customer/Dashboard/Dashboard';
@@ -32,6 +32,7 @@ import { AdminRolesPermissions } from '../admin/pages/RolesPermissions/AdminRole
 import { AdminAuditLogs } from '../admin/pages/AuditLogs/AdminAuditLogs';
 import { AdminSettings } from '../admin/pages/Settings/AdminSettings';
 import { ProtectedRoute } from '../components/ProtectedRoute/ProtectedRoute';
+import { useAuth } from '../context/AuthContext';
 
 // Super Admin Executive Module
 import { SuperAdminLogin } from '../super-admin/pages/Login/SuperAdminLogin';
@@ -46,34 +47,58 @@ import { SuperAdminReports } from '../super-admin/pages/Reports/SuperAdminReport
 import { SuperAdminAuditLogs } from '../super-admin/pages/AuditLogs/SuperAdminAuditLogs';
 import { SuperAdminSettings } from '../super-admin/pages/Settings/SuperAdminSettings';
 
+/**
+ * Smart dispatcher that forwards authenticated users to their authoritative dashboard
+ */
+const RoleDashboardRedirect: React.FC = () => {
+  const { isAuthenticated, user } = useAuth();
+  if (!isAuthenticated || !user) {
+    return <Navigate to="/login" replace />;
+  }
+  if (user.role === 'super_admin') {
+    return <Navigate to="/super-admin/dashboard" replace />;
+  }
+  if (user.role === 'admin') {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+  return <Navigate to="/customer/dashboard" replace />;
+};
+
 export const AppRoutes: React.FC = () => {
   return (
     <Routes>
-      {/* Public Pages */}
+      {/* Public Pages & Login Flow */}
       <Route path="/" element={<Home />} />
-      <Route path="/login" element={<CustomerLogin />} />
+      <Route path="/login" element={<Login />} />
       <Route path="/signin" element={<Navigate to="/login" replace />} />
-      <Route path="/auth/customer-login" element={<CustomerLogin />} />
+      <Route path="/admin/login" element={<Login />} />
+      <Route path="/super-admin/login" element={<SuperAdminLogin />} />
+      <Route path="/auth/customer-login" element={<Login />} />
       <Route path="/auth/verify-otp" element={<VerifyOTP />} />
       <Route path="/verify-otp" element={<Navigate to="/auth/verify-otp" replace />} />
       <Route path="/auth/complete-profile" element={<CompleteProfile />} />
 
-      {/* Authenticated Customer Routes */}
+      {/* Smart Root Dashboards */}
+      <Route path="/dashboard" element={<RoleDashboardRedirect />} />
+      <Route path="/app" element={<RoleDashboardRedirect />} />
+
+      {/* ================================================================
+          1. AUTHENTICATED CUSTOMER ROUTES
+          Protected strictly to 'customer' role
+          ================================================================ */}
       <Route
         path="/customer/dashboard"
         element={
-          <ProtectedRoute allowedRoles={['customer', 'admin']}>
+          <ProtectedRoute allowedRoles={['customer']}>
             <Dashboard />
           </ProtectedRoute>
         }
       />
-      <Route path="/dashboard" element={<Navigate to="/customer/dashboard" replace />} />
-      <Route path="/app" element={<Navigate to="/customer/dashboard" replace />} />
 
       <Route
         path="/customer/chargers"
         element={
-          <ProtectedRoute allowedRoles={['customer', 'admin']}>
+          <ProtectedRoute allowedRoles={['customer']}>
             <FindChargers />
           </ProtectedRoute>
         }
@@ -84,7 +109,7 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="/customer/reservations"
         element={
-          <ProtectedRoute allowedRoles={['customer', 'admin']}>
+          <ProtectedRoute allowedRoles={['customer']}>
             <Reservations />
           </ProtectedRoute>
         }
@@ -93,7 +118,7 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="/customer/charging"
         element={
-          <ProtectedRoute allowedRoles={['customer', 'admin']}>
+          <ProtectedRoute allowedRoles={['customer']}>
             <LiveCharging />
           </ProtectedRoute>
         }
@@ -105,7 +130,7 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="/customer/vehicles"
         element={
-          <ProtectedRoute allowedRoles={['customer', 'admin']}>
+          <ProtectedRoute allowedRoles={['customer']}>
             <MyVehicles />
           </ProtectedRoute>
         }
@@ -116,7 +141,7 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="/customer/history"
         element={
-          <ProtectedRoute allowedRoles={['customer', 'admin']}>
+          <ProtectedRoute allowedRoles={['customer']}>
             <ChargingHistory />
           </ProtectedRoute>
         }
@@ -127,7 +152,7 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="/customer/wallet"
         element={
-          <ProtectedRoute allowedRoles={['customer', 'admin']}>
+          <ProtectedRoute allowedRoles={['customer']}>
             <Wallet />
           </ProtectedRoute>
         }
@@ -137,7 +162,7 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="/customer/notifications"
         element={
-          <ProtectedRoute allowedRoles={['customer', 'admin']}>
+          <ProtectedRoute allowedRoles={['customer']}>
             <Notifications />
           </ProtectedRoute>
         }
@@ -146,7 +171,7 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="/customer/support"
         element={
-          <ProtectedRoute allowedRoles={['customer', 'admin']}>
+          <ProtectedRoute allowedRoles={['customer']}>
             <Support />
           </ProtectedRoute>
         }
@@ -155,7 +180,7 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="/customer/profile"
         element={
-          <ProtectedRoute allowedRoles={['customer', 'admin']}>
+          <ProtectedRoute allowedRoles={['customer']}>
             <Profile />
           </ProtectedRoute>
         }
@@ -164,15 +189,15 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="/customer/settings"
         element={
-          <ProtectedRoute allowedRoles={['customer', 'admin']}>
+          <ProtectedRoute allowedRoles={['customer']}>
             <Settings />
           </ProtectedRoute>
         }
       />
 
       {/* ================================================================
-          DEDICATED ADMIN MODULE HIERARCHY
-          Protected to 'admin' role
+          2. DEDICATED OPERATIONS ADMIN MODULE
+          Protected strictly to 'admin' role
           ================================================================ */}
       <Route
         path="/admin"
@@ -203,10 +228,9 @@ export const AppRoutes: React.FC = () => {
       <Route path="/operations" element={<Navigate to="/admin/dashboard" replace />} />
 
       {/* ================================================================
-          SUPER ADMIN EXECUTIVE MODULE
-          Protected to 'super_admin' role
+          3. SUPER ADMIN EXECUTIVE MODULE
+          Protected strictly to 'super_admin' role
           ================================================================ */}
-      <Route path="/super-admin/login" element={<SuperAdminLogin />} />
       <Route
         path="/super-admin"
         element={

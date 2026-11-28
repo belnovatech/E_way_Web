@@ -76,12 +76,16 @@ export const Reservations: React.FC = () => {
     setIsScannerOpen(true);
   };
 
-  const handleViewSession = (id: string) => {
+  const handleViewSession = async (id: string) => {
     const target = reservations.find((r) => r.id === id);
     if (!target) return;
 
-    // If an active session is currently running for this, navigate directly or open modal
-    setViewingSessionReservation(target);
+    try {
+      const fresh = await customerService.getReservationById(id);
+      setViewingSessionReservation(fresh);
+    } catch {
+      setViewingSessionReservation(target);
+    }
   };
 
   const handleOpenLiveFromSessionModal = async (res: CustomerReservation) => {

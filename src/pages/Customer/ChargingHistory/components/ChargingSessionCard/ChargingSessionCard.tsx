@@ -4,9 +4,10 @@ import './ChargingSessionCard.css';
 
 interface ChargingSessionCardProps {
   session: ChargingHistoryItem;
+  onViewReceipt?: (session: ChargingHistoryItem) => void;
 }
 
-export const ChargingSessionCard: React.FC<ChargingSessionCardProps> = ({ session }) => {
+export const ChargingSessionCard: React.FC<ChargingSessionCardProps> = ({ session, onViewReceipt }) => {
   const isCompleted = session.status === 'completed';
   const isActive = session.status === 'active';
 
@@ -63,11 +64,23 @@ export const ChargingSessionCard: React.FC<ChargingSessionCardProps> = ({ sessio
 
       <div className="powergrid-session-card__right">
         <span className="powergrid-session-card__cost">₹{session.totalCostINR.toFixed(2)}</span>
-        <span
-          className={`powergrid-session-card__status-pill powergrid-session-card__status-pill--${session.status}`}
-        >
-          {isCompleted ? 'Completed' : isActive ? 'Active' : session.status}
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span
+            className={`powergrid-session-card__status-pill powergrid-session-card__status-pill--${session.status}`}
+          >
+            {isCompleted ? 'Completed' : isActive ? 'Active' : session.status}
+          </span>
+          {onViewReceipt && (
+            <button
+              type="button"
+              className="powergrid-session-card__receipt-btn"
+              onClick={() => onViewReceipt(session)}
+              title="View Fiscal Tax Invoice & Charging Receipt"
+            >
+              Receipt 📄
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

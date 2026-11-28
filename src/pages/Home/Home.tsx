@@ -4,22 +4,21 @@ import { useAuth } from '../../context/AuthContext';
 import { operationsService } from '../../services/operationsService';
 import { stationService, EVStation } from '../../services/stationService';
 import { OperationsSummary } from '../../types/operations';
-import { User } from '../../types/auth';
 import { formatCurrencyINR } from '../../utils/dashboardHelpers';
 import { NetworkBackground } from './components/NetworkBackground/NetworkBackground';
 import './Home.css';
 
 export const Home: React.FC = () => {
   const navigate = useNavigate();
-  const { loginUser } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   const [summary, setSummary] = useState<OperationsSummary>({
-    totalChargers: 80,
-    totalZones: 8,
-    totalCities: 5,
-    availableChargers: 56,
-    activeSessions: 14,
-    todayRevenueINR: 12480,
+    totalChargers: 0,
+    totalZones: 0,
+    totalCities: 0,
+    availableChargers: 0,
+    activeSessions: 0,
+    todayRevenueINR: 0,
     region: 'Andhra Pradesh',
   });
   const [stations, setStations] = useState<EVStation[]>([]);
@@ -53,23 +52,27 @@ export const Home: React.FC = () => {
   }, []);
 
   const handleAdminQuickLogin = () => {
-    const adminUser: User = {
-      id: 'usr_super_admin',
-      name: 'Super Admin',
-      email: 'admin@powergrid.in',
-      phoneNumber: '9999999999',
-      role: 'admin',
-      createdAt: new Date().toISOString(),
-    };
-    const token = `pg_admin_tok_${Date.now()}`;
-    sessionStorage.setItem('vg_auth_token', token);
-    sessionStorage.setItem('vg_user_info', JSON.stringify(adminUser));
-    loginUser(adminUser, token);
-    navigate('/admin/dashboard');
+    if (isAuthenticated && user?.role === 'admin') {
+      navigate('/admin/dashboard');
+      return;
+    }
+    navigate('/login?role=admin');
   };
 
   const handleCustomerLogin = () => {
+    if (isAuthenticated && user?.role === 'customer') {
+      navigate('/customer/dashboard');
+      return;
+    }
     navigate('/login?role=customer');
+  };
+
+  const handleSuperAdminLogin = () => {
+    if (isAuthenticated && user?.role === 'super_admin') {
+      navigate('/super-admin/dashboard');
+      return;
+    }
+    navigate('/super-admin/login');
   };
 
   const faqs = [
@@ -132,7 +135,7 @@ export const Home: React.FC = () => {
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                 <circle cx="12" cy="10" r="3" />
               </svg>
-              <span>Operations Center</span>
+              <span>{isAuthenticated && user?.role === 'admin' ? 'Admin Portal' : 'Operations Admin'}</span>
             </button>
 
             <button
@@ -140,15 +143,16 @@ export const Home: React.FC = () => {
               className="eway-home__btn-login"
               onClick={handleCustomerLogin}
             >
-              Login
+              {isAuthenticated && user?.role === 'customer' ? 'My Dashboard' : 'Customer Login'}
             </button>
 
             <button
               type="button"
               className="eway-home__btn-cta"
-              onClick={handleCustomerLogin}
+              onClick={handleSuperAdminLogin}
+              title="Executive Super Admin Portal"
             >
-              <span>Get Started</span>
+              <span>{isAuthenticated && user?.role === 'super_admin' ? 'Super Admin' : 'Super Admin'}</span>
               <span className="eway-home__btn-arrow">→</span>
             </button>
           </div>
@@ -438,7 +442,7 @@ export const Home: React.FC = () => {
                   </div>
                   <h4 className="eway-home-station-card__name">{st.name}</h4>
                   <p className="eway-home-station-card__address">{st.address}</p>
-                  
+
                   <div className="eway-home-station-card__specs">
                     <div className="eway-home-station-card__spec">
                       <span className="eway-home-station-card__spec-label">Speed</span>

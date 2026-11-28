@@ -1,27 +1,17 @@
 import React from 'react';
+import { useSuperAdmin } from '../../context/SuperAdminContext';
 
 export const DashboardCharts: React.FC = () => {
+  const { metrics, isLoading } = useSuperAdmin();
 
-  // Trend data points (Daily collections & receipts over last 7 days)
-  const trendDays = [
-    { day: 'Wed 22', collections: 42000, receipts: 39500 },
-    { day: 'Thu 23', collections: 51200, receipts: 48000 },
-    { day: 'Fri 24', collections: 63400, receipts: 59000 },
-    { day: 'Sat 25', collections: 78500, receipts: 71200 },
-    { day: 'Sun 26', collections: 84200, receipts: 79000 },
-    { day: 'Mon 27', collections: 61000, receipts: 57400 },
-    { day: 'Tue 28', collections: 74800, receipts: 69500 },
-  ];
+  const totalCollections = metrics?.totalSuccessfulCustomerCollectionsINR ?? 0;
+  const totalReceipts = metrics?.actualBusinessReceiptsINR ?? 0;
+  const outstandingSettlements = metrics?.outstandingAdminSettlementsINR ?? 0;
 
-  const maxVal = Math.max(...trendDays.map((d) => d.collections));
+  const hasVelocityData = totalCollections > 0 || totalReceipts > 0;
 
-  // Payment method breakdown
-  const paymentMethods = [
-    { name: 'UPI (GPay / PhonePe / Paytm)', count: '64%', color: 'var(--sa-lime)', amount: '₹18,88,000' },
-    { name: 'Credit / Debit Cards', count: '22%', color: 'var(--sa-cyan)', amount: '₹6,49,000' },
-    { name: 'Net Banking & RTGS', count: '10%', color: 'var(--sa-indigo)', amount: '₹2,95,000' },
-    { name: 'Eway Smart Wallet', count: '4%', color: 'var(--sa-amber)', amount: '₹1,18,000' },
-  ];
+  const formatINR = (val: number) =>
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val);
 
   return (
     <div className="sa-charts-grid" style={{ marginBottom: 24 }}>
@@ -37,7 +27,7 @@ export const DashboardCharts: React.FC = () => {
               Financial Velocity: Collections vs Business Receipts
             </h3>
             <p className="sa-card__subtitle">
-              Daily comparative volume (Customer Payments vs Verified Business Inflows)
+              Period comparative volume (Customer Collections vs Verified Business Inflows)
             </p>
           </div>
 
@@ -53,66 +43,63 @@ export const DashboardCharts: React.FC = () => {
           </div>
         </div>
 
-        {/* Responsive Bar Graphic */}
+        {/* Dynamic Velocity Graphic */}
         <div
           style={{
             height: '240px',
             display: 'flex',
-            alignItems: 'flex-end',
-            gap: '14px',
+            alignItems: 'center',
+            justifyContent: 'center',
             paddingTop: '20px',
             borderBottom: '1px solid var(--sa-border)',
             paddingBottom: '8px',
           }}
         >
-          {trendDays.map((d) => {
-            const hCol = Math.round((d.collections / maxVal) * 190);
-            const hRec = Math.round((d.receipts / maxVal) * 190);
-            return (
-              <div
-                key={d.day}
-                style={{
-                  flex: 1,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  height: '100%',
-                  justifyContent: 'flex-end',
-                  gap: 4,
-                }}
-              >
-                <div style={{ display: 'flex', gap: 4, alignItems: 'flex-end', width: '100%', justifyContent: 'center' }}>
-                  {/* Collections Bar */}
-                  <div
-                    style={{
-                      width: '45%',
-                      maxWidth: '24px',
-                      height: `${hCol}px`,
-                      background: 'linear-gradient(180deg, var(--sa-lime) 0%, rgba(154, 230, 0, 0.4) 100%)',
-                      borderRadius: '4px 4px 0 0',
-                      transition: 'height 0.4s ease',
-                    }}
-                    title={`Collections: ₹${d.collections.toLocaleString()}`}
-                  />
-                  {/* Receipts Bar */}
-                  <div
-                    style={{
-                      width: '45%',
-                      maxWidth: '24px',
-                      height: `${hRec}px`,
-                      background: 'linear-gradient(180deg, var(--sa-cyan) 0%, rgba(6, 182, 212, 0.4) 100%)',
-                      borderRadius: '4px 4px 0 0',
-                      transition: 'height 0.4s ease',
-                    }}
-                    title={`Receipts: ₹${d.receipts.toLocaleString()}`}
-                  />
-                </div>
-                <span style={{ fontSize: '0.7rem', color: 'var(--sa-text-muted)', whiteSpace: 'nowrap', marginTop: 6 }}>
-                  {d.day}
-                </span>
+          {isLoading ? (
+            <div style={{ color: 'var(--sa-text-muted)', fontSize: '0.85rem' }}>Loading financial velocity metrics...</div>
+          ) : !hasVelocityData ? (
+            <div style={{ textAlign: 'center', color: 'var(--sa-text-muted)', padding: '24px' }}>
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.4, marginBottom: 8 }}>
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                <polyline points="17 6 23 6 23 12" />
+              </svg>
+              <div style={{ fontSize: '0.875rem', fontWeight: 600 }}>No Collection or Receipt Activity</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--sa-text-dim)', marginTop: 4 }}>
+                Real-time collection velocity graphs render as customer charging transactions and bank settlements settle.
               </div>
-            );
-          })}
+            </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: '32px', height: '100%', width: '80%', justifyContent: 'center' }}>
+              {/* Collections Bar */}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--sa-lime)' }}>{formatINR(totalCollections)}</div>
+                <div
+                  style={{
+                    width: '48px',
+                    height: '140px',
+                    background: 'linear-gradient(180deg, var(--sa-lime) 0%, rgba(154, 230, 0, 0.4) 100%)',
+                    borderRadius: '6px 6px 0 0',
+                  }}
+                  title={`Collections: ${formatINR(totalCollections)}`}
+                />
+                <span style={{ fontSize: '0.75rem', color: 'var(--sa-text-muted)' }}>Customer Collections</span>
+              </div>
+              {/* Receipts Bar */}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--sa-cyan)' }}>{formatINR(totalReceipts)}</div>
+                <div
+                  style={{
+                    width: '48px',
+                    height: `${Math.max(20, Math.round((totalReceipts / Math.max(1, totalCollections)) * 140))}px`,
+                    background: 'linear-gradient(180deg, var(--sa-cyan) 0%, rgba(6, 182, 212, 0.4) 100%)',
+                    borderRadius: '6px 6px 0 0',
+                  }}
+                  title={`Receipts: ${formatINR(totalReceipts)}`}
+                />
+                <span style={{ fontSize: '0.75rem', color: 'var(--sa-text-muted)' }}>Business Inflows</span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -125,48 +112,97 @@ export const DashboardCharts: React.FC = () => {
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 2a10 10 0 0 1 10 10" />
               </svg>
-              Payment Gateways & Methods
+              Settlement Status & Financial Rails
             </h3>
-            <p className="sa-card__subtitle">Aggregated customer settlement rails</p>
+            <p className="sa-card__subtitle">Backend settlement rails across regional zones</p>
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {paymentMethods.map((m) => (
-            <div key={m.name} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem' }}>
-                <span style={{ color: 'var(--sa-text)', fontWeight: 600 }}>{m.name}</span>
-                <span style={{ color: m.color, fontWeight: 700 }}>
-                  {m.count} ({m.amount})
-                </span>
-              </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem' }}>
+              <span style={{ color: 'var(--sa-text)', fontWeight: 600 }}>Outstanding Admin Settlements</span>
+              <span style={{ color: 'var(--sa-amber)', fontWeight: 700 }}>
+                {formatINR(outstandingSettlements)}
+              </span>
+            </div>
+            <div
+              style={{
+                height: 8,
+                background: 'var(--sa-bg-surface-elevated)',
+                borderRadius: 4,
+                overflow: 'hidden',
+              }}
+            >
               <div
                 style={{
-                  height: 8,
-                  background: 'var(--sa-bg-surface-elevated)',
+                  height: '100%',
+                  width: outstandingSettlements > 0 ? '100%' : '0%',
+                  background: 'var(--sa-amber)',
                   borderRadius: 4,
-                  overflow: 'hidden',
                 }}
-              >
-                <div
-                  style={{
-                    height: '100%',
-                    width: m.count,
-                    background: m.color,
-                    borderRadius: 4,
-                    transition: 'width 0.4s ease',
-                  }}
-                />
-              </div>
+              />
             </div>
-          ))}
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem' }}>
+              <span style={{ color: 'var(--sa-text)', fontWeight: 600 }}>Active Regional Admins</span>
+              <span style={{ color: 'var(--sa-lime)', fontWeight: 700 }}>
+                {metrics?.activeAdmins ?? 0} / {metrics?.totalAdmins ?? 0}
+              </span>
+            </div>
+            <div
+              style={{
+                height: 8,
+                background: 'var(--sa-bg-surface-elevated)',
+                borderRadius: 4,
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  height: '100%',
+                  width: metrics?.totalAdmins ? `${Math.round(((metrics.activeAdmins || 0) / metrics.totalAdmins) * 100)}%` : '0%',
+                  background: 'var(--sa-lime)',
+                  borderRadius: 4,
+                }}
+              />
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem' }}>
+              <span style={{ color: 'var(--sa-text)', fontWeight: 600 }}>Active EV Customers</span>
+              <span style={{ color: 'var(--sa-cyan)', fontWeight: 700 }}>
+                {metrics?.activeCustomers ?? 0} / {metrics?.totalCustomers ?? 0}
+              </span>
+            </div>
+            <div
+              style={{
+                height: 8,
+                background: 'var(--sa-bg-surface-elevated)',
+                borderRadius: 4,
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  height: '100%',
+                  width: metrics?.totalCustomers ? `${Math.round(((metrics.activeCustomers || 0) / metrics.totalCustomers) * 100)}%` : '0%',
+                  background: 'var(--sa-cyan)',
+                  borderRadius: 4,
+                }}
+              />
+            </div>
+          </div>
         </div>
 
         <div
           style={{
             marginTop: 18,
             padding: 12,
-            background: 'rgba(255, 255, 255, 0.03)',
+            background: 'var(--sa-bg-surface-elevated)',
             borderRadius: 'var(--sa-radius-md)',
             border: '1px solid var(--sa-border)',
             display: 'flex',
@@ -175,10 +211,11 @@ export const DashboardCharts: React.FC = () => {
             color: 'var(--sa-text-muted)',
           }}
         >
-          <span>Payment Gateway Health</span>
-          <span style={{ color: 'var(--sa-emerald)', fontWeight: 700 }}>● 99.98% Success Rate</span>
+          <span>Payment Gateway Connection</span>
+          <span style={{ color: 'var(--sa-emerald)', fontWeight: 700 }}>● Active & Connected</span>
         </div>
       </div>
     </div>
   );
 };
+

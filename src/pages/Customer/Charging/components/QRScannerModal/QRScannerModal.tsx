@@ -186,12 +186,12 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
                 <button
                   type="button"
                   className="voltgrid-qr-scanner-preset-btn"
-                  onClick={() => handleValidateCode(reservation.chargerId || 'CH-027')}
+                  onClick={() => handleValidateCode(reservation.chargerCode || reservation.chargerId || 'AP-Z01-CP01')}
                   disabled={isValidating}
                 >
                   <div className="voltgrid-qr-scanner-preset-btn__left">
                     <span className="voltgrid-qr-scanner-preset-btn__id">
-                      ⚡ Scan Reserved: {reservation.chargerId}
+                      ⚡ Scan Reserved: {reservation.chargerCode || reservation.chargerId}
                     </span>
                     <span className="voltgrid-qr-scanner-preset-btn__meta">
                       {reservation.stationName} • {reservation.powerKw || 120} kW
@@ -204,13 +204,13 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
               <button
                 type="button"
                 className="voltgrid-qr-scanner-preset-btn"
-                onClick={() => handleValidateCode('CH-027')}
+                onClick={() => handleValidateCode('AP-Z01-CP01')}
                 disabled={isValidating}
               >
                 <div className="voltgrid-qr-scanner-preset-btn__left">
-                  <span className="voltgrid-qr-scanner-preset-btn__id">⚡ Scan CH-027</span>
+                  <span className="voltgrid-qr-scanner-preset-btn__id">⚡ Scan AP-Z01-CP01</span>
                   <span className="voltgrid-qr-scanner-preset-btn__meta">
-                    {KNOWN_CHARGERS_CATALOG['CH-027'].stationName} • 120 kW CCS2
+                    {KNOWN_CHARGERS_CATALOG['AP-Z01-CP01'].stationName} • 120 kW CCS2
                   </span>
                 </div>
                 <span className="voltgrid-qr-scanner-preset-btn__badge">120 kW</span>
@@ -219,13 +219,13 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
               <button
                 type="button"
                 className="voltgrid-qr-scanner-preset-btn"
-                onClick={() => handleValidateCode('CH-015')}
+                onClick={() => handleValidateCode('AP-Z03-CP01')}
                 disabled={isValidating}
               >
                 <div className="voltgrid-qr-scanner-preset-btn__left">
-                  <span className="voltgrid-qr-scanner-preset-btn__id">⚡ Scan CH-015</span>
+                  <span className="voltgrid-qr-scanner-preset-btn__id">⚡ Scan AP-Z03-CP01</span>
                   <span className="voltgrid-qr-scanner-preset-btn__meta">
-                    {KNOWN_CHARGERS_CATALOG['CH-015'].stationName} • 120 kW CCS2
+                    {KNOWN_CHARGERS_CATALOG['AP-Z03-CP01'].stationName} • 120 kW CCS2
                   </span>
                 </div>
                 <span className="voltgrid-qr-scanner-preset-btn__badge">120 kW</span>
@@ -238,7 +238,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
             <input
               type="text"
               className="voltgrid-qr-scanner-manual__input"
-              placeholder="Or enter charger code (e.g. CH-027)"
+              placeholder="Or enter charger code (e.g. AP-Z01-CP01)"
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
             />

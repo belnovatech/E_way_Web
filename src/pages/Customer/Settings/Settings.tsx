@@ -20,18 +20,51 @@ export const Settings: React.FC = () => {
 
   const [isSaved, setIsSaved] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    customerService.getProfile().then(setProfile);
+    Promise.all([
+      customerService.getProfile().catch(() => null),
+      customerService.getSettings().catch(() => null),
+    ])
+      .then(([prof, s]) => {
+        if (prof) setProfile(prof);
+        if (s) {
+          setSmsNotifs(s.smsNotifications);
+          setPushNotifs(s.pushNotifications);
+          setEmailInvoices(s.emailInvoices);
+          setAutoStopBattery(s.autoStopBatteryPercent);
+          setLanguage(s.language || 'English');
+          setCompanyName(s.companyName || '');
+          setGstin(s.gstin || '');
+        }
+      })
+      .finally(() => setIsLoading(false));
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
-    await new Promise((res) => setTimeout(res, 400));
-    setIsSaving(false);
-    setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 3500);
+    setErrorMsg(null);
+    setIsSaved(false);
+    try {
+      await customerService.updateSettings({
+        smsNotifications: smsNotifs,
+        pushNotifications: pushNotifs,
+        emailInvoices,
+        autoStopBatteryPercent: autoStopBattery,
+        language,
+        companyName: companyName.trim() || null,
+        gstin: gstin.trim() ? gstin.trim().toUpperCase() : null,
+      });
+      setIsSaved(true);
+      setTimeout(() => setIsSaved(false), 3500);
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to save settings.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -51,6 +84,17 @@ export const Settings: React.FC = () => {
             ✓ Preferences and settings saved successfully!
           </div>
         )}
+        {errorMsg && (
+          <div className="powergrid-settings__success-alert" style={{ background: 'rgba(239,68,68,0.1)', color: '#dc2626', borderColor: 'rgba(239,68,68,0.3)' }} role="alert">
+            ⚠ {errorMsg}
+          </div>
+        )}
+        {errorMsg && (
+          <div className="powergrid-settings__success-alert" style={{ background: 'rgba(239,68,68,0.1)', color: '#dc2626', borderColor: 'rgba(239,68,68,0.3)' }} role="alert">
+            ⚠ {errorMsg}
+          </div>
+        )}
+        {isLoading && <p style={{ color: '#64748b', fontSize: '0.875rem' }}>Loading preferences...</p>}
 
         <form onSubmit={handleSave} className="powergrid-settings__form">
           {/* SECTION 1: CHARGING PREFERENCES */}

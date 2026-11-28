@@ -1,5 +1,7 @@
 import { User } from '../../types/auth';
 import { superAdminAuditService } from './superAdminAuditService';
+import { authApiService } from '../../api/services/auth/authApiService';
+import { setStoredAuthToken, clearStoredAuthSession } from '../../api/config/apiConfig';
 
 const SA_STORAGE_SESSION_KEY = 'vg_super_admin_session_v1';
 const SA_SECURITY_CONFIG_KEY = 'vg_super_admin_security_v1';
@@ -124,6 +126,53 @@ class SuperAdminAuthService {
     twoFactorPin?: string
   ): Promise<{ success: boolean; user: User; token: string }> {
     const email = emailInput.trim().toLowerCase();
+
+    // 1. First attempt live backend super_admin authentication
+    try {
+      const liveRes = await authApiService.login({
+        email,
+        password: passwordInput,
+        role: 'super_admin',
+      });
+      if (liveRes && liveRes.token) {
+        const token = liveRes.token;
+        const liveUser: User = {
+          id: liveRes.user?.id || 'super_admin_master',
+          name: liveRes.user?.name || 'Executive Super Admin',
+          email: liveRes.user?.email || email,
+          role: 'super_admin',
+          phoneNumber: liveRes.user?.phoneNumber || '+91 80744 07557',
+          createdAt: liveRes.user?.createdAt || new Date().toISOString(),
+        };
+
+        const now = Date.now();
+        const session: SuperAdminSession = {
+          user: liveUser,
+          token,
+          loginTime: now,
+          lastActiveTime: now,
+          expiresAt: now + SESSION_EXPIRY_MS,
+        };
+
+        setStoredAuthToken(token);
+        sessionStorage.setItem('vg_user_info', JSON.stringify(liveUser));
+        sessionStorage.setItem(SA_STORAGE_SESSION_KEY, JSON.stringify(session));
+
+        superAdminAuditService.logAction({
+          action: 'Super Admin Login Successful (Live Backend)',
+          actionType: 'LOGIN',
+          module: 'Auth',
+          details: `Super Admin ${liveUser.name} (${liveUser.email}) authenticated via live API.`,
+          status: 'Success',
+        });
+
+        return { success: true, user: liveUser, token };
+      }
+    } catch (apiErr) {
+      console.warn('superAdminAuthService: live auth failed or offline, falling back to local verification', apiErr);
+    }
+
+    // 2. Fallback local validation
     const config = this.getSecurityConfig();
 
     // Check lockout
@@ -199,8 +248,7 @@ class SuperAdminAuthService {
     };
 
     sessionStorage.setItem(SA_STORAGE_SESSION_KEY, JSON.stringify(session));
-    // Also sync to main auth context storage
-    sessionStorage.setItem('vg_auth_token', token);
+    setStoredAuthToken(token);
     sessionStorage.setItem('vg_user_info', JSON.stringify(user));
 
     superAdminAuditService.logAction({
@@ -284,6 +332,7 @@ class SuperAdminAuthService {
     sessionStorage.removeItem(SA_STORAGE_SESSION_KEY);
     sessionStorage.removeItem('vg_auth_token');
     sessionStorage.removeItem('vg_user_info');
+    clearStoredAuthSession();
   }
 
   /**

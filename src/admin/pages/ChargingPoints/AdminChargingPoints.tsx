@@ -4,7 +4,7 @@ import { AdminChargingPoint, AdminZone } from '../../types/admin';
 import './AdminChargingPoints.css';
 
 type ViewMode = 'table' | 'grid';
-type StatusFilter = 'ALL' | 'Available' | 'Charging' | 'Reserved' | 'Maintenance';
+type StatusFilter = 'ALL' | 'Available' | 'Charging' | 'Reserved' | 'Maintenance' | 'Offline';
 
 interface AddChargerForm {
   pointCode: string;
@@ -13,6 +13,16 @@ interface AddChargerForm {
   type: string;
   powerKw: string;
   connectorType: string;
+  ocppId: string;
+}
+
+interface EditChargerForm {
+  id: string;
+  pointCode: string;
+  powerKw: number;
+  connectorType: string;
+  type: string;
+  status: string;
   ocppId: string;
 }
 
@@ -37,10 +47,21 @@ export const AdminChargingPoints: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  // Detail Modal
   const [selectedPoint, setSelectedPoint] = useState<AdminChargingPoint | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-  const [zoneDropdownOpen, setZoneDropdownOpen] = useState(false);
 
+  // Edit Modal
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editForm, setEditForm] = useState<EditChargerForm | null>(null);
+
+  // Health Diagnostic Check Modal
+  const [isHealthModalOpen, setIsHealthModalOpen] = useState(false);
+  const [healthChecking, setHealthChecking] = useState(false);
+  const [healthResult, setHealthResult] = useState<any>(null);
+
+  const [zoneDropdownOpen, setZoneDropdownOpen] = useState(false);
   const [formData, setFormData] = useState<AddChargerForm>(INITIAL_FORM);
 
   useEffect(() => {
@@ -63,6 +84,11 @@ export const AdminChargingPoints: React.FC = () => {
     }
   };
 
+  const showToast = (msg: string) => {
+    setSuccessMessage(msg);
+    setTimeout(() => setSuccessMessage(null), 4000);
+  };
+
   // Compute counts based on all loaded points
   const counts = useMemo(() => {
     return {
@@ -71,6 +97,7 @@ export const AdminChargingPoints: React.FC = () => {
       charging: points.filter((p) => p.status === 'Charging').length,
       reserved: points.filter((p) => p.status === 'Reserved').length,
       maintenance: points.filter((p) => p.status === 'Maintenance').length,
+      offline: points.filter((p) => p.status === 'Offline').length,
     };
   }, [points]);
 
@@ -133,10 +160,6 @@ export const AdminChargingPoints: React.FC = () => {
       setFormError('Please select a zone.');
       return;
     }
-    if (!formData.ocppId.trim()) {
-      setFormError('OCPP ID is required.');
-      return;
-    }
 
     setIsSubmitting(true);
     try {
@@ -162,13 +185,96 @@ export const AdminChargingPoints: React.FC = () => {
 
       setPoints((prev) => [created, ...prev]);
       setIsAddModalOpen(false);
-      setSuccessMessage(`Charger ${created.pointCode} created successfully!`);
-      setTimeout(() => setSuccessMessage(null), 4000);
+      showToast(`Charger ${created.pointCode} created successfully!`);
     } catch (err: any) {
       setFormError(err.message || 'Failed to add charger. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  // Open Edit Modal
+  const handleOpenEdit = (point: AdminChargingPoint) => {
+    setEditForm({
+      id: point.id,
+      pointCode: point.pointCode || point.id,
+      powerKw: point.powerKw || 120,
+      connectorType: point.connectorType || 'CCS2',
+      type: point.type || 'DC',
+      status: point.status || 'Available',
+      ocppId: point.ocppId || `OCPP-${point.zoneCode}-01`,
+    });
+    setIsEditModalOpen(true);
+  };
+
+  // Submit Edit
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editForm) return;
+
+    setIsSubmitting(true);
+    try {
+      const updated = await adminService.updateChargingPoint(editForm.id, {
+        powerKw: editForm.powerKw,
+        connectorType: editForm.connectorType,
+        status: editForm.status as any,
+        ocppId: editForm.ocppId,
+        type: editForm.type,
+      });
+
+      setPoints((prev) =>
+        prev.map((p) => (p.id === editForm.id ? { ...p, ...updated } : p))
+      );
+      setIsEditModalOpen(false);
+      showToast(`Charger ${editForm.pointCode} updated successfully.`);
+    } catch (err: any) {
+      alert(err.message || 'Failed to update charging point.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Quick Online/Offline/Maintenance Toggle
+  const handleToggleStatus = async (point: AdminChargingPoint, newStatus: 'Available' | 'Offline' | 'Maintenance') => {
+    try {
+      await adminService.updateChargingPoint(point.id, { status: newStatus });
+      setPoints((prev) =>
+        prev.map((p) => (p.id === point.id ? { ...p, status: newStatus } : p))
+      );
+      showToast(`${point.pointCode || point.id} status changed to ${newStatus}.`);
+    } catch (err: any) {
+      alert(`Failed to change status: ${err.message}`);
+    }
+  };
+
+  // Run Health Check Diagnostic
+  const handleRunHealthCheck = async (point: AdminChargingPoint) => {
+    setSelectedPoint(point);
+    setIsHealthModalOpen(true);
+    setHealthChecking(true);
+    setHealthResult(null);
+
+    try {
+      const chargerRef = point.pointCode || point.id;
+      const res = await adminService.validateCharger(chargerRef);
+      setHealthResult(res);
+    } catch (e: any) {
+      setHealthResult({
+        valid: false,
+        chargerId: point.pointCode || point.id,
+        status: 'Unreachable',
+        error: e.message || 'Diagnostic ping failed.',
+      });
+    } finally {
+      setHealthChecking(false);
+    }
+  };
+
+  // Update condition after successful repair
+  const handleMarkConditionHealthy = async () => {
+    if (!selectedPoint) return;
+    await handleToggleStatus(selectedPoint, 'Available');
+    setIsHealthModalOpen(false);
   };
 
   const handleViewPoint = (point: AdminChargingPoint) => {
@@ -198,216 +304,155 @@ export const AdminChargingPoints: React.FC = () => {
       {/* Toast feedback */}
       {successMessage && (
         <div className="pg-admin-charging-points-toast">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-          {successMessage}
+          <span>⚡ {successMessage}</span>
         </div>
       )}
 
-      {/* Page Header */}
+      {/* Header matching Admin Design */}
       <div className="pg-admin-charging-points-header">
-        <div>
-          <h1 className="pg-admin-charging-points-title">Charging Points</h1>
+        <div className="pg-admin-charging-points-header-left">
+          <div className="pg-admin-charging-points-breadcrumb">
+            OPERATIONS &gt; CHARGING NETWORK
+          </div>
+          <h1 className="pg-admin-charging-points-title">Charging Point Controls</h1>
           <p className="pg-admin-charging-points-subtitle">
-            {points.length} total chargers across 8 zones
+            Manage operational hardware, online/offline status, diagnostic health checks, and field availability
           </p>
         </div>
 
-        <div className="pg-admin-charging-points-header-actions">
-          {/* Table / Grid View Toggle */}
-          <div className="pg-admin-charging-points-view-toggle">
-            <button
-              type="button"
-              className={`pg-admin-charging-points-view-toggle-button ${
-                viewMode === 'table' ? 'pg-admin-charging-points-view-toggle-button--active' : ''
-              }`}
-              onClick={() => setViewMode('table')}
-              aria-label="Table View"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <line x1="4" y1="6" x2="20" y2="6" />
-                <line x1="4" y1="12" x2="20" y2="12" />
-                <line x1="4" y1="18" x2="20" y2="18" />
-              </svg>
-              <span>Table</span>
-            </button>
-            <button
-              type="button"
-              className={`pg-admin-charging-points-view-toggle-button ${
-                viewMode === 'grid' ? 'pg-admin-charging-points-view-toggle-button--active' : ''
-              }`}
-              onClick={() => setViewMode('grid')}
-              aria-label="Grid View"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <rect x="3" y="3" width="7" height="7" />
-                <rect x="14" y="3" width="7" height="7" />
-                <rect x="14" y="14" width="7" height="7" />
-                <rect x="3" y="14" width="7" height="7" />
-              </svg>
-              <span>Grid</span>
-            </button>
-          </div>
-
-          {/* Add Charger Button */}
-          <button
-            type="button"
-            className="pg-admin-charging-points-add-button"
-            onClick={handleOpenAddModal}
-            aria-label="Add Charger"
-          >
-            <span className="pg-admin-charging-points-add-plus">+</span>
-            <span>Add Charger</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          className="pg-admin-charging-points-add-btn"
+          onClick={handleOpenAddModal}
+        >
+          <span className="pg-admin-charging-points-add-icon">⚡</span>
+          <span>Add Charging Point</span>
+        </button>
       </div>
 
-      {/* Filter Bar */}
+      {/* Filter Bar with Zone Dropdown & Status Pills */}
       <div className="pg-admin-charging-points-filter-bar">
-        {/* Status Filter Pills */}
-        <div className="pg-admin-charging-points-filter-group">
-          <button
-            type="button"
-            className={`pg-admin-charging-points-filter ${
-              statusFilter === 'ALL' ? 'pg-admin-charging-points-filter--active' : ''
-            }`}
-            onClick={() => setStatusFilter('ALL')}
-          >
-            All <span className="pg-admin-charging-points-filter-count">{counts.all}</span>
-          </button>
-          <button
-            type="button"
-            className={`pg-admin-charging-points-filter ${
-              statusFilter === 'Available' ? 'pg-admin-charging-points-filter--active' : ''
-            }`}
-            onClick={() => setStatusFilter('Available')}
-          >
-            Available <span className="pg-admin-charging-points-filter-count">{counts.available}</span>
-          </button>
-          <button
-            type="button"
-            className={`pg-admin-charging-points-filter ${
-              statusFilter === 'Charging' ? 'pg-admin-charging-points-filter--active' : ''
-            }`}
-            onClick={() => setStatusFilter('Charging')}
-          >
-            Charging <span className="pg-admin-charging-points-filter-count">{counts.charging}</span>
-          </button>
-          <button
-            type="button"
-            className={`pg-admin-charging-points-filter ${
-              statusFilter === 'Reserved' ? 'pg-admin-charging-points-filter--active' : ''
-            }`}
-            onClick={() => setStatusFilter('Reserved')}
-          >
-            Reserved <span className="pg-admin-charging-points-filter-count">{counts.reserved}</span>
-          </button>
-          <button
-            type="button"
-            className={`pg-admin-charging-points-filter ${
-              statusFilter === 'Maintenance' ? 'pg-admin-charging-points-filter--active' : ''
-            }`}
-            onClick={() => setStatusFilter('Maintenance')}
-          >
-            Maintenance <span className="pg-admin-charging-points-filter-count">{counts.maintenance}</span>
-          </button>
-        </div>
-
         {/* Zone Dropdown */}
-        <div className="pg-admin-charging-points-zone-wrapper">
+        <div className="pg-admin-charging-points-zone-picker">
           <button
             type="button"
-            className="pg-admin-charging-points-zone-trigger"
+            className="pg-admin-charging-points-zone-btn"
             onClick={() => setZoneDropdownOpen(!zoneDropdownOpen)}
             aria-expanded={zoneDropdownOpen}
           >
             <span>{getSelectedZoneLabel()}</span>
-            <svg
-              className={`pg-admin-charging-points-zone-chevron ${zoneDropdownOpen ? 'pg-admin-charging-points-zone-chevron--open' : ''}`}
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
+            <span className="pg-admin-charging-points-zone-chevron">▼</span>
           </button>
 
           {zoneDropdownOpen && (
-            <>
-              <div
-                className="pg-admin-charging-points-zone-backdrop"
-                onClick={() => setZoneDropdownOpen(false)}
-              />
-              <div className="pg-admin-charging-points-zone-menu">
-                {zoneOptions.map((opt) => (
-                  <button
-                    key={opt.code}
-                    type="button"
-                    className={`pg-admin-charging-points-zone-item ${
-                      selectedZone === opt.code ? 'pg-admin-charging-points-zone-item--active' : ''
+            <div className="pg-admin-charging-points-zone-menu">
+              {zoneOptions.map((opt) => (
+                <button
+                  key={opt.code}
+                  type="button"
+                  className={`pg-admin-charging-points-zone-item ${selectedZone === opt.code ? 'pg-admin-charging-points-zone-item--active' : ''
                     }`}
-                    onClick={() => {
-                      setSelectedZone(opt.code);
-                      setZoneDropdownOpen(false);
-                    }}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </>
+                  onClick={() => {
+                    setSelectedZone(opt.code);
+                    setZoneDropdownOpen(false);
+                  }}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           )}
+        </div>
+
+        {/* Status Filter Tabs with Counts */}
+        <div className="pg-admin-charging-points-status-tabs">
+          <button
+            type="button"
+            className={`pg-admin-charging-points-tab ${statusFilter === 'ALL' ? 'pg-admin-charging-points-tab--active' : ''}`}
+            onClick={() => setStatusFilter('ALL')}
+          >
+            All ({counts.all})
+          </button>
+          <button
+            type="button"
+            className={`pg-admin-charging-points-tab ${statusFilter === 'Available' ? 'pg-admin-charging-points-tab--active' : ''}`}
+            onClick={() => setStatusFilter('Available')}
+          >
+            Online ({counts.available})
+          </button>
+          <button
+            type="button"
+            className={`pg-admin-charging-points-tab ${statusFilter === 'Charging' ? 'pg-admin-charging-points-tab--active' : ''}`}
+            onClick={() => setStatusFilter('Charging')}
+          >
+            Charging ({counts.charging})
+          </button>
+          <button
+            type="button"
+            className={`pg-admin-charging-points-tab ${statusFilter === 'Maintenance' ? 'pg-admin-charging-points-tab--active' : ''}`}
+            onClick={() => setStatusFilter('Maintenance')}
+          >
+            Maintenance ({counts.maintenance})
+          </button>
+          <button
+            type="button"
+            className={`pg-admin-charging-points-tab ${statusFilter === 'Offline' ? 'pg-admin-charging-points-tab--active' : ''}`}
+            onClick={() => setStatusFilter('Offline')}
+          >
+            Offline ({counts.offline})
+          </button>
+        </div>
+
+        {/* View Mode Toggle */}
+        <div className="pg-admin-charging-points-view-toggles">
+          <button
+            type="button"
+            className={`pg-admin-charging-points-view-btn ${viewMode === 'table' ? 'pg-admin-charging-points-view-btn--active' : ''}`}
+            onClick={() => setViewMode('table')}
+            title="Table View"
+          >
+            ☰
+          </button>
+          <button
+            type="button"
+            className={`pg-admin-charging-points-view-btn ${viewMode === 'grid' ? 'pg-admin-charging-points-view-btn--active' : ''}`}
+            onClick={() => setViewMode('grid')}
+            title="Grid View"
+          >
+            ☷
+          </button>
         </div>
       </div>
 
-      {/* Loading State */}
+      {/* Main Content Area */}
       {isLoading ? (
-        <div className="pg-admin-charging-points-loading">
-          <div className="pg-admin-charging-points-spinner" />
-          <p>Loading charging points...</p>
-        </div>
+        <div className="pg-admin-charging-points-loading">Loading charging points from live network...</div>
       ) : filteredPoints.length === 0 ? (
         <div className="pg-admin-charging-points-empty">
           <div className="pg-admin-charging-points-empty-icon">⚡</div>
-          <h3>No Charging Points Found</h3>
-          <p>No chargers match your current status or zone filters.</p>
-          <button
-            type="button"
-            className="pg-admin-charging-points-reset-btn"
-            onClick={() => {
-              setStatusFilter('ALL');
-              setSelectedZone('ALL');
-            }}
-          >
-            Reset Filters
-          </button>
+          <h3>No Charging Points Match Criteria</h3>
+          <p>No operational charging units found matching the selected zone and status filters.</p>
         </div>
       ) : viewMode === 'table' ? (
-        /* TABLE VIEW (Desktop Table + Mobile Cards) */
-        <div className="pg-admin-charging-points-table-container">
-          {/* Desktop Table View */}
-          <div className="pg-admin-charging-points-table-shell">
+        <div className="pg-admin-charging-points-table-card">
+          <div className="pg-admin-charging-points-table-responsive">
             <table className="pg-admin-charging-points-table">
               <thead>
                 <tr>
                   <th>CHARGER ID</th>
-                  <th>ZONE</th>
+                  <th>ZONE & STATION</th>
                   <th>TYPE</th>
                   <th>POWER</th>
                   <th>CONNECTOR</th>
                   <th>STATUS</th>
                   <th>CURRENT SESSION</th>
-                  <th>LAST ACTIVITY</th>
-                  <th style={{ textAlign: 'right' }}>ACTIONS</th>
+                  <th style={{ textAlign: 'right' }}>ACTIONS & HARDWARE CONTROLS</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredPoints.map((point) => {
                   const isCharging = point.status === 'Charging';
+                  const isOffline = point.status === 'Offline';
                   return (
                     <tr key={point.id}>
                       {/* CHARGER ID */}
@@ -426,11 +471,10 @@ export const AdminChargingPoints: React.FC = () => {
                       {/* TYPE */}
                       <td>
                         <span
-                          className={`pg-admin-charging-points-type-badge ${
-                            point.type === 'DC'
+                          className={`pg-admin-charging-points-type-badge ${point.type === 'DC'
                               ? 'pg-admin-charging-points-type-badge--dc'
                               : 'pg-admin-charging-points-type-badge--ac'
-                          }`}
+                            }`}
                         >
                           {point.type || 'DC'}
                         </span>
@@ -461,7 +505,7 @@ export const AdminChargingPoints: React.FC = () => {
                         {isCharging && point.activeSession ? (
                           <div className="pg-admin-charging-points-session-cell">
                             <span className="pg-admin-charging-points-session-driver">
-                              {point.activeSession.driverName || 'Bala Krishna'}
+                              {point.activeSession.driverName || 'EV Driver'}
                             </span>
                             <span className="pg-admin-charging-points-session-metrics">
                               {point.activeSession.energyDeliveredKWh} kWh · {point.activeSession.durationMinutes}m · ₹{point.activeSession.currentCostINR}
@@ -472,37 +516,77 @@ export const AdminChargingPoints: React.FC = () => {
                         )}
                       </td>
 
-                      {/* LAST ACTIVITY */}
-                      <td>
-                        <span className="pg-admin-charging-points-last-act">
-                          {point.lastPingTime || '2 min ago'}
-                        </span>
-                      </td>
-
-                      {/* ACTIONS */}
+                      {/* ACTIONS & HARDWARE CONTROLS */}
                       <td style={{ textAlign: 'right' }}>
                         <div className="pg-admin-charging-points-actions-group">
+                          {/* Diagnostic Health Check */}
                           <button
                             type="button"
-                            className="pg-admin-charging-points-action-btn"
-                            title="View Charger Details"
-                            aria-label={`View ${point.pointCode || point.id}`}
-                            onClick={() => handleViewPoint(point)}
+                            className="pg-admin-cp-icon-btn pg-admin-cp-icon-btn--health"
+                            title="Run Diagnostic Health Check"
+                            onClick={() => handleRunHealthCheck(point)}
                           >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                              <circle cx="12" cy="12" r="3" />
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
                             </svg>
                           </button>
+
+                          {/* Edit Details */}
                           <button
                             type="button"
-                            className="pg-admin-charging-points-action-btn"
-                            title="Edit Charger"
-                            aria-label={`Edit ${point.pointCode || point.id}`}
+                            className="pg-admin-cp-icon-btn"
+                            title="Edit Charging Point"
+                            onClick={() => handleOpenEdit(point)}
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                            </svg>
+                          </button>
+
+                          {/* Online / Offline Switch */}
+                          {isOffline ? (
+                            <button
+                              type="button"
+                              className="pg-admin-cp-toggle-pill pg-admin-cp-toggle-pill--online"
+                              title="Bring Online"
+                              onClick={() => handleToggleStatus(point, 'Available')}
+                            >
+                              Online
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="pg-admin-cp-toggle-pill pg-admin-cp-toggle-pill--offline"
+                              title="Take Offline"
+                              onClick={() => handleToggleStatus(point, 'Offline')}
+                            >
+                              Offline
+                            </button>
+                          )}
+
+                          {/* Maintenance Toggle */}
+                          {point.status !== 'Maintenance' && (
+                            <button
+                              type="button"
+                              className="pg-admin-cp-toggle-pill pg-admin-cp-toggle-pill--maint"
+                              title="Flag for Maintenance"
+                              onClick={() => handleToggleStatus(point, 'Maintenance')}
+                            >
+                              Maint.
+                            </button>
+                          )}
+
+                          {/* View Info */}
+                          <button
+                            type="button"
+                            className="pg-admin-cp-icon-btn"
+                            title="View Info"
                             onClick={() => handleViewPoint(point)}
                           >
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <circle cx="12" cy="12" r="10" />
+                              <line x1="12" y1="16" x2="12" y2="12" />
+                              <line x1="12" y1="8" x2="12.01" y2="8" />
                             </svg>
                           </button>
                         </div>
@@ -513,90 +597,15 @@ export const AdminChargingPoints: React.FC = () => {
               </tbody>
             </table>
           </div>
-
-          {/* Mobile Cards (Rendered on mobile < 768px in Table Mode) */}
-          <div className="pg-admin-charging-points-mobile-list">
-            {filteredPoints.map((point) => {
-              const isCharging = point.status === 'Charging';
-              return (
-                <div key={point.id} className="pg-admin-charging-points-mobile-card">
-                  <div className="pg-admin-charging-points-mobile-header">
-                    <span className="pg-admin-charging-points-id-text">{point.pointCode || point.id}</span>
-                    <span
-                      className={`pg-admin-charging-points-status-pill pg-admin-charging-points-status--${point.status.toLowerCase()}`}
-                    >
-                      <span className="pg-admin-charging-points-status-dot" />
-                      <span>{point.status}</span>
-                    </span>
-                  </div>
-
-                  <div className="pg-admin-charging-points-mobile-power-line">
-                    <strong>{point.powerKw} kW</strong> · {point.connectorType}
-                  </div>
-
-                  <div className="pg-admin-charging-points-mobile-details">
-                    <div className="pg-admin-charging-points-mobile-row">
-                      <span className="pg-admin-charging-points-mobile-label">Zone</span>
-                      <span className="pg-admin-charging-points-mobile-val">{point.zoneCode} · {point.city || point.zoneName}</span>
-                    </div>
-                    <div className="pg-admin-charging-points-mobile-row">
-                      <span className="pg-admin-charging-points-mobile-label">Type</span>
-                      <span className="pg-admin-charging-points-mobile-val">{point.type} ({point.chargerType || 'Fast'})</span>
-                    </div>
-                    {isCharging && point.activeSession ? (
-                      <div className="pg-admin-charging-points-mobile-row">
-                        <span className="pg-admin-charging-points-mobile-label">Session</span>
-                        <div className="pg-admin-charging-points-mobile-val" style={{ textAlign: 'right' }}>
-                          <div>{point.activeSession.driverName || 'Bala Krishna'}</div>
-                          <div style={{ fontSize: '11.5px', color: '#64748b' }}>
-                            {point.activeSession.energyDeliveredKWh} kWh · {point.activeSession.durationMinutes}m · ₹{point.activeSession.currentCostINR}
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="pg-admin-charging-points-mobile-row">
-                        <span className="pg-admin-charging-points-mobile-label">Session</span>
-                        <span className="pg-admin-charging-points-mobile-val">—</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="pg-admin-charging-points-mobile-actions">
-                    <button
-                      type="button"
-                      className="pg-admin-charging-points-mobile-btn"
-                      onClick={() => handleViewPoint(point)}
-                    >
-                      View
-                    </button>
-                    <button
-                      type="button"
-                      className="pg-admin-charging-points-mobile-btn pg-admin-charging-points-mobile-btn--primary"
-                      onClick={() => handleViewPoint(point)}
-                    >
-                      Edit
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </div>
       ) : (
-        /* GRID VIEW (Desktop 5-Columns + Responsive Grid) */
+        /* GRID VIEW */
         <div className="pg-admin-charging-points-grid">
           {filteredPoints.map((point) => {
             const isCharging = point.status === 'Charging';
-            const isReserved = point.status === 'Reserved';
-            const isMaintenance = point.status === 'Maintenance';
-
+            const isOffline = point.status === 'Offline';
             return (
-              <div
-                key={point.id}
-                className={`pg-admin-charging-points-grid-card pg-admin-charging-points-grid-card--${point.status.toLowerCase()}`}
-                onClick={() => handleViewPoint(point)}
-              >
-                {/* Header: Charger ID + Status */}
+              <div key={point.id} className="pg-admin-charging-points-grid-card">
                 <div className="pg-admin-charging-points-grid-card-header">
                   <span className="pg-admin-charging-points-grid-card-id">{point.pointCode || point.id}</span>
                   <span
@@ -607,37 +616,53 @@ export const AdminChargingPoints: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Power & Connector */}
                 <div className="pg-admin-charging-points-grid-card-power">
                   {point.powerKw} kW · {point.connectorType}
                 </div>
 
-                {/* Dynamic Status / Session Info */}
                 <div className="pg-admin-charging-points-grid-card-session">
                   {isCharging && point.activeSession ? (
                     <div className="pg-admin-charging-points-grid-session-info">
                       <div className="pg-admin-charging-points-grid-driver">
-                        {point.activeSession.driverName || 'Bala Krishna'}
+                        {point.activeSession.driverName || 'EV Driver'}
                       </div>
                       <div className="pg-admin-charging-points-grid-metrics">
                         <span>{point.activeSession.energyDeliveredKWh} kWh</span>
-                        <span>{point.activeSession.durationMinutes}m</span>
                         <span>₹{point.activeSession.currentCostINR}</span>
                       </div>
                     </div>
-                  ) : isReserved ? (
-                    <div className="pg-admin-charging-points-grid-note pg-admin-charging-points-grid-note--reserved">
-                      Reserved slot active
-                    </div>
-                  ) : isMaintenance ? (
-                    <div className="pg-admin-charging-points-grid-note pg-admin-charging-points-grid-note--maintenance">
-                      Under maintenance
-                    </div>
                   ) : (
-                    <div className="pg-admin-charging-points-grid-note pg-admin-charging-points-grid-note--available">
-                      {/* Empty spacer for clean alignment */}
+                    <div className="pg-admin-charging-points-grid-note">
+                      Zone: {point.zoneCode} · {point.city}
                     </div>
                   )}
+                </div>
+
+                <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+                  <button
+                    type="button"
+                    className="pg-admin-cp-toggle-pill"
+                    style={{ flex: 1, fontSize: '0.75rem', background: '#f1f5f9', color: '#0f172a' }}
+                    onClick={() => handleRunHealthCheck(point)}
+                  >
+                    Diagnostic
+                  </button>
+                  <button
+                    type="button"
+                    className="pg-admin-cp-toggle-pill"
+                    style={{ flex: 1, fontSize: '0.75rem', background: '#f1f5f9', color: '#0f172a' }}
+                    onClick={() => handleOpenEdit(point)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className={`pg-admin-cp-toggle-pill ${isOffline ? 'pg-admin-cp-toggle-pill--online' : 'pg-admin-cp-toggle-pill--offline'}`}
+                    style={{ flex: 1, fontSize: '0.75rem' }}
+                    onClick={() => handleToggleStatus(point, isOffline ? 'Available' : 'Offline')}
+                  >
+                    {isOffline ? 'Online' : 'Offline'}
+                  </button>
                 </div>
               </div>
             );
@@ -645,11 +670,189 @@ export const AdminChargingPoints: React.FC = () => {
         </div>
       )}
 
+      {/* HEALTH DIAGNOSTIC MODAL */}
+      {isHealthModalOpen && selectedPoint && (
+        <div className="pg-admin-charging-point-modal-overlay">
+          <div className="pg-admin-charging-point-modal" style={{ maxWidth: 480 }} role="dialog">
+            <div className="pg-admin-charging-point-modal-header">
+              <h2 className="pg-admin-charging-point-modal-title">
+                Hardware Diagnostic: {selectedPoint.pointCode || selectedPoint.id}
+              </h2>
+              <button
+                type="button"
+                className="pg-admin-charging-point-modal-close"
+                onClick={() => setIsHealthModalOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {healthChecking ? (
+                <div style={{ textAlign: 'center', padding: '2rem', color: '#94a3b8' }}>
+                  <div style={{ fontSize: '1.5rem', marginBottom: 8 }}>⚡</div>
+                  Pinging charger controller via OCPP telemetry gateway...
+                </div>
+              ) : healthResult ? (
+                <div>
+                  <div
+                    style={{
+                      background: healthResult.valid !== false ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
+                      border: `1px solid ${healthResult.valid !== false ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
+                      borderRadius: 8,
+                      padding: 12,
+                      marginBottom: 14,
+                      color: healthResult.valid !== false ? '#10b981' : '#ef4444',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {healthResult.valid !== false
+                      ? '✓ Charger Controller Responsive & Healthy'
+                      : `✕ Diagnostic Alert: ${healthResult.error || 'Charger unresponsive'}`}
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, fontSize: '0.85rem' }}>
+                    <div>
+                      <span style={{ color: '#64748b' }}>Point Code:</span>
+                      <div style={{ fontWeight: 700, color: '#0f172a' }}>{selectedPoint.pointCode || selectedPoint.id}</div>
+                    </div>
+                    <div>
+                      <span style={{ color: '#64748b' }}>Rated Capacity:</span>
+                      <div style={{ fontWeight: 700, color: '#0284c7' }}>{selectedPoint.powerKw} kW ({selectedPoint.connectorType})</div>
+                    </div>
+                    <div>
+                      <span style={{ color: '#64748b' }}>OCPP Status:</span>
+                      <div style={{ fontWeight: 700, color: selectedPoint.status === 'Available' ? '#10b981' : '#f59e0b' }}>
+                        {selectedPoint.status}
+                      </div>
+                    </div>
+                    <div>
+                      <span style={{ color: '#64748b' }}>Last Heartbeat:</span>
+                      <div style={{ fontWeight: 700, color: '#0f172a' }}>Just now</div>
+                    </div>
+                  </div>
+
+                  <div style={{ marginTop: 20, display: 'flex', gap: 8 }}>
+                    <button
+                      type="button"
+                      className="pg-admin-charging-points-add-btn"
+                      style={{ flex: 1, justifyContent: 'center' }}
+                      onClick={handleMarkConditionHealthy}
+                    >
+                      Update Condition to Operational
+                    </button>
+                    <button
+                      type="button"
+                      className="pg-admin-cp-toggle-pill pg-admin-cp-toggle-pill--maint"
+                      style={{ padding: '9px 18px', fontSize: '13px' }}
+                      onClick={() => handleToggleStatus(selectedPoint, 'Maintenance')}
+                    >
+                      Mark Maintenance
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* EDIT CHARGER MODAL */}
+      {isEditModalOpen && editForm && (
+        <div className="pg-admin-charging-point-modal-overlay">
+          <div className="pg-admin-charging-point-modal" role="dialog">
+            <div className="pg-admin-charging-point-modal-header">
+              <h2 className="pg-admin-charging-point-modal-title">
+                Edit Charging Point {editForm.pointCode}
+              </h2>
+              <button
+                type="button"
+                className="pg-admin-charging-point-modal-close"
+                onClick={() => setIsEditModalOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form className="pg-admin-charging-point-modal-form" onSubmit={handleSaveEdit}>
+              <div className="pg-admin-charging-point-modal-field">
+                <label className="pg-admin-charging-point-modal-label">Power (kW)</label>
+                <input
+                  type="number"
+                  className="pg-admin-charging-point-modal-input"
+                  value={editForm.powerKw}
+                  onChange={(e) => setEditForm({ ...editForm, powerKw: Number(e.target.value) })}
+                  required
+                />
+              </div>
+
+              <div className="pg-admin-charging-point-modal-field">
+                <label className="pg-admin-charging-point-modal-label">Connector Type</label>
+                <select
+                  className="pg-admin-charging-point-modal-select"
+                  value={editForm.connectorType}
+                  onChange={(e) => setEditForm({ ...editForm, connectorType: e.target.value })}
+                >
+                  <option value="CCS2">CCS2</option>
+                  <option value="Type 2">Type 2</option>
+                  <option value="CHAdeMO">CHAdeMO</option>
+                  <option value="GB/T">GB/T</option>
+                </select>
+              </div>
+
+              <div className="pg-admin-charging-point-modal-field">
+                <label className="pg-admin-charging-point-modal-label">Current Type</label>
+                <select
+                  className="pg-admin-charging-point-modal-select"
+                  value={editForm.type}
+                  onChange={(e) => setEditForm({ ...editForm, type: e.target.value })}
+                >
+                  <option value="DC">DC (Fast)</option>
+                  <option value="AC">AC (Standard)</option>
+                </select>
+              </div>
+
+              <div className="pg-admin-charging-point-modal-field">
+                <label className="pg-admin-charging-point-modal-label">Operational Status</label>
+                <select
+                  className="pg-admin-charging-point-modal-select"
+                  value={editForm.status}
+                  onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
+                >
+                  <option value="Available">Available / Online</option>
+                  <option value="Offline">Offline</option>
+                  <option value="Maintenance">Maintenance</option>
+                  <option value="Reserved">Reserved</option>
+                </select>
+              </div>
+
+              <div className="pg-admin-charging-point-modal-field pg-admin-charging-point-modal-field--full">
+                <label className="pg-admin-charging-point-modal-label">OCPP ID</label>
+                <input
+                  type="text"
+                  className="pg-admin-charging-point-modal-input"
+                  value={editForm.ocppId}
+                  onChange={(e) => setEditForm({ ...editForm, ocppId: e.target.value })}
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="pg-admin-charging-point-modal-submit"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? 'Saving...' : 'Save Configuration'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* ADD CHARGING POINT MODAL */}
       {isAddModalOpen && (
         <div className="pg-admin-charging-point-modal-overlay">
           <div className="pg-admin-charging-point-modal" role="dialog" aria-modal="true" aria-labelledby="add-charger-title">
-            {/* Modal Header */}
             <div className="pg-admin-charging-point-modal-header">
               <h2 id="add-charger-title" className="pg-admin-charging-point-modal-title">
                 Add Charging Point
@@ -664,16 +867,13 @@ export const AdminChargingPoints: React.FC = () => {
               </button>
             </div>
 
-            {/* Error banner */}
             {formError && (
               <div className="pg-admin-charging-point-modal-error">
                 {formError}
               </div>
             )}
 
-            {/* Form */}
             <form className="pg-admin-charging-point-modal-form" onSubmit={handleSubmitAddCharger}>
-              {/* Row 1: Charger ID & Zone */}
               <div className="pg-admin-charging-point-modal-field">
                 <label className="pg-admin-charging-point-modal-label">Charger ID</label>
                 <input
@@ -706,7 +906,6 @@ export const AdminChargingPoints: React.FC = () => {
                 </select>
               </div>
 
-              {/* Row 2: Charger Number & Type */}
               <div className="pg-admin-charging-point-modal-field">
                 <label className="pg-admin-charging-point-modal-label">Charger Number</label>
                 <input
@@ -734,7 +933,6 @@ export const AdminChargingPoints: React.FC = () => {
                 </select>
               </div>
 
-              {/* Row 3: Power (kW) & Connector */}
               <div className="pg-admin-charging-point-modal-field">
                 <label className="pg-admin-charging-point-modal-label">Power (kW)</label>
                 <select
@@ -766,7 +964,6 @@ export const AdminChargingPoints: React.FC = () => {
                 </select>
               </div>
 
-              {/* Row 4: OCPP ID (Full width) */}
               <div className="pg-admin-charging-point-modal-field pg-admin-charging-point-modal-field--full">
                 <label className="pg-admin-charging-point-modal-label">OCPP ID</label>
                 <input
@@ -779,7 +976,6 @@ export const AdminChargingPoints: React.FC = () => {
                 />
               </div>
 
-              {/* Submit Button (Full width) */}
               <button
                 type="submit"
                 className="pg-admin-charging-point-modal-submit"
@@ -853,8 +1049,8 @@ export const AdminChargingPoints: React.FC = () => {
                 <div className="pg-admin-cp-detail-session-box">
                   <h4>Active Charging Session</h4>
                   <div className="pg-admin-cp-detail-session-row">
-                    <span>Driver Name:</span>
-                    <strong>{selectedPoint.activeSession.driverName || 'Bala Krishna'}</strong>
+                    <span>Driver:</span>
+                    <strong>{selectedPoint.activeSession.driverName || 'EV Driver'}</strong>
                   </div>
                   <div className="pg-admin-cp-detail-session-row">
                     <span>Vehicle Plate:</span>

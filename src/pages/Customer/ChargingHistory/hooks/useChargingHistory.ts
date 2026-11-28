@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useAuth } from '../../../../context/AuthContext';
 import { ChargingHistoryItem } from '../../../../types/customer';
 import { customerService } from '../../../../services/customerService';
 import { exportChargingHistoryToExcel, ExportFilterInfo } from '../utils/chargingHistoryExport';
@@ -11,6 +12,7 @@ export interface AdvancedFiltersState {
 }
 
 export const useChargingHistory = () => {
+  const { user } = useAuth();
   const [allSessions, setAllSessions] = useState<ChargingHistoryItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -89,8 +91,8 @@ export const useChargingHistory = () => {
     const avgDuration =
       validDurations.length > 0
         ? Math.round(
-            validDurations.reduce((acc, curr) => acc + curr.durationMinutes, 0) / validDurations.length
-          )
+          validDurations.reduce((acc, curr) => acc + curr.durationMinutes, 0) / validDurations.length
+        )
         : 0;
 
     return {
@@ -117,7 +119,7 @@ export const useChargingHistory = () => {
         stationName: advancedFilters.stationName,
       };
 
-      const filename = exportChargingHistoryToExcel(filteredSessions, filterInfo);
+      const filename = exportChargingHistoryToExcel(filteredSessions, filterInfo, user?.name);
       showToast(`Exported ${filteredSessions.length} sessions to ${filename}`);
     } catch {
       showToast('Failed to export Excel workbook. Please try again.');

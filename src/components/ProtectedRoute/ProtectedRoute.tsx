@@ -20,29 +20,24 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     if (location.pathname.startsWith('/super-admin')) {
       return <Navigate to={`/super-admin/login?redirect=${encodeURIComponent(location.pathname)}`} replace />;
     }
+    // If target is admin, redirect to admin login
+    if (location.pathname.startsWith('/admin') || location.pathname.startsWith('/operations')) {
+      return <Navigate to={`/admin/login?redirect=${encodeURIComponent(location.pathname)}`} replace />;
+    }
     // Redirect unauthenticated user to login with return path
     return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname)}`} replace />;
   }
 
   // Check role authorization
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
-    // If a non-super-admin tries to access super-admin, redirect safely
-    if (location.pathname.startsWith('/super-admin')) {
-      if (user.role === 'admin') {
-        return <Navigate to="/admin" replace />;
-      }
-      return <Navigate to="/dashboard" replace />;
-    }
-
-    // If a customer tries to access admin operations, redirect to customer dashboard
-    if (user.role === 'customer') {
-      return <Navigate to="/dashboard" replace />;
-    }
-    // If super_admin is accessing admin or customer, they are authorized
+    // Strictly isolate roles: each role is directed to its authoritative dashboard
     if (user.role === 'super_admin') {
-      return <>{children}</>;
+      return <Navigate to="/super-admin/dashboard" replace />;
     }
-    return <Navigate to="/admin" replace />;
+    if (user.role === 'admin') {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
+    return <Navigate to="/customer/dashboard" replace />;
   }
 
   return <>{children}</>;

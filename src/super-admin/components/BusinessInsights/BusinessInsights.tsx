@@ -63,7 +63,7 @@ export const BusinessInsights: React.FC = () => {
           <div style={{ fontSize: '0.725rem', color: 'var(--sa-text-muted)', textTransform: 'uppercase', fontWeight: 800 }}>
             Highest Collections
           </div>
-          <div style={{ fontSize: '1rem', fontWeight: 800, color: '#ffffff', margin: '6px 0 2px 0' }}>
+          <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--sa-text)', margin: '6px 0 2px 0' }}>
             {topCollectionAdmin ? topCollectionAdmin.name : 'All Admins'}
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--sa-lime)', fontWeight: 700 }}>
@@ -87,7 +87,7 @@ export const BusinessInsights: React.FC = () => {
           <div style={{ fontSize: '0.725rem', color: 'var(--sa-text-muted)', textTransform: 'uppercase', fontWeight: 800 }}>
             Highest Customer Growth
           </div>
-          <div style={{ fontSize: '1rem', fontWeight: 800, color: '#ffffff', margin: '6px 0 2px 0' }}>
+          <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--sa-text)', margin: '6px 0 2px 0' }}>
             {topGrowthAdmin ? topGrowthAdmin.name : 'State Hub'}
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--sa-cyan)', fontWeight: 700 }}>
@@ -111,7 +111,7 @@ export const BusinessInsights: React.FC = () => {
           <div style={{ fontSize: '0.725rem', color: 'var(--sa-text-muted)', textTransform: 'uppercase', fontWeight: 800 }}>
             Largest Customer Hub
           </div>
-          <div style={{ fontSize: '1rem', fontWeight: 800, color: '#ffffff', margin: '6px 0 2px 0' }}>
+          <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--sa-text)', margin: '6px 0 2px 0' }}>
             {topArea ? topArea.name : 'Regional Zone'}
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--sa-emerald)', fontWeight: 700 }}>
@@ -135,7 +135,7 @@ export const BusinessInsights: React.FC = () => {
           <div style={{ fontSize: '0.725rem', color: 'var(--sa-text-muted)', textTransform: 'uppercase', fontWeight: 800 }}>
             Settlement Status
           </div>
-          <div style={{ fontSize: '1rem', fontWeight: 800, color: '#ffffff', margin: '6px 0 2px 0' }}>
+          <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--sa-text)', margin: '6px 0 2px 0' }}>
             {adminsWithOutstanding.length} Admins with Pending Tranches
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--sa-amber)', fontWeight: 700 }}>

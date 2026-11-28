@@ -1,6 +1,7 @@
 import { ReportType, WorkflowFilters } from '../types/superAdmin';
 import { superAdminDataService } from './superAdminDataService';
 import { superAdminAuditService } from './superAdminAuditService';
+import { superAdminAnalyticsService } from '../../api/services/superAdmin/superAdminAnalyticsService';
 
 export interface ReportColumn {
   key: string;
@@ -452,7 +453,20 @@ class SuperAdminReportService {
   /**
    * Export generated report to CSV RFC-4180
    */
-  public exportReportToCsv(report: GeneratedReport): void {
+  public async exportReportToCsv(report: GeneratedReport): Promise<void> {
+    try {
+      await superAdminAnalyticsService.downloadReportCsv(report.type);
+      superAdminAuditService.logAction({
+        action: `Exported CSV Report (Backend): ${report.title}`,
+        actionType: 'EXPORT',
+        module: 'Reports',
+        details: `Downloaded server-generated CSV report for ${report.type}.`,
+      });
+      return;
+    } catch (e) {
+      console.warn('superAdminReportService: backend CSV download failed, generating client-side', e);
+    }
+
     const headers = report.columns.map((c) => `"${c.label.replace(/"/g, '""')}"`).join(',');
     const dataLines = report.rows.map((row) => {
       return report.columns

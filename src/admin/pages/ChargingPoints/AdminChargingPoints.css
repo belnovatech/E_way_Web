@@ -38,6 +38,7 @@
     opacity: 0;
     transform: translateY(-8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -57,6 +58,20 @@
   box-sizing: border-box;
 }
 
+.pg-admin-charging-points-header-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.pg-admin-charging-points-breadcrumb {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
 .pg-admin-charging-points-title {
   font-size: 24px;
   font-weight: 800;
@@ -73,62 +88,15 @@
   font-weight: 500;
 }
 
-.pg-admin-charging-points-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-/* View Toggle (Table / Grid) */
-.pg-admin-charging-points-view-toggle {
+.pg-admin-charging-points-add-btn {
   display: inline-flex;
   align-items: center;
-  background: #f1f5f9;
-  padding: 3px;
-  border-radius: 9px;
-  border: 1px solid #e2e8f0;
-}
-
-.pg-admin-charging-points-view-toggle-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #64748b;
-  background: transparent;
-  border: none;
-  border-radius: 7px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.pg-admin-charging-points-view-toggle-button:hover {
-  color: #0f172a;
-}
-
-.pg-admin-charging-points-view-toggle-button--active {
-  background: #09131f !important;
-  color: #ffffff !important;
-  box-shadow: 0 1px 4px rgba(9, 19, 31, 0.2);
-}
-
-.pg-admin-charging-points-view-toggle-button--active svg {
-  stroke: #ffffff;
-}
-
-/* Add Charger Button (PowerGrid Lime) */
-.pg-admin-charging-points-add-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  gap: 8px;
   background: #bef264;
   color: #09131f;
-  border: none;
+  border: 1px solid #a3e635;
   border-radius: 9px;
-  padding: 8px 18px;
+  padding: 9px 18px;
   font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
@@ -136,15 +104,15 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-.pg-admin-charging-points-add-button:hover {
+.pg-admin-charging-points-add-btn:hover {
   background: #add840;
   transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(190, 242, 100, 0.35);
 }
 
-.pg-admin-charging-points-add-plus {
-  font-size: 16px;
+.pg-admin-charging-points-add-icon {
+  font-size: 14px;
   font-weight: 800;
-  line-height: 1;
 }
 
 /* ------------------------------------------------------------
@@ -155,106 +123,127 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
   box-sizing: border-box;
-}
-
-.pg-admin-charging-points-filter-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.pg-admin-charging-points-filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  color: #334155;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 6px 14px;
-  border-radius: 20px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  white-space: nowrap;
-}
-
-.pg-admin-charging-points-filter:hover {
-  background: #f8fafc;
-  border-color: #94a3b8;
-  color: #0f172a;
-}
-
-.pg-admin-charging-points-filter--active {
-  background: #09131f !important;
-  color: #ffffff !important;
-  border-color: #09131f !important;
-}
-
-.pg-admin-charging-points-filter-count {
-  font-weight: 700;
-}
-
-.pg-admin-charging-points-filter--active .pg-admin-charging-points-filter-count {
-  color: #bef264;
+  margin: 4px 0 6px 0;
 }
 
 /* Zone Dropdown */
-.pg-admin-charging-points-zone-wrapper {
+.pg-admin-charging-points-zone-picker {
   position: relative;
 }
 
-.pg-admin-charging-points-zone-trigger {
+.pg-admin-charging-points-zone-btn {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1.5px solid #cbd5e1;
   color: #0f172a;
   font-size: 13px;
   font-weight: 600;
-  padding: 6px 14px;
-  border-radius: 8px;
+  padding: 7px 14px;
+  border-radius: 9px;
   cursor: pointer;
-  min-width: 140px;
+  min-width: 130px;
   transition: all 0.15s ease;
 }
 
-.pg-admin-charging-points-zone-trigger:hover {
+.pg-admin-charging-points-zone-btn:hover {
   border-color: #94a3b8;
   background: #f8fafc;
 }
 
 .pg-admin-charging-points-zone-chevron {
+  font-size: 10px;
+  color: #64748b;
   transition: transform 0.2s ease;
 }
 
-.pg-admin-charging-points-zone-chevron--open {
-  transform: rotate(180deg);
+.pg-admin-charging-points-status-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.pg-admin-charging-points-zone-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
+.pg-admin-charging-points-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.pg-admin-charging-points-tab:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.pg-admin-charging-points-tab--active {
+  background: #09131f !important;
+  color: #ffffff !important;
+  border-color: #09131f !important;
+  box-shadow: 0 1px 4px rgba(9, 19, 31, 0.2);
+}
+
+.pg-admin-charging-points-view-toggles {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid #e2e8f0;
+  gap: 2px;
+}
+
+.pg-admin-charging-points-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pg-admin-charging-points-view-btn:hover {
+  color: #0f172a;
+}
+
+.pg-admin-charging-points-view-btn--active {
+  background: #09131f !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
 .pg-admin-charging-points-zone-menu {
   position: absolute;
   top: calc(100% + 4px);
-  right: 0;
-  width: 210px;
+  left: 0;
+  width: 230px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #cbd5e1;
   border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
   z-index: 50;
-  padding: 4px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
   max-height: 280px;
@@ -293,8 +282,8 @@
 .pg-admin-charging-points-status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
+  gap: 6px;
+  padding: 4px 11px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
@@ -302,8 +291,8 @@
 }
 
 .pg-admin-charging-points-status-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -312,7 +301,9 @@
 .pg-admin-charging-points-status--available {
   background: #ecfdf5;
   color: #059669;
+  border: 1px solid #a7f3d0;
 }
+
 .pg-admin-charging-points-status--available .pg-admin-charging-points-status-dot {
   background: #10b981;
 }
@@ -321,32 +312,66 @@
 .pg-admin-charging-points-status--charging {
   background: #eff6ff;
   color: #0284c7;
+  border: 1px solid #bae6fd;
 }
+
 .pg-admin-charging-points-status--charging .pg-admin-charging-points-status-dot {
-  background: #06b6d4;
+  background: #0284c7;
 }
 
 /* Reserved (Amber/Yellow) */
 .pg-admin-charging-points-status--reserved {
   background: #fef3c7;
   color: #d97706;
+  border: 1px solid #fde68a;
 }
+
 .pg-admin-charging-points-status--reserved .pg-admin-charging-points-status-dot {
   background: #f59e0b;
 }
 
 /* Maintenance (Orange/Red) */
 .pg-admin-charging-points-status--maintenance {
-  background: #ffedd5;
+  background: #fff7ed;
   color: #ea580c;
+  border: 1px solid #fed7aa;
 }
+
 .pg-admin-charging-points-status--maintenance .pg-admin-charging-points-status-dot {
   background: #f97316;
+}
+
+/* Offline (Slate / Red) */
+.pg-admin-charging-points-status--offline {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.pg-admin-charging-points-status--offline .pg-admin-charging-points-status-dot {
+  background: #ef4444;
 }
 
 /* ------------------------------------------------------------
    5. TABLE VIEW (DESKTOP)
    ------------------------------------------------------------ */
+.pg-admin-charging-points-table-card {
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.pg-admin-charging-points-table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .pg-admin-charging-points-table-container {
   width: 100%;
   max-width: 100%;
@@ -370,7 +395,7 @@
   border-collapse: collapse;
   text-align: left;
   font-size: 13px;
-  min-width: 820px;
+  min-width: 980px;
 }
 
 .pg-admin-charging-points-table th {
@@ -380,8 +405,8 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  padding: 13px 18px;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 14px 18px;
+  border-bottom: 1.5px solid #e2e8f0;
   white-space: nowrap;
 }
 
@@ -410,12 +435,14 @@
   color: #0f172a;
   font-size: 13px;
   font-family: 'JetBrains Mono', 'Fira Code', monospace, sans-serif;
+  white-space: nowrap;
 }
 
 .pg-admin-charging-points-zone-cell {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  white-space: nowrap;
 }
 
 .pg-admin-charging-points-zone-code {
@@ -433,36 +460,42 @@
 .pg-admin-charging-points-type-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: 6px;
   font-size: 11.5px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .pg-admin-charging-points-type-badge--dc {
   background: #e0f2fe;
   color: #0284c7;
+  border: 1px solid #bae6fd;
 }
 
 .pg-admin-charging-points-type-badge--ac {
   background: #ecfdf5;
   color: #16a34a;
+  border: 1px solid #bbf7d0;
 }
 
 .pg-admin-charging-points-power-text {
   font-weight: 700;
   color: #0f172a;
+  white-space: nowrap;
 }
 
 .pg-admin-charging-points-connector-text {
   color: #475569;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .pg-admin-charging-points-session-cell {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  white-space: nowrap;
 }
 
 .pg-admin-charging-points-session-driver {
@@ -484,33 +517,94 @@
 .pg-admin-charging-points-last-act {
   font-size: 12px;
   color: #64748b;
+  white-space: nowrap;
 }
 
-/* Table Actions */
+/* Table Actions & Button Controls */
 .pg-admin-charging-points-actions-group {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   justify-content: flex-end;
+  white-space: nowrap;
 }
 
-.pg-admin-charging-points-action-btn {
+.pg-admin-cp-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  border: none;
-  background: transparent;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
   color: #64748b;
   cursor: pointer;
   transition: all 0.15s ease;
+  flex-shrink: 0;
 }
 
-.pg-admin-charging-points-action-btn:hover {
+.pg-admin-cp-icon-btn:hover {
   background: #f1f5f9;
   color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.pg-admin-cp-icon-btn--health {
+  color: #0284c7;
+  border-color: #bae6fd;
+  background: #f0f9ff;
+}
+
+.pg-admin-cp-icon-btn--health:hover {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #7dd3fc;
+}
+
+.pg-admin-cp-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.pg-admin-cp-toggle-pill--online {
+  background: #ecfdf5;
+  color: #059669;
+  border-color: #a7f3d0;
+}
+
+.pg-admin-cp-toggle-pill--online:hover {
+  background: #d1fae5;
+}
+
+.pg-admin-cp-toggle-pill--offline {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.pg-admin-cp-toggle-pill--offline:hover {
+  background: #fee2e2;
+}
+
+.pg-admin-cp-toggle-pill--maint {
+  background: #fffbeb;
+  color: #d97706;
+  border-color: #fde68a;
+}
+
+.pg-admin-cp-toggle-pill--maint:hover {
+  background: #fef3c7;
 }
 
 /* ------------------------------------------------------------
@@ -739,6 +833,7 @@
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -762,6 +857,7 @@
     transform: scale(0.96) translateY(8px);
     opacity: 0;
   }
+
   to {
     transform: scale(1) translateY(0);
     opacity: 1;

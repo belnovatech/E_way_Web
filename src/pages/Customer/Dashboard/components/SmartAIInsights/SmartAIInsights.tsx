@@ -12,8 +12,8 @@ export const SmartAIInsights: React.FC<SmartAIInsightsProps> = ({ data }) => {
   const navigate = useNavigate();
 
   const primaryVehicle = data?.vehicles?.[0];
-  const batteryPct = primaryVehicle?.batteryPercentage ?? 68;
-  const estimatedRange = Math.round((batteryPct / 100) * 312);
+  const batteryPct = primaryVehicle?.batteryPercentage ?? 0;
+  const estimatedRange = primaryVehicle ? Math.round((batteryPct / 100) * (primaryVehicle.batteryCapacityKWh ? primaryVehicle.batteryCapacityKWh * 6.5 : 250)) : 0;
 
   return (
     <section className="eway-ai-insights" aria-label="Eway AI Insights and Quick Actions">
@@ -25,15 +25,17 @@ export const SmartAIInsights: React.FC<SmartAIInsightsProps> = ({ data }) => {
               <span className="eway-ai-insights__badge-dot" />
               EWAY AI INTELLIGENCE · RANGE & TARIFF ADVISOR
             </span>
-            <span className="eway-ai-insights__telemetry-badge">Real-time Grid Sync</span>
+            <span className="eway-ai-insights__telemetry-badge">Live Grid Telemetry</span>
           </div>
 
           <h3 className="eway-ai-insights__headline">
-            Optimal Range for {primaryVehicle?.name || 'Tata Nexon EV Max'}
+            {primaryVehicle ? `Optimal Range for ${primaryVehicle.name}` : 'Connect your EV for Smart Insights'}
           </h3>
 
           <p className="eway-ai-insights__description">
-            Current battery at <strong>{batteryPct}%</strong> (~<strong>{estimatedRange} km</strong> range). Off-peak green tariffs active across Andhra Pradesh hubs. High-speed 120kW DC charging recommended before long-distance highway transit.
+            {primaryVehicle
+              ? `Current battery at ${batteryPct}% (~${estimatedRange} km estimated range). Off-peak green tariffs active across network hubs. High-speed DC fast charging available.`
+              : 'Add your electric vehicle in My Vehicles to unlock real-time battery tracking, range estimation, and intelligent tariff optimization.'}
           </p>
 
           <div className="eway-ai-insights__metrics">
@@ -43,11 +45,11 @@ export const SmartAIInsights: React.FC<SmartAIInsightsProps> = ({ data }) => {
             </div>
             <div className="eway-ai-insights__metric-chip">
               <span className="eway-ai-insights__metric-label">Estimated Range</span>
-              <span className="eway-ai-insights__metric-val">{estimatedRange} km</span>
+              <span className="eway-ai-insights__metric-val">{primaryVehicle ? `${estimatedRange} km` : 'N/A'}</span>
             </div>
             <div className="eway-ai-insights__metric-chip eway-ai-insights__metric-chip--cyan">
               <span className="eway-ai-insights__metric-label">Green Tariff</span>
-              <span className="eway-ai-insights__metric-val">Save 12% Off-Peak</span>
+              <span className="eway-ai-insights__metric-val">Off-Peak Rates Active</span>
             </div>
           </div>
         </div>

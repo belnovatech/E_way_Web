@@ -1,0 +1,43 @@
+.vg-error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #dc2626;
+  font-size: 0.875rem;
+}
+
+.vg-error-banner__content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vg-error-banner__icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.vg-error-banner__text {
+  font-weight: 500;
+}
+
+.vg-error-banner__retry {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  background: #ffffff;
+  color: #b91c1c;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.vg-error-banner__retry:hover {
+  background: #fef2f2;
+}

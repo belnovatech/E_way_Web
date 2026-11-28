@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { User, AuthState, UserRole } from '../types/auth';
 import { authService } from '../services/authService';
 import { ENV } from '../config/environment';
+import { API_CONFIG } from '../api/config/apiConfig';
 
 interface AuthContextType extends AuthState {
   setPendingAuth: (countryCode: string, phoneNumber: string, role?: UserRole) => void;
@@ -13,8 +14,8 @@ interface AuthContextType extends AuthState {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(() => authService.getStoredSession().user);
+  const [token, setToken] = useState<string | null>(() => authService.getStoredSession().token);
   const [pendingPhoneNumber, setPendingPhoneNumber] = useState<string | null>(() => {
     return sessionStorage.getItem('vg_pending_phone');
   });
@@ -30,7 +31,24 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (storedToken && storedUser) {
       setToken(storedToken);
       setUser(storedUser);
+      authService
+        .getMe()
+        .then((me) => {
+          setUser(me);
+        })
+        .catch(() => {
+          // 401 handler clears session automatically via unauthorized event if invalid
+        });
     }
+
+    const handleUnauthorized = () => {
+      setUser(null);
+      setToken(null);
+    };
+    window.addEventListener(API_CONFIG.UNAUTHORIZED_EVENT, handleUnauthorized);
+    return () => {
+      window.removeEventListener(API_CONFIG.UNAUTHORIZED_EVENT, handleUnauthorized);
+    };
   }, []);
 
   const setPendingAuth = (countryCode: string, phoneNumber: string, role: UserRole = 'customer') => {
@@ -49,6 +67,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const loginUser = (newUser: User, newToken: string) => {
+    sessionStorage.setItem(API_CONFIG.AUTH_TOKEN_KEY, newToken);
+    sessionStorage.setItem(API_CONFIG.USER_INFO_KEY, JSON.stringify(newUser));
     setUser(newUser);
     setToken(newToken);
     clearPendingAuth();

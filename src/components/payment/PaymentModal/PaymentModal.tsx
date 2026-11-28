@@ -38,7 +38,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   mode = 'wallet_topup',
   defaultAmount = 500,
   orderTitle,
-  orderDescription,
 }) => {
   // Amount state
   const [amount, setAmount] = useState<number>(defaultAmount);
@@ -95,15 +94,18 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       setSavedCvv('');
       setQrTimer(300);
 
-      const saved = paymentGatewayService.getSavedMethods();
-      setSavedMethods(saved);
-      if (saved.length > 0) {
-        const defaultMethod = saved.find((m) => m.isDefault) || saved[0];
-        setSelectedSavedId(defaultMethod.id);
-        setActiveCategory('saved');
-      } else {
+      paymentGatewayService.fetchSavedMethods().then((saved) => {
+        setSavedMethods(saved);
+        if (saved.length > 0) {
+          const defaultMethod = saved.find((m) => m.isDefault) || saved[0];
+          setSelectedSavedId(defaultMethod.id);
+          setActiveCategory('saved');
+        } else {
+          setActiveCategory('upi');
+        }
+      }).catch(() => {
         setActiveCategory('upi');
-      }
+      });
     }
   }, [isOpen, defaultAmount]);
 
@@ -267,44 +269,26 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
     setFormErrors({});
     setErrorMessage(null);
+    setStep('processing');
 
-    // Build Payment Intent
-    const intent: PaymentIntent = {
-      id: `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      amountINR: amount,
-      currency: 'INR',
-      idempotencyKey: paymentGatewayService.generateIdempotencyKey(
-        mode === 'wallet_topup' ? 'topup' : 'chkt'
-      ),
-      orderSummary: {
-        baseAmountINR: amount,
-        convenienceFeeINR: 0,
-        gstINR: 0,
-        discountINR: 0,
-        totalPayableINR: amount,
-        currency: 'INR',
-        description: orderDescription || (mode === 'wallet_topup' ? 'Eway Smart Wallet Top-up' : 'Eway Reservation Payment'),
-        orderType: mode === 'wallet_topup' ? 'wallet_topup' : 'reservation',
-      },
-      customer: {
-        id: 'usr_bala_01',
-        name: cardholderName || 'Bala Krishna',
-        phone: '8074407557',
-        email: 'bala@example.com',
-      },
-      createdAt: new Date().toISOString(),
-    };
+    let intent: PaymentIntent;
+    try {
+      intent = await paymentGatewayService.createTopupIntent(amount);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unable to initiate payment order.';
+      setErrorMessage(msg);
+      setStep('failed');
+      return;
+    }
     currentIntentRef.current = intent;
 
     // Simulate 3D Secure OTP for cards
     if (activeCategory === 'card' || (activeCategory === 'saved' && savedMethods.find((m) => m.id === selectedSavedId)?.type === 'card')) {
-      setStep('processing');
       setTimeout(() => {
         setStep('otp');
         setOtpTimer(30);
-      }, 650);
+      }, 450);
     } else {
-      setStep('processing');
       executeFinalGatewayCall();
     }
   };
@@ -340,13 +324,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         },
       });
 
-      // Credit wallet if wallet top-up mode
+      // Sync wallet balance & ledger after backend top-up confirmation
       if (mode === 'wallet_topup') {
-        await authoritativeWalletService.creditFromPayment({
-          verification: result,
-          customerName: intent.customer.name,
-          customerPhone: intent.customer.phone,
-        });
+        await authoritativeWalletService.syncAfterTopup(result);
       }
 
       setVerifiedResult(result);

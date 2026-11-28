@@ -1,168 +1,70 @@
-import { ENV } from '../config/environment';
 import {
   SendOtpRequest,
   SendOtpResponse,
   VerifyOtpRequest,
-  VerifyOtpResponse,
   LoginCredentialsRequest,
   User,
 } from '../types/auth';
-import { apiClient, ApiError } from './apiClient';
+import {
+  authApiService,
+  AuthMeResponse,
+  AuthVerifyOtpApiResponse,
+  ChangePasswordPayload,
+  ChangePasswordResponse,
+} from '../api/services/auth/authApiService';
+import {
+  API_CONFIG,
+  clearStoredAuthSession,
+  setStoredAuthToken,
+} from '../api/config/apiConfig';
 
 /**
  * Authentication Service
- * Cleanly separates authentication operations from UI components.
- * Supports role-based customer and admin flows.
+ * Integrates all 6 Auth endpoints (/v1/auth/send-otp, verify-otp, login, logout, me, change-password).
  */
 class AuthService {
-  private activeDemoOtps: Map<string, { otp: string; expiresAt: number }> = new Map();
-
-  /**
-   * Request an OTP for a given phone number
-   */
   async sendOtp(params: SendOtpRequest): Promise<SendOtpResponse> {
-    const { countryCode, phoneNumber, role = 'customer' } = params;
-
-    if (ENV.IS_DEMO_MODE) {
-      await new Promise((resolve) => setTimeout(resolve, 450));
-
-      const key = `${countryCode}${phoneNumber}_${role}`;
-      const otpCode = ENV.DEMO_OTP;
-      const expiresInSeconds = 300;
-
-      this.activeDemoOtps.set(key, {
-        otp: otpCode,
-        expiresAt: Date.now() + expiresInSeconds * 1000,
-      });
-
-      return {
-        success: true,
-        message: `OTP sent successfully to ${countryCode} ${phoneNumber}.`,
-        expiresInSeconds,
-        demoOtpHint: otpCode,
-      };
-    }
-
-    return apiClient<SendOtpResponse>('/auth/send-otp', {
-      method: 'POST',
-      body: { countryCode, phoneNumber, role },
-    });
+    return authApiService.sendOtp(params);
   }
 
-  /**
-   * Verify an OTP and retrieve user token + user role
-   */
-  async verifyOtp(params: VerifyOtpRequest): Promise<VerifyOtpResponse> {
-    const { countryCode, phoneNumber, otp, role = 'customer' } = params;
-
-    if (ENV.IS_DEMO_MODE) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      const key = `${countryCode}${phoneNumber}_${role}`;
-      const record = this.activeDemoOtps.get(key);
-      const validCode = record ? record.otp : ENV.DEMO_OTP;
-
-      if (record && Date.now() > record.expiresAt) {
-        throw new ApiError(400, 'OTP Expired', 'The OTP has expired. Please request a new one.');
-      }
-
-      if (otp !== validCode) {
-        throw new ApiError(400, 'Invalid OTP', 'The OTP entered is incorrect. Please try again.');
-      }
-
-      const mockUser: User = {
-        id: `user_${Date.now()}`,
-        countryCode,
-        phoneNumber,
-        name: role === 'admin' ? 'Operations Admin' : 'Eway EV Driver',
-        role,
-        createdAt: new Date().toISOString(),
-      };
-
-      const token = `pg_tok_${Math.random().toString(36).substring(2)}_${Date.now()}`;
-
-      sessionStorage.setItem('vg_auth_token', token);
-      sessionStorage.setItem('vg_user_info', JSON.stringify(mockUser));
-
-      return {
-        success: true,
-        message: 'Verified successfully.',
-        token,
-        user: mockUser,
-      };
-    }
-
-    const result = await apiClient<VerifyOtpResponse>('/auth/verify-otp', {
-      method: 'POST',
-      body: { countryCode, phoneNumber, otp, role },
-    });
-
+  async verifyOtp(params: VerifyOtpRequest): Promise<AuthVerifyOtpApiResponse> {
+    const result = await authApiService.verifyOtp(params);
     if (result.token) {
-      sessionStorage.setItem('vg_auth_token', result.token);
+      setStoredAuthToken(result.token);
     }
     if (result.user) {
-      sessionStorage.setItem('vg_user_info', JSON.stringify(result.user));
+      sessionStorage.setItem(API_CONFIG.USER_INFO_KEY, JSON.stringify(result.user));
     }
-
     return result;
   }
 
-  /**
-   * Direct password / credential authentication (primarily for Admin operations console)
-   */
-  async loginWithCredentials(params: LoginCredentialsRequest): Promise<VerifyOtpResponse> {
-    const { email, password, role = 'admin' } = params;
-
-    if (ENV.IS_DEMO_MODE) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      if (password && password.length < 4) {
-        throw new ApiError(400, 'Invalid credentials', 'Please enter a valid password.');
-      }
-
-      const mockUser: User = {
-        id: `admin_${Date.now()}`,
-        email: email || 'ops.lead@powergrid.ev',
-        name: 'AP Operations Lead',
-        role,
-        createdAt: new Date().toISOString(),
-      };
-
-      const token = `pg_admin_tok_${Math.random().toString(36).substring(2)}_${Date.now()}`;
-
-      sessionStorage.setItem('vg_auth_token', token);
-      sessionStorage.setItem('vg_user_info', JSON.stringify(mockUser));
-
-      return {
-        success: true,
-        message: 'Admin authenticated successfully.',
-        token,
-        user: mockUser,
-      };
-    }
-
-    const result = await apiClient<VerifyOtpResponse>('/auth/login', {
-      method: 'POST',
-      body: { email, password, role },
-    });
-
+  async loginWithCredentials(
+    params: LoginCredentialsRequest
+  ): Promise<AuthVerifyOtpApiResponse> {
+    const result = await authApiService.login(params);
     if (result.token) {
-      sessionStorage.setItem('vg_auth_token', result.token);
+      setStoredAuthToken(result.token);
     }
     if (result.user) {
-      sessionStorage.setItem('vg_user_info', JSON.stringify(result.user));
+      sessionStorage.setItem(API_CONFIG.USER_INFO_KEY, JSON.stringify(result.user));
     }
-
     return result;
   }
 
-  /**
-   * Check if an active session exists
-   */
+  async getMe(): Promise<AuthMeResponse> {
+    const me = await authApiService.getMe();
+    sessionStorage.setItem(API_CONFIG.USER_INFO_KEY, JSON.stringify(me));
+    return me;
+  }
+
+  async changePassword(payload: ChangePasswordPayload): Promise<ChangePasswordResponse> {
+    return authApiService.changePassword(payload);
+  }
+
   getStoredSession(): { token: string | null; user: User | null } {
     try {
-      const token = sessionStorage.getItem('vg_auth_token');
-      const rawUser = sessionStorage.getItem('vg_user_info');
+      const token = sessionStorage.getItem(API_CONFIG.AUTH_TOKEN_KEY);
+      const rawUser = sessionStorage.getItem(API_CONFIG.USER_INFO_KEY);
       const user = rawUser ? (JSON.parse(rawUser) as User) : null;
       return { token, user };
     } catch {
@@ -170,14 +72,12 @@ class AuthService {
     }
   }
 
-  /**
-   * Log out and clear session
-   */
   logout(): void {
-    sessionStorage.removeItem('vg_auth_token');
-    sessionStorage.removeItem('vg_user_info');
-    sessionStorage.removeItem('vg_pending_phone');
-    sessionStorage.removeItem('vg_pending_role');
+    const token = sessionStorage.getItem(API_CONFIG.AUTH_TOKEN_KEY);
+    if (token) {
+      authApiService.logout().catch(() => { });
+    }
+    clearStoredAuthSession();
   }
 }
 

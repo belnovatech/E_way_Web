@@ -43,6 +43,12 @@ export const LiveCharging: React.FC = () => {
       }
     });
 
+    // Sync live session from backend
+    chargingSessionService.syncActiveSession();
+
+    // Sync live session from backend
+    chargingSessionService.syncActiveSession();
+
     // Subscribe to charging session service
     const unsubscribe = chargingSessionService.subscribe((current) => {
       setSession(current);
@@ -69,7 +75,7 @@ export const LiveCharging: React.FC = () => {
     setDetectedCharger(charger);
   };
 
-  const handleConfirmStartCharging = async () => {
+  const handleConfirmStartCharging = async (config: { targetBatteryPercentage: number; amountToReserve: number }) => {
     if (!detectedCharger) return;
 
     const chosenVehicle = vehicles.find((v) => v.id === selectedVehicleId) || vehicles[0];
@@ -77,6 +83,8 @@ export const LiveCharging: React.FC = () => {
       charger: detectedCharger,
       vehicle: chosenVehicle,
       reservation: incomingReservation,
+      targetBatteryPercentage: config.targetBatteryPercentage,
+      amountToReserve: config.amountToReserve,
     });
 
     setDetectedCharger(null);

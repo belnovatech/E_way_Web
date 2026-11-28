@@ -229,3 +229,79 @@
     padding: 0.65rem 1.25rem 1rem;
   }
 }
+
+/* Wallet Settlement Breakdown & Receipt Action Styles */
+.voltgrid-summary-wallet-settlement {
+  background: rgba(154, 230, 0, 0.03);
+  border: 1px solid rgba(154, 230, 0, 0.2);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.voltgrid-summary-wallet-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #9ae600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+
+.voltgrid-settlement-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.voltgrid-settlement-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+.voltgrid-settlement-row--final {
+  border-top: 1px dashed rgba(255, 255, 255, 0.12);
+  padding-top: 6px;
+  margin-top: 2px;
+  font-weight: 700;
+}
+
+.voltgrid-settlement-tx-ref {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  font-family: monospace;
+  margin-top: 2px;
+}
+
+.voltgrid-settlement-tx-ref code {
+  color: #06b6d4;
+}
+
+.voltgrid-summary-receipt-btn {
+  background: rgba(6, 182, 212, 0.12);
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  color: #06b6d4;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.voltgrid-summary-receipt-btn:hover {
+  background: rgba(6, 182, 212, 0.22);
+  color: #ffffff;
+}

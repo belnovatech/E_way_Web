@@ -1,5 +1,5 @@
-import React from 'react';
-import { EVStation, ChargingPoint } from '../../../../../services/stationService';
+import React, { useEffect, useState } from 'react';
+import { EVStation, ChargingPoint, stationService } from '../../../../../services/stationService';
 import './StationDetailsDrawer.css';
 
 interface StationDetailsDrawerProps {
@@ -15,8 +15,25 @@ export const StationDetailsDrawer: React.FC<StationDetailsDrawerProps> = ({
   onReserve,
   onDirections,
 }) => {
+  const [liveChargers, setLiveChargers] = useState<ChargingPoint[]>([]);
+
+  useEffect(() => {
+    if (!station) {
+      setLiveChargers([]);
+      return;
+    }
+    setLiveChargers(station.chargers || []);
+    stationService
+      .getChargersByStationId(station.id)
+      .then((chs) => {
+        if (chs.length > 0) setLiveChargers(chs);
+      })
+      .catch(() => {});
+  }, [station]);
+
   if (!station) return null;
 
+  const chargersToShow = liveChargers.length > 0 ? liveChargers : station.chargers;
   const isFull = station.availableChargers === 0 || station.status === 'full';
 
   return (
@@ -58,11 +75,11 @@ export const StationDetailsDrawer: React.FC<StationDetailsDrawerProps> = ({
           </div>
 
           {/* Individual Charging Guns / Plugs */}
-          {station.chargers.length > 0 && (
+          {chargersToShow.length > 0 && (
             <div className="pg-sdrawer__section">
-              <h4 className="pg-sdrawer__section-heading">Live Charging Guns ({station.chargers.length})</h4>
+              <h4 className="pg-sdrawer__section-heading">Live Charging Guns ({chargersToShow.length})</h4>
               <div className="pg-sdrawer__guns-list">
-                {station.chargers.map((ch: ChargingPoint) => (
+                {chargersToShow.map((ch: ChargingPoint) => (
                   <div key={ch.id} className="pg-sdrawer__gun-item">
                     <div className="pg-sdrawer__gun-left">
                       <span className="pg-sdrawer__gun-icon">🔌</span>

@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NearbyStationItem } from '../NearbyStations/NearbyStations';
 import { customerService } from '../../../../../services/customerService';
+import { stationService, ChargingPoint } from '../../../../../services/stationService';
+import { CustomerVehicle } from '../../../../../types/customer';
 import './ReserveModal.css';
 
 interface ReserveModalProps {
@@ -15,43 +17,85 @@ export const ReserveModal: React.FC<ReserveModalProps> = ({
   onSuccess,
 }) => {
   const [date, setDate] = useState<string>('Today');
-  const [timeSlot, setTimeSlot] = useState<string>('11:30 AM - 12:00 PM');
-  const [connector, setConnector] = useState<string>('CCS-2 (120 kW Fast)');
+  const [timeSlot, setTimeSlot] = useState<string>('14:00');
+  const [chargers, setChargers] = useState<ChargingPoint[]>([]);
+  const [selectedChargerId, setSelectedChargerId] = useState<string>('');
+  const [vehicles, setVehicles] = useState<CustomerVehicle[]>([]);
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
+
+  useEffect(() => {
+    if (!station) return;
+    setError('');
+    Promise.all([
+      stationService.getChargersByStationId(station.id).catch(() => []),
+      customerService.getVehicles().catch(() => []),
+    ]).then(([chList, vehList]) => {
+      setChargers(chList);
+      const firstAvail = chList.find((c) => c.status === 'available') || chList[0];
+      setSelectedChargerId(firstAvail ? (firstAvail.code || firstAvail.id) : '');
+      setVehicles(vehList);
+      const defVeh = vehList.find((v) => v.isDefault) || vehList[0];
+      setSelectedVehicleId(defVeh ? defVeh.id : '');
+    });
+  }, [station]);
 
   if (!station) return null;
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedChargerId) {
+      setError('No available charger selected at this station.');
+      return;
+    }
+    if (!selectedVehicleId) {
+      setError('Please add a vehicle first in My Vehicles.');
+      return;
+    }
+
     setIsSubmitting(true);
     setError('');
 
+    const targetDate =
+      date === 'Today'
+        ? new Date().toISOString().split('T')[0]
+        : new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+    const chosenCharger = chargers.find((c) => (c.code || c.id) === selectedChargerId);
+
     try {
       await customerService.createReservation({
+        stationId: station.id,
         stationName: station.name,
         city: station.city,
-        chargerType: connector,
-        powerKw: station.powerKw,
-        date: date === 'Today' ? new Date().toISOString().split('T')[0] : date,
+        chargerId: selectedChargerId,
+        chargerType: chosenCharger
+          ? `${chosenCharger.powerKw} kW ${chosenCharger.connector}`
+          : `${station.powerKw} kW CCS2`,
+        powerKw: chosenCharger?.powerKw || station.powerKw,
+        vehicleId: Number(selectedVehicleId),
+        date: targetDate,
         timeSlot,
-        ratePerKWh: station.ratePerKWh,
+        startTime: timeSlot,
+        durationMinutes: 30,
+        ratePerKWh: chosenCharger?.currentRateINR || station.ratePerKWh,
       });
 
       onSuccess();
-    } catch {
-      setError('Unable to reserve slot. Please try another time.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to reserve slot. Please try another time.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const slots = [
-    '11:30 AM - 12:00 PM',
-    '12:00 PM - 12:30 PM',
-    '01:00 PM - 01:30 PM',
-    '02:30 PM - 03:00 PM',
-    '04:00 PM - 04:30 PM',
+    { value: '10:00', label: '10:00 AM - 10:30 AM' },
+    { value: '11:30', label: '11:30 AM - 12:00 PM' },
+    { value: '14:00', label: '02:00 PM - 02:30 PM' },
+    { value: '16:00', label: '04:00 PM - 04:30 PM' },
+    { value: '18:30', label: '06:30 PM - 07:00 PM' },
   ];
 
   return (
@@ -102,8 +146,8 @@ export const ReserveModal: React.FC<ReserveModalProps> = ({
               className="pg-rmodal__select"
             >
               {slots.map((s) => (
-                <option key={s} value={s}>
-                  {s}
+                <option key={s.value} value={s.value}>
+                  {s.label}
                 </option>
               ))}
             </select>
@@ -112,14 +156,42 @@ export const ReserveModal: React.FC<ReserveModalProps> = ({
           <div className="pg-rmodal__field">
             <label>Select Charger Connector</label>
             <select
-              value={connector}
-              onChange={(e) => setConnector(e.target.value)}
+              value={selectedChargerId}
+              onChange={(e) => setSelectedChargerId(e.target.value)}
               className="pg-rmodal__select"
             >
-              <option value="CCS-2 (120 kW Fast)">CCS-2 (120 kW DC Fast Gun)</option>
-              <option value="Type-2 (22 kW AC)">Type-2 AC Gun</option>
+              {chargers.length === 0 ? (
+                <option value="">Loading chargers...</option>
+              ) : (
+                chargers.map((ch) => (
+                  <option
+                    key={ch.id}
+                    value={ch.code || ch.id}
+                    disabled={ch.status !== 'available'}
+                  >
+                    {ch.name} · {ch.powerKw} kW {ch.connector} ({ch.status})
+                  </option>
+                ))
+              )}
             </select>
           </div>
+
+          {vehicles.length > 0 && (
+            <div className="pg-rmodal__field">
+              <label>Select Vehicle</label>
+              <select
+                value={selectedVehicleId}
+                onChange={(e) => setSelectedVehicleId(e.target.value)}
+                className="pg-rmodal__select"
+              >
+                {vehicles.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name} ({v.licensePlate})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="pg-rmodal__summary-card">
             <div className="pg-rmodal__summary-row">
