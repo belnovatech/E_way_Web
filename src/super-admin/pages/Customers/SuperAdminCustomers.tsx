@@ -51,7 +51,7 @@ export const SuperAdminCustomers: React.FC = () => {
       >
         <div className="sa-card" style={{ padding: '16px 20px' }}>
           <span className="sa-field-label">Filtered Customers</span>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#fff', margin: '4px 0' }}>
+          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--sa-text)', margin: '4px 0' }}>
             {totalRegistered}
           </div>
           <span style={{ fontSize: '0.75rem', color: 'var(--sa-lime)' }}>
@@ -80,12 +80,12 @@ export const SuperAdminCustomers: React.FC = () => {
         </div>
 
         <div className="sa-card" style={{ padding: '16px 20px' }}>
-          <span className="sa-field-label">Driver Retention</span>
+          <span className="sa-field-label">Active Rate</span>
           <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--sa-cyan)', margin: '4px 0' }}>
-            94.6%
+            {totalRegistered > 0 ? `${Math.round((activeCount / totalRegistered) * 100)}%` : '0%'}
           </div>
           <span style={{ fontSize: '0.75rem', color: 'var(--sa-emerald)' }}>
-            High repeat charging activity
+            {activeCount} of {totalRegistered} active drivers
           </span>
         </div>
       </div>
@@ -169,12 +169,12 @@ export const SuperAdminCustomers: React.FC = () => {
                     onClick={() => openCustomerModal(c)}
                   >
                     <td>
-                      <code style={{ background: 'rgba(255, 255, 255, 0.06)', padding: '2px 6px', borderRadius: 4, color: 'var(--sa-cyan)' }}>
+                      <code style={{ background: '#f1f5f9', padding: '2px 6px', borderRadius: 4, color: '#0369a1' }}>
                         {c.id}
                       </code>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 800, color: '#ffffff' }}>{c.name}</div>
+                      <div style={{ fontWeight: 800, color: 'var(--sa-text)' }}>{c.name}</div>
                       <div style={{ fontSize: '0.725rem', color: 'var(--sa-text-muted)' }}>
                         {c.vehicleModel} · {c.vehiclePlate}
                       </div>
@@ -203,13 +203,12 @@ export const SuperAdminCustomers: React.FC = () => {
                     </td>
                     <td>
                       <span
-                        className={`sa-status-badge ${
-                          c.paymentStatus === 'Up to Date'
+                        className={`sa-status-badge ${c.paymentStatus === 'Up to Date'
                             ? 'sa-status-badge--active'
                             : c.paymentStatus === 'Pending'
-                            ? 'sa-status-badge--pending'
-                            : 'sa-status-badge--suspended'
-                        }`}
+                              ? 'sa-status-badge--pending'
+                              : 'sa-status-badge--suspended'
+                          }`}
                       >
                         {c.paymentStatus}
                       </span>

@@ -1,20 +1,41 @@
 import React, { useState, useEffect } from 'react';
-import { superAdminAuditService } from '../../services/superAdminAuditService';
+import { superAdminAnalyticsService } from '../../../api/services/superAdmin/superAdminAnalyticsService';
 import { SuperAdminAuditLog } from '../../types/superAdmin';
 
 export const SuperAdminAuditLogs: React.FC = () => {
   const [logs, setLogs] = useState<SuperAdminAuditLog[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [moduleFilter, setModuleFilter] = useState<string>('ALL');
   const [actionTypeFilter, setActionTypeFilter] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState<string>('');
 
   useEffect(() => {
-    const list = superAdminAuditService.getLogs({
-      module: moduleFilter,
-      actionType: actionTypeFilter,
-      searchTerm,
-    });
-    setLogs(list);
+    let active = true;
+    setIsLoading(true);
+    setErrorMsg(null);
+    superAdminAnalyticsService
+      .getAuditLogs({
+        module: moduleFilter,
+        actionType: actionTypeFilter,
+        searchTerm,
+        limit: 100,
+      })
+      .then((list) => {
+        if (!active) return;
+        setLogs(Array.isArray(list) ? list : []);
+      })
+      .catch((err: any) => {
+        if (!active) return;
+        setErrorMsg(err?.message || 'Unable to load audit logs from backend.');
+        setLogs([]);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [moduleFilter, actionTypeFilter, searchTerm]);
 
   const handleExportAuditTrail = () => {
@@ -144,7 +165,19 @@ export const SuperAdminAuditLogs: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {logs.length === 0 ? (
+              {isLoading ? (
+                <tr>
+                  <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--sa-text-muted)' }}>
+                    Loading backend audit trail...
+                  </td>
+                </tr>
+              ) : errorMsg ? (
+                <tr>
+                  <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--sa-rose)' }}>
+                    ⚠️ {errorMsg}
+                  </td>
+                </tr>
+              ) : logs.length === 0 ? (
                 <tr>
                   <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--sa-text-muted)' }}>
                     No audit log records match the search filter.
@@ -154,19 +187,19 @@ export const SuperAdminAuditLogs: React.FC = () => {
                 logs.map((log) => (
                   <tr key={log.id}>
                     <td>
-                      <code style={{ background: 'rgba(255, 255, 255, 0.06)', padding: '2px 6px', borderRadius: 4, color: 'var(--sa-cyan)' }}>
+                      <code style={{ background: '#f1f5f9', padding: '2px 6px', borderRadius: 4, color: '#0369a1' }}>
                         {log.id}
                       </code>
                     </td>
                     <td>
-                      <span style={{ fontSize: '0.8rem', color: '#fff' }}>{log.timestamp}</span>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--sa-text)' }}>{log.timestamp}</span>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 700, color: '#ffffff' }}>{log.actor}</div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--sa-lime)' }}>{log.actorRole}</div>
+                      <div style={{ fontWeight: 700, color: 'var(--sa-text)' }}>{log.actor}</div>
+                      <div style={{ fontSize: '0.7rem', color: '#15803d' }}>{log.actorRole}</div>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 700, color: '#ffffff' }}>{log.action}</div>
+                      <div style={{ fontWeight: 700, color: 'var(--sa-text)' }}>{log.action}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--sa-text-muted)', marginTop: 2, maxWidth: '420px', whiteSpace: 'normal' }}>
                         {log.details}
                       </div>
@@ -177,7 +210,7 @@ export const SuperAdminAuditLogs: React.FC = () => {
                           fontSize: '0.725rem',
                           padding: '2px 8px',
                           borderRadius: 4,
-                          background: 'rgba(255, 255, 255, 0.06)',
+                          background: '#f1f5f9',
                           color: 'var(--sa-text)',
                         }}
                       >
@@ -196,13 +229,12 @@ export const SuperAdminAuditLogs: React.FC = () => {
                     </td>
                     <td>
                       <span
-                        className={`sa-status-badge ${
-                          log.status === 'Success'
+                        className={`sa-status-badge ${log.status === 'Success'
                             ? 'sa-status-badge--success'
                             : log.status === 'Warning'
-                            ? 'sa-status-badge--pending'
-                            : 'sa-status-badge--suspended'
-                        }`}
+                              ? 'sa-status-badge--pending'
+                              : 'sa-status-badge--suspended'
+                          }`}
                       >
                         {log.status}
                       </span>

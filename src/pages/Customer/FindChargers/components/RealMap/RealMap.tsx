@@ -11,6 +11,7 @@ interface RealMapProps {
   centerCoords: { lat: number; lng: number };
   zoomLevel: number;
   cityName?: string;
+  userLocation?: { lat: number; lng: number } | null;
   onLocateMe?: () => void;
 }
 
@@ -20,12 +21,14 @@ export const RealMap: React.FC<RealMapProps> = ({
   onSelectStation,
   centerCoords,
   zoomLevel,
-  cityName = 'Hyderabad & AP',
+  cityName = 'Charging Network',
+  userLocation = null,
   onLocateMe,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const userMarkerLayerRef = useRef<L.LayerGroup | null>(null);
   const markersMapRef = useRef<Record<string, L.Marker>>({});
 
   // 1. Initialize Real Leaflet Map with authentic OpenStreetMap tiles
@@ -62,7 +65,9 @@ export const RealMap: React.FC<RealMapProps> = ({
         .addTo(map);
 
       const markersGroup = L.layerGroup().addTo(map);
+      const userGroup = L.layerGroup().addTo(map);
       markersLayerRef.current = markersGroup;
+      userMarkerLayerRef.current = userGroup;
       mapInstanceRef.current = map;
 
       // Invalidate size on mount after DOM layout completes
@@ -173,6 +178,37 @@ export const RealMap: React.FC<RealMapProps> = ({
       map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
     }
   }, [stations, selectedStationId]);
+
+  // 3b. Render Customer's Live GPS Location Marker when permission granted
+  useEffect(() => {
+    const userLayer = userMarkerLayerRef.current;
+    if (!userLayer) return;
+
+    userLayer.clearLayers();
+    if (!userLocation) return;
+
+    const userIcon = L.divIcon({
+      className: 'pg-leaflet-custom-icon',
+      html: `
+        <div class="pg-user-gps-marker" title="Your Current Location">
+          <div class="pg-user-gps-marker__pulse"></div>
+          <div class="pg-user-gps-marker__dot"></div>
+        </div>
+      `,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+    });
+
+    const userMarker = L.marker([userLocation.lat, userLocation.lng], {
+      icon: userIcon,
+      zIndexOffset: 1000,
+    });
+    userMarker.bindTooltip(
+      '<div class="pg-tip-content"><strong>Your Current Location</strong><span>Live GPS position</span></div>',
+      { direction: 'top', offset: [0, -14], className: 'pg-map-tooltip' }
+    );
+    userMarker.addTo(userLayer);
+  }, [userLocation]);
 
   // 4. Focus on selected marker if changed
   useEffect(() => {

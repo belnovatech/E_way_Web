@@ -1,0 +1,308 @@
+.pg-register-page {
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--color-pg-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+.pg-register-container {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+}
+
+.pg-register__back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+  align-self: flex-start;
+}
+
+.pg-register__back-btn:hover {
+  color: #ffffff;
+}
+
+.pg-register-card {
+  background-color: var(--color-pg-bg-elevated);
+  border: 1px solid var(--color-pg-border);
+  border-radius: var(--radius-xl);
+  padding: 34px 30px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.pg-register-card__logo-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-pg-lime);
+  color: #060c18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  box-shadow: 0 0 16px rgba(154, 230, 0, 0.35);
+}
+
+.pg-register-card__title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.02em;
+}
+
+.pg-register-card__subtitle {
+  font-size: 0.88rem;
+  color: #94a3b8;
+  line-height: 1.45;
+  margin: 0 0 22px 0;
+}
+
+.pg-register__error-alert {
+  background-color: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  margin-bottom: 18px;
+  line-height: 1.4;
+}
+
+.pg-register__info-alert {
+  background-color: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #6ee7b7;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  margin-bottom: 18px;
+  line-height: 1.4;
+}
+
+.pg-register__field-group {
+  margin-bottom: 16px;
+}
+
+.pg-register__label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin-bottom: 6px;
+}
+
+.pg-register__phone-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pg-register__country-select {
+  height: 46px;
+  padding: 0 10px;
+  background-color: var(--color-pg-card);
+  border: 1px solid var(--color-pg-border);
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  outline: none;
+  flex-shrink: 0;
+}
+
+.pg-register__input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  background-color: var(--color-pg-card);
+  border: 1px solid var(--color-pg-border);
+  border-radius: var(--radius-md);
+  font-size: 0.96rem;
+  color: #ffffff;
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.pg-register__input--full {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pg-register__input--otp {
+  text-align: center;
+  letter-spacing: 0.35em;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.pg-register__input:focus,
+.pg-register__country-select:focus {
+  border-color: var(--color-pg-lime);
+  box-shadow: 0 0 0 3px rgba(154, 230, 0, 0.15);
+}
+
+.pg-register__submit-btn {
+  width: 100%;
+  height: 46px;
+  background-color: var(--color-pg-lime);
+  color: #060c18;
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: 0 0 16px rgba(154, 230, 0, 0.25);
+  margin-top: 6px;
+}
+
+.pg-register__submit-btn:hover:not(:disabled) {
+  background-color: var(--color-pg-lime-hover);
+}
+
+.pg-register__submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pg-register__secondary-btn {
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid var(--color-pg-border);
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.pg-register__secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+
+.pg-register__login-prompt {
+  margin: 16px 0 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.pg-register__login-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-pg-lime);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pg-register__login-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.pg-register__otp-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  font-size: 0.84rem;
+}
+
+.pg-register__text-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.pg-register__text-btn:hover {
+  color: #ffffff;
+}
+
+.pg-register__text-btn--lime {
+  color: var(--color-pg-lime);
+  font-weight: 600;
+}
+
+.pg-register__countdown {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.pg-register__success-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pg-register__success-summary {
+  background: rgba(6, 12, 24, 0.7);
+  border: 1px solid var(--color-pg-border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pg-register__summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.84rem;
+  color: #94a3b8;
+}
+
+.pg-register__summary-row strong {
+  color: #ffffff;
+  text-align: right;
+  word-break: break-word;
+}
+
+.pg-register__email-status {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  color: #fcd34d;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 480px) {
+  .pg-register-page {
+    padding: 20px 12px;
+  }
+  .pg-register-card {
+    padding: 24px 18px;
+  }
+  .pg-register__phone-wrapper {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pg-register__country-select {
+    width: 100%;
+  }
+}

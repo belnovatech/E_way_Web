@@ -9,8 +9,13 @@ export interface StartChargingPayload {
 }
 
 export const chargingApiService = {
-  startSession(payload: StartChargingPayload): Promise<ChargingSession> {
-    return httpClient.post<ChargingSession>(API_ENDPOINTS.CHARGING.SESSIONS, payload);
+  startSession(
+    payload: StartChargingPayload,
+    idempotencyKey?: string
+  ): Promise<ChargingSession> {
+    return httpClient.post<ChargingSession>(API_ENDPOINTS.CHARGING.SESSIONS, payload, {
+      headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+    });
   },
 
   getActiveSession(): Promise<ChargingSession | null> {
@@ -25,9 +30,16 @@ export const chargingApiService = {
     );
   },
 
-  stopSession(sessionId: string | number): Promise<ChargingSummaryData> {
+  stopSession(
+    sessionId: string | number,
+    idempotencyKey?: string
+  ): Promise<ChargingSummaryData> {
     return httpClient.post<ChargingSummaryData>(
-      API_ENDPOINTS.CHARGING.STOP_SESSION(sessionId)
+      API_ENDPOINTS.CHARGING.STOP_SESSION(sessionId),
+      undefined,
+      {
+        headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+      }
     );
   },
 };

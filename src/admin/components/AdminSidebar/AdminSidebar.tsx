@@ -209,9 +209,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
   return (
     <aside
-      className={`pg-admin-sidebar ${
-        isOpenMobile ? 'pg-admin-sidebar--open-mobile' : ''
-      }`}
+      className={`pg-admin-sidebar ${isOpenMobile ? 'pg-admin-sidebar--open-mobile' : ''
+        }`}
       aria-label="Admin Navigation Sidebar"
     >
       {/* 1. BRAND HEADER */}
@@ -251,8 +250,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   key={item.to}
                   to={item.to}
                   className={({ isActive }) =>
-                    `pg-admin-sidebar__nav-item ${
-                      isActive ? 'pg-admin-sidebar__nav-item--active' : ''
+                    `pg-admin-sidebar__nav-item ${isActive ? 'pg-admin-sidebar__nav-item--active' : ''
                     }`
                   }
                   onClick={() => onCloseMobile && onCloseMobile()}
@@ -309,19 +307,25 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           aria-haspopup="menu"
           aria-expanded={isProfileMenuOpen}
         >
-          <div className="pg-admin-sidebar__avatar">SA</div>
+          <div className="pg-admin-sidebar__avatar">
+            {(user?.name || 'OA')
+              .split(' ')
+              .map((w) => w[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase()}
+          </div>
           <div className="pg-admin-sidebar__user-meta">
             <span className="pg-admin-sidebar__user-name">
-              {user?.name || 'Super Admin'}
+              {user?.name || 'Operations Admin'}
             </span>
             <span className="pg-admin-sidebar__user-email">
-              {user?.email || 'admin@powergrid.in'}
+              {user?.email || (user as any)?.phone || 'Operations Console'}
             </span>
           </div>
           <svg
-            className={`pg-admin-sidebar__user-arrow ${
-              isProfileMenuOpen ? 'pg-admin-sidebar__user-arrow--open' : ''
-            }`}
+            className={`pg-admin-sidebar__user-arrow ${isProfileMenuOpen ? 'pg-admin-sidebar__user-arrow--open' : ''
+              }`}
             width="14"
             height="14"
             viewBox="0 0 24 24"

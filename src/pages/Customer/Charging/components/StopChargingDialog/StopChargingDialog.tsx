@@ -7,6 +7,8 @@ interface StopChargingDialogProps {
   session: ChargingSession | null;
   onContinue: () => void;
   onConfirmStop: () => void;
+  isStopping?: boolean;
+  errorMessage?: string | null;
 }
 
 export const StopChargingDialog: React.FC<StopChargingDialogProps> = ({
@@ -14,6 +16,8 @@ export const StopChargingDialog: React.FC<StopChargingDialogProps> = ({
   session,
   onContinue,
   onConfirmStop,
+  isStopping = false,
+  errorMessage = null,
 }) => {
   if (!isOpen || !session) return null;
 
@@ -71,18 +75,37 @@ export const StopChargingDialog: React.FC<StopChargingDialogProps> = ({
           </div>
         </div>
 
+        {errorMessage && (
+          <div
+            role="alert"
+            style={{
+              background: 'rgba(239, 68, 68, 0.14)',
+              border: '1px solid rgba(239, 68, 68, 0.35)',
+              color: '#fca5a5',
+              padding: '0.65rem 0.85rem',
+              borderRadius: '10px',
+              fontSize: '0.82rem',
+              marginBottom: '0.9rem',
+            }}
+          >
+            ⚠️ {errorMessage}
+          </div>
+        )}
+
         <div className="voltgrid-stop-dialog-actions">
           <button
             type="button"
             className="voltgrid-stop-btn-danger"
             onClick={onConfirmStop}
+            disabled={isStopping}
           >
-            Stop Charging
+            {isStopping ? 'Stopping & Settling...' : 'Stop Charging'}
           </button>
           <button
             type="button"
             className="voltgrid-stop-btn-cancel"
             onClick={onContinue}
+            disabled={isStopping}
           >
             Continue Charging
           </button>

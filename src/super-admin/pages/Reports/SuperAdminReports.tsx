@@ -82,9 +82,8 @@ export const SuperAdminReports: React.FC = () => {
             <button
               key={opt.type}
               type="button"
-              className={`sa-btn ${
-                selectedReportType === opt.type ? 'sa-btn-primary' : 'sa-btn-secondary'
-              }`}
+              className={`sa-btn ${selectedReportType === opt.type ? 'sa-btn-primary' : 'sa-btn-secondary'
+                }`}
               style={{
                 justifyContent: 'flex-start',
                 textAlign: 'left',
@@ -215,7 +214,7 @@ export const SuperAdminReports: React.FC = () => {
                     const totalVal = reportData.summaryTotals[col.key];
                     if (idx === 0) {
                       return (
-                        <td key={col.key} style={{ fontWeight: 800, color: '#fff' }}>
+                        <td key={col.key} style={{ fontWeight: 800, color: 'var(--sa-text)' }}>
                           SUMMARY TOTALS:
                         </td>
                       );

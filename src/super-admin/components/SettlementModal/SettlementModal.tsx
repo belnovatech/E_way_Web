@@ -109,7 +109,7 @@ export const SettlementModal: React.FC = () => {
             >
               <div>
                 <span className="sa-field-label">Gross Collections</span>
-                <span style={{ fontSize: '1.1rem', fontWeight: 800, color: '#fff', display: 'block', marginTop: 4 }}>
+                <span style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--sa-text)', display: 'block', marginTop: 4 }}>
                   {formatINR(s.grossCollectionsINR)}
                 </span>
               </div>

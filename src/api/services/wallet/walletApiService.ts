@@ -1,6 +1,10 @@
 import { httpClient } from '../../client/apiClient';
 import { API_ENDPOINTS } from '../../config/apiEndpoints';
-import { unwrapListResponse, triggerBlobDownload } from '../../utils/responseFormatter';
+import {
+  unwrapListResponse,
+  unwrapObjectResponse,
+  triggerBlobDownload,
+} from '../../utils/responseFormatter';
 import {
   AuthoritativeLedgerRecord,
   PaymentIntent,
@@ -31,10 +35,9 @@ export interface ConfirmTopupPayload {
 }
 
 export const walletApiService = {
-  getBalance(): Promise<{ balance: number; balanceINR?: number }> {
-    return httpClient.get<{ balance: number; balanceINR?: number }>(
-      API_ENDPOINTS.WALLET.BALANCE
-    );
+  async getBalance(): Promise<{ balance: number; balanceINR?: number }> {
+    const res = await httpClient.get<unknown>(API_ENDPOINTS.WALLET.BALANCE);
+    return unwrapObjectResponse<{ balance: number; balanceINR?: number }>(res, ['wallet']);
   },
 
   async getTransactions(

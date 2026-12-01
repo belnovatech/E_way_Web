@@ -34,7 +34,7 @@ export const AreaAdminWorkflowBar: React.FC = () => {
             </svg>
             <span>
               Area:{' '}
-              <strong style={{ color: '#fff' }}>
+              <strong style={{ color: 'var(--sa-text)' }}>
                 {selectedAreaObj ? selectedAreaObj.name : 'All Regional Areas (Statewide)'}
               </strong>
             </span>
@@ -47,7 +47,7 @@ export const AreaAdminWorkflowBar: React.FC = () => {
             </svg>
             <span>
               Admin:{' '}
-              <strong style={{ color: '#fff' }}>
+              <strong style={{ color: 'var(--sa-text)' }}>
                 {selectedAdminObj ? selectedAdminObj.name : 'All Area Admins (Combined)'}
               </strong>
             </span>
@@ -116,9 +116,8 @@ export const AreaAdminWorkflowBar: React.FC = () => {
               <button
                 key={preset}
                 type="button"
-                className={`sa-preset-btn ${
-                  filters.datePreset === preset ? 'sa-preset-btn--active' : ''
-                }`}
+                className={`sa-preset-btn ${filters.datePreset === preset ? 'sa-preset-btn--active' : ''
+                  }`}
                 onClick={() => setDatePreset(preset)}
               >
                 {preset}

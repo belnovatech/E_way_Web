@@ -1,6 +1,7 @@
 /**
- * VoltGrid EV Automatic Charging Receipt & Email Dispatch Engine
- * Generates verified fiscal session receipts and handles customer email delivery.
+ * VoltGrid EV Charging Receipt Ledger Service
+ * Generates fiscal session receipts from authoritative session/settlement data
+ * and tracks email dispatch state honestly against backend capabilities.
  */
 
 export interface ChargingReceipt {
@@ -26,7 +27,7 @@ export interface ChargingReceipt {
   durationSeconds: number;
   startedAt: string;
   stoppedAt: string;
-  
+
   // Financial Audit Breakdown
   initialWalletBalanceINR: number;
   reservedAmountINR: number;
@@ -34,7 +35,7 @@ export interface ChargingReceipt {
   refundAmountINR: number;
   finalWalletBalanceINR: number;
   paymentStatus: 'PAID' | 'SETTLED' | 'REFUNDED';
-  
+
   // Cost Components
   costBreakdown?: {
     energyCost: number;
@@ -43,8 +44,8 @@ export interface ChargingReceipt {
     gstAmount: number;
     total: number;
   };
-  
-  deliveryStatus: 'SENT' | 'QUEUED' | 'NO_EMAIL';
+
+  deliveryStatus: 'SENT' | 'PENDING_BACKEND_SMTP' | 'NO_EMAIL';
   subject: string;
 }
 
@@ -77,11 +78,13 @@ class ReceiptEmailService {
   }
 
   /**
-   * Process and issue official fiscal receipt for completed charging session.
+   * Process and issue official fiscal receipt for a completed charging session.
+   * Note: Does not claim email was sent unless backend email service confirms delivery.
    */
   public generateAndSendReceipt(data: {
     sessionId: string;
     sessionNumber?: string;
+    transactionReference?: string;
     stationName: string;
     location: string;
     chargerId: string;
@@ -103,9 +106,9 @@ class ReceiptEmailService {
     customerName: string;
     customerEmail?: string;
     customerPhone?: string;
-    costBreakdown?: any;
+    costBreakdown?: ChargingReceipt['costBreakdown'];
+    backendEmailConfirmed?: boolean;
   }): ChargingReceipt {
-    // Check if receipt already exists for this session to prevent duplicates
     const existing = this.receiptsLedger.find((r) => r.sessionId === data.sessionId);
     if (existing) {
       return existing;
@@ -115,15 +118,21 @@ class ReceiptEmailService {
     const reservedAmount = Number(data.reservedAmount.toFixed(2));
     const refundAmount = Number(Math.max(0, reservedAmount - actualCost).toFixed(2));
     const finalBalance = Number(data.walletRemaining.toFixed(2));
-    const txnRef = `TXN-EWAY-${data.sessionId}-${Date.now().toString(36).toUpperCase()}`;
+    const txnRef = data.transactionReference || `TXN-EWAY-${data.sessionId}`;
+
+    const deliveryStatus: ChargingReceipt['deliveryStatus'] = !data.customerEmail
+      ? 'NO_EMAIL'
+      : data.backendEmailConfirmed
+        ? 'SENT'
+        : 'PENDING_BACKEND_SMTP';
 
     const receipt: ChargingReceipt = {
-      receiptId: `REC-${Date.now().toString(36).toUpperCase()}`,
+      receiptId: `REC-${data.sessionId}`,
       transactionReference: txnRef,
       sessionId: data.sessionId,
       sessionNumber: data.sessionNumber || `SES-${data.sessionId}`,
       timestamp: new Date().toISOString(),
-      customerName: data.customerName || 'EV Driver',
+      customerName: data.customerName || 'Customer',
       customerEmail: data.customerEmail || '',
       customerPhone: data.customerPhone,
       stationName: data.stationName,
@@ -131,9 +140,9 @@ class ReceiptEmailService {
       chargerId: data.chargerId,
       vehicleName: data.vehicleName,
       vehiclePlate: data.vehiclePlate || 'N/A',
-      batteryCapacityKWh: data.batteryCapacityKWh || 40.5,
-      initialBatteryPercentage: data.initialBatteryPercentage ?? 20,
-      finalBatteryPercentage: data.finalBatteryPercentage ?? 80,
+      batteryCapacityKWh: data.batteryCapacityKWh || 0,
+      initialBatteryPercentage: data.initialBatteryPercentage ?? 0,
+      finalBatteryPercentage: data.finalBatteryPercentage ?? 0,
       energyDeliveredKwh: data.energyDeliveredKwh,
       ratePerKwh: data.ratePerKwh,
       durationFormatted: data.durationFormatted,
@@ -145,9 +154,9 @@ class ReceiptEmailService {
       actualCostINR: actualCost,
       refundAmountINR: refundAmount,
       finalWalletBalanceINR: finalBalance,
-      paymentStatus: 'PAID',
+      paymentStatus: 'SETTLED',
       costBreakdown: data.costBreakdown,
-      deliveryStatus: data.customerEmail ? 'SENT' : 'NO_EMAIL',
+      deliveryStatus,
       subject: 'VoltGrid EV — Your Charging Session Receipt',
     };
 

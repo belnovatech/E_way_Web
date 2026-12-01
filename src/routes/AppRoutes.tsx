@@ -4,6 +4,7 @@ import { Home } from '../pages/Home/Home';
 import { Login } from '../pages/Login/Login';
 import { VerifyOTP } from '../pages/Auth/VerifyOTP/VerifyOTP';
 import { CompleteProfile } from '../pages/Auth/CompleteProfile/CompleteProfile';
+import { CustomerRegister } from '../pages/Auth/CustomerRegister/CustomerRegister';
 import { Dashboard } from '../pages/Customer/Dashboard/Dashboard';
 import { FindChargers } from '../pages/Customer/FindChargers/FindChargers';
 import { Reservations } from '../pages/Customer/Reservations/Reservations';
@@ -74,6 +75,8 @@ export const AppRoutes: React.FC = () => {
       <Route path="/admin/login" element={<Login />} />
       <Route path="/super-admin/login" element={<SuperAdminLogin />} />
       <Route path="/auth/customer-login" element={<Login />} />
+      <Route path="/register" element={<CustomerRegister />} />
+      <Route path="/auth/register" element={<CustomerRegister />} />
       <Route path="/auth/verify-otp" element={<VerifyOTP />} />
       <Route path="/verify-otp" element={<Navigate to="/auth/verify-otp" replace />} />
       <Route path="/auth/complete-profile" element={<CompleteProfile />} />
@@ -117,6 +120,14 @@ export const AppRoutes: React.FC = () => {
 
       <Route
         path="/customer/charging"
+        element={
+          <ProtectedRoute allowedRoles={['customer']}>
+            <LiveCharging />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/customer/charging/:sessionId"
         element={
           <ProtectedRoute allowedRoles={['customer']}>
             <LiveCharging />

@@ -4,6 +4,8 @@ import { CustomerLayout } from '../../../components/customer/CustomerLayout/Cust
 import { customerService } from '../../../services/customerService';
 import { CustomerProfile } from '../../../types/customer';
 import { useAuth } from '../../../context/AuthContext';
+import { ApiError } from '../../../services/apiClient';
+import { validateEmail } from '../../../utils/validation';
 import './Profile.css';
 
 const ANDHRA_CITIES = [
@@ -16,6 +18,7 @@ const ANDHRA_CITIES = [
   'Kakinada',
   'Rajahmundry',
   'Amaravati',
+  'Hyderabad',
   'Anantapur',
   'Kadapa',
   'Eluru',
@@ -26,9 +29,9 @@ export const Profile: React.FC = () => {
   const { logoutUser } = useAuth();
 
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
-  const [vehiclesCount, setVehiclesCount] = useState<number>(2);
-  const [sessionsCount, setSessionsCount] = useState<number>(25);
-  const [walletBalance, setWalletBalance] = useState<number>(1250);
+  const [vehiclesCount, setVehiclesCount] = useState<number>(0);
+  const [sessionsCount, setSessionsCount] = useState<number>(0);
+  const [walletBalance, setWalletBalance] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -103,8 +106,9 @@ export const Profile: React.FC = () => {
       setFormError('Full Name is required.');
       return;
     }
-    if (editEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editEmail.trim())) {
-      setFormError('Please enter a valid email address.');
+    const emailCheck = validateEmail(editEmail);
+    if (!emailCheck.isValid) {
+      setFormError(emailCheck.error || 'Please enter a valid email address.');
       return;
     }
 
@@ -114,16 +118,20 @@ export const Profile: React.FC = () => {
     try {
       const updated = await customerService.updateProfile({
         name: editName.trim(),
-        email: editEmail.trim() || undefined,
+        email: emailCheck.normalizedValue!,
         city: editCity,
-        state: editState,
+        state: editCity === 'Hyderabad' ? 'Telangana' : editState,
       });
 
       setProfile(updated);
       setIsEditModalOpen(false);
       showToast('Profile updated successfully!');
-    } catch {
-      setFormError('Failed to save profile changes. Please try again.');
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setFormError(err.userMessage);
+      } else {
+        setFormError('Failed to save profile changes. Please try again.');
+      }
     } finally {
       setIsSaving(false);
     }
@@ -267,7 +275,7 @@ export const Profile: React.FC = () => {
                 <div className="powergrid-profile__info-content">
                   <span className="powergrid-profile__info-label">Email</span>
                   <span className="powergrid-profile__info-val">
-                    {profile.email || 'bala@example.com'}
+                    {profile.email || 'Not set — click Edit to add email'}
                   </span>
                 </div>
               </div>

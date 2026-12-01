@@ -60,7 +60,7 @@ export const CustomerProfileModal: React.FC = () => {
             }}
           >
             <div>
-              <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#ffffff' }}>
+              <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--sa-text)' }}>
                 {c.name}
               </div>
               <div style={{ fontSize: '0.8rem', color: 'var(--sa-text-muted)', marginTop: 2 }}>
@@ -92,7 +92,7 @@ export const CustomerProfileModal: React.FC = () => {
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
               <div>
-                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#ffffff' }}>
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--sa-text)' }}>
                   Privacy Controls (PII Masking Active)
                 </div>
                 <div style={{ fontSize: '0.725rem', color: 'var(--sa-text-muted)' }}>
@@ -122,13 +122,13 @@ export const CustomerProfileModal: React.FC = () => {
           >
             <div className="sa-card" style={{ padding: '12px 16px' }}>
               <span className="sa-field-label">Mobile Number</span>
-              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#fff', marginTop: 4 }}>
+              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--sa-text)', marginTop: 4 }}>
                 {isPIIUnmasked ? c.phone : '•••• ••' + c.phone.slice(-4)}
               </span>
             </div>
             <div className="sa-card" style={{ padding: '12px 16px' }}>
               <span className="sa-field-label">Email Address</span>
-              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#fff', marginTop: 4 }}>
+              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--sa-text)', marginTop: 4 }}>
                 {isPIIUnmasked
                   ? c.email
                   : c.email.slice(0, 3) + '••••@' + c.email.split('@')[1]}
@@ -146,7 +146,7 @@ export const CustomerProfileModal: React.FC = () => {
           >
             <div className="sa-card" style={{ padding: '14px' }}>
               <span className="sa-field-label">Vehicle Registered</span>
-              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fff', marginTop: 4 }}>
+              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--sa-text)', marginTop: 4 }}>
                 {c.vehicleModel}
               </span>
               <span style={{ fontSize: '0.7rem', color: 'var(--sa-cyan)', fontWeight: 700 }}>
@@ -155,7 +155,7 @@ export const CustomerProfileModal: React.FC = () => {
             </div>
             <div className="sa-card" style={{ padding: '14px' }}>
               <span className="sa-field-label">Total Charging Sessions</span>
-              <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fff', marginTop: 4 }}>
+              <span style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--sa-text)', marginTop: 4 }}>
                 {c.totalSessions}
               </span>
               <span style={{ fontSize: '0.7rem', color: 'var(--sa-text-muted)' }}>
@@ -204,7 +204,7 @@ export const CustomerProfileModal: React.FC = () => {
               <div style={{ fontSize: '0.75rem', color: 'var(--sa-text-muted)' }}>
                 Last Payment Recorded
               </div>
-              <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#ffffff' }}>
+              <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--sa-text)' }}>
                 {c.lastPaymentDate}
               </div>
             </div>

@@ -396,10 +396,10 @@ export const AdminChargingSessions: React.FC = () => {
                       <td className="pg-admin-sessions-table-cell">
                         <div className="pg-admin-sessions-user">
                           <span className="pg-admin-sessions-user-name">
-                            {session.userName || session.customerName || 'Bala Krishna'}
+                            {session.userName || session.customerName || 'EV Driver'}
                           </span>
                           <span className="pg-admin-sessions-user-id">
-                            {session.userId || 'U001'}
+                            {session.userId || '—'}
                           </span>
                         </div>
                       </td>
@@ -472,9 +472,8 @@ export const AdminChargingSessions: React.FC = () => {
                       {/* STATUS */}
                       <td className="pg-admin-sessions-table-cell">
                         <span
-                          className={`pg-admin-sessions-status ${
-                            isCompleted ? 'pg-admin-sessions-status--completed' : 'pg-admin-sessions-status--active'
-                          }`}
+                          className={`pg-admin-sessions-status ${isCompleted ? 'pg-admin-sessions-status--completed' : 'pg-admin-sessions-status--active'
+                            }`}
                         >
                           {session.status}
                         </span>
@@ -498,9 +497,8 @@ export const AdminChargingSessions: React.FC = () => {
                   <div className="pg-admin-sessions-mobile-header">
                     <span className="pg-admin-sessions-id">{session.sessionNumber || session.id}</span>
                     <span
-                      className={`pg-admin-sessions-status ${
-                        isCompleted ? 'pg-admin-sessions-status--completed' : 'pg-admin-sessions-status--active'
-                      }`}
+                      className={`pg-admin-sessions-status ${isCompleted ? 'pg-admin-sessions-status--completed' : 'pg-admin-sessions-status--active'
+                        }`}
                     >
                       {session.status}
                     </span>
@@ -509,8 +507,8 @@ export const AdminChargingSessions: React.FC = () => {
                   {/* User & Vehicle line */}
                   <div className="pg-admin-sessions-mobile-user-row">
                     <div className="pg-admin-sessions-mobile-user">
-                      <strong>{session.userName || session.customerName || 'Bala Krishna'}</strong>
-                      <span className="pg-admin-sessions-user-id">{session.userId || 'U001'}</span>
+                      <strong>{session.userName || session.customerName || 'EV Driver'}</strong>
+                      <span className="pg-admin-sessions-user-id">{session.userId || '—'}</span>
                     </div>
                     <span
                       className={`pg-admin-sessions-type pg-admin-sessions-type--${type.toLowerCase()}`}

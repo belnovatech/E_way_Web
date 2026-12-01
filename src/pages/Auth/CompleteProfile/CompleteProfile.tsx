@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { customerService } from '../../../services/customerService';
+import { useAuth } from '../../../context/AuthContext';
+import { validateEmail, validateFullName } from '../../../utils/validation';
+import { ApiError } from '../../../services/apiClient';
 import './CompleteProfile.css';
 
 const ANDHRA_PRADESH_CITIES = [
@@ -13,13 +16,15 @@ const ANDHRA_PRADESH_CITIES = [
   'Kakinada',
   'Rajahmundry',
   'Amaravati',
+  'Hyderabad',
 ];
 
 export const CompleteProfile: React.FC = () => {
   const navigate = useNavigate();
+  const { user, token, loginUser } = useAuth();
 
-  const [fullName, setFullName] = useState<string>('Bala Krishna');
-  const [email, setEmail] = useState<string>('bala@example.com');
+  const [fullName, setFullName] = useState<string>(user?.name && user.name !== 'EV Driver' ? user.name : '');
+  const [email, setEmail] = useState<string>(user?.email || '');
   const [city, setCity] = useState<string>('Vijayawada');
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -29,23 +34,46 @@ export const CompleteProfile: React.FC = () => {
     e.preventDefault();
     setError('');
 
-    if (!fullName.trim()) {
-      setError('Please enter your full name.');
+    const nameCheck = validateFullName(fullName);
+    if (!nameCheck.isValid) {
+      setError(nameCheck.error || 'Please enter your full name.');
+      return;
+    }
+
+    const emailCheck = validateEmail(email);
+    if (!emailCheck.isValid) {
+      setError(emailCheck.error || 'Please enter a valid email address for receipts and updates.');
       return;
     }
 
     setIsLoading(true);
     try {
       await customerService.updateProfile({
-        name: fullName.trim(),
-        email: email.trim() || undefined,
+        name: nameCheck.normalizedValue!,
+        email: emailCheck.normalizedValue!,
         city,
-        state: 'Andhra Pradesh',
+        state: city === 'Hyderabad' ? 'Telangana' : 'Andhra Pradesh',
       });
 
-      navigate('/customer/dashboard');
-    } catch {
-      setError('Unable to save profile. Please try again.');
+      const savedProfile = await customerService.getProfile();
+      if (user && token) {
+        loginUser(
+          {
+            ...user,
+            name: savedProfile.name || nameCheck.normalizedValue!,
+            email: savedProfile.email || emailCheck.normalizedValue!,
+          },
+          token
+        );
+      }
+
+      navigate('/customer/dashboard', { replace: true });
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.userMessage);
+      } else {
+        setError('Unable to save profile. Please try again.');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -79,12 +107,12 @@ export const CompleteProfile: React.FC = () => {
 
             <div className="pg-cprof-field">
               <label htmlFor="pg-fullname-input" className="pg-cprof-label">
-                Full Name
+                Full Name *
               </label>
               <input
                 id="pg-fullname-input"
                 type="text"
-                placeholder="Bala Krishna"
+                placeholder="Enter your full name"
                 value={fullName}
                 onChange={(e) => {
                   setFullName(e.target.value);
@@ -98,16 +126,20 @@ export const CompleteProfile: React.FC = () => {
 
             <div className="pg-cprof-field">
               <label htmlFor="pg-email-input" className="pg-cprof-label">
-                Email (optional)
+                Email Address * (for receipts & alerts)
               </label>
               <input
                 id="pg-email-input"
                 type="email"
-                placeholder="bala@example.com"
+                placeholder="name@example.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (error) setError('');
+                }}
                 disabled={isLoading}
                 className="pg-cprof-input"
+                required
               />
             </div>
 

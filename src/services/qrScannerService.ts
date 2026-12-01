@@ -2,49 +2,6 @@ import { ChargerQRPayload } from '../types/charging';
 import { stationsApiService } from '../api/services/stations/stationsApiService';
 import { ApiError } from '../api/client/apiErrorHandler';
 
-export const KNOWN_CHARGERS_CATALOG: Record<string, ChargerQRPayload> = {
-  'AP-Z01-CP01': {
-    chargerId: 'AP-Z01-CP01',
-    stationId: '1',
-    stationName: 'Vijayawada Central Hub',
-    location: 'MG Road, Vijayawada',
-    connectorType: 'CCS2',
-    powerKw: 120,
-    ratePerKwh: 12,
-    isAvailable: true,
-  },
-  'AP-Z01-CP02': {
-    chargerId: 'AP-Z01-CP02',
-    stationId: '1',
-    stationName: 'Vijayawada Central Hub',
-    location: 'MG Road, Vijayawada',
-    connectorType: 'CCS2',
-    powerKw: 120,
-    ratePerKwh: 12,
-    isAvailable: true,
-  },
-  'AP-Z03-CP01': {
-    chargerId: 'AP-Z03-CP01',
-    stationId: '3',
-    stationName: 'Tirupati East Hub',
-    location: 'Tiruchanur Road, Tirupati',
-    connectorType: 'CCS2',
-    powerKw: 120,
-    ratePerKwh: 14,
-    isAvailable: true,
-  },
-  'AP-Z04-CP01': {
-    chargerId: 'AP-Z04-CP01',
-    stationId: '4',
-    stationName: 'Guntur Smart City Station',
-    location: 'Brodipet, Guntur',
-    connectorType: 'CCS2',
-    powerKw: 120,
-    ratePerKwh: 12,
-    isAvailable: true,
-  },
-};
-
 class QRScannerService {
   extractChargerRef(rawCode: string): string | null {
     if (!rawCode || typeof rawCode !== 'string') return null;
@@ -99,12 +56,20 @@ class QRScannerService {
 
     try {
       const data = await stationsApiService.validateCharger(ref, vehicleType);
+      if (!data || !data.chargerId) {
+        return {
+          success: false,
+          error:
+            data?.statusText ||
+            `Charging point validation returned incomplete details for "${ref}".`,
+        };
+      }
       if (data.isAvailable === false) {
         return {
           success: false,
           error:
             data.statusText ||
-            `Charger ${data.chargerId} is currently unavailable or under maintenance.`,
+            `Charger ${data.chargerId} is currently unavailable or offline.`,
         };
       }
       return { success: true, data };
@@ -112,13 +77,9 @@ class QRScannerService {
       const msg =
         err instanceof ApiError
           ? err.userMessage
-          : 'Unable to validate charger against server.';
+          : 'Unable to validate charger against backend server.';
       return { success: false, error: msg };
     }
-  }
-
-  getDefaultCharger(): ChargerQRPayload {
-    return { ...KNOWN_CHARGERS_CATALOG['AP-Z01-CP01'] };
   }
 }
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { adminService } from '../../services/adminService';
-import { AdminChargingPoint, AdminZone } from '../../types/admin';
+import { AdminChargingPoint, AdminTariffPlan, AdminZone } from '../../types/admin';
+import { AdminStation } from '../../../api/services/admin/adminZonesStationsService';
 import './AdminChargingPoints.css';
 
 type ViewMode = 'table' | 'grid';
@@ -9,6 +10,8 @@ type StatusFilter = 'ALL' | 'Available' | 'Charging' | 'Reserved' | 'Maintenance
 interface AddChargerForm {
   pointCode: string;
   zoneCode: string;
+  stationId: string;
+  displayName: string;
   chargerNumber: string;
   type: string;
   powerKw: string;
@@ -19,6 +22,7 @@ interface AddChargerForm {
 interface EditChargerForm {
   id: string;
   pointCode: string;
+  displayName: string;
   powerKw: number;
   connectorType: string;
   type: string;
@@ -29,6 +33,8 @@ interface EditChargerForm {
 const INITIAL_FORM: AddChargerForm = {
   pointCode: '',
   zoneCode: '',
+  stationId: '',
+  displayName: '',
   chargerNumber: '1',
   type: 'DC (Fast)',
   powerKw: '120 kW',
@@ -39,6 +45,8 @@ const INITIAL_FORM: AddChargerForm = {
 export const AdminChargingPoints: React.FC = () => {
   const [points, setPoints] = useState<AdminChargingPoint[]>([]);
   const [zones, setZones] = useState<AdminZone[]>([]);
+  const [stations, setStations] = useState<AdminStation[]>([]);
+  const [tariffs, setTariffs] = useState<AdminTariffPlan[]>([]);
   const [viewMode, setViewMode] = useState<ViewMode>('table');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
   const [selectedZone, setSelectedZone] = useState<string>('ALL');
@@ -46,15 +54,23 @@ export const AdminChargingPoints: React.FC = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   // Detail Modal
   const [selectedPoint, setSelectedPoint] = useState<AdminChargingPoint | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [stoppingSessionId, setStoppingSessionId] = useState<string | null>(null);
 
   // Edit Modal
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editForm, setEditForm] = useState<EditChargerForm | null>(null);
+
+  // Tariff Quick Management Modal
+  const [isTariffModalOpen, setIsTariffModalOpen] = useState(false);
+  const [savingTariffId, setSavingTariffId] = useState<string | null>(null);
+  const [tariffRatesDraft, setTariffRatesDraft] = useState<Record<string, string>>({});
 
   // Health Diagnostic Check Modal
   const [isHealthModalOpen, setIsHealthModalOpen] = useState(false);
@@ -70,15 +86,25 @@ export const AdminChargingPoints: React.FC = () => {
 
   const loadData = async () => {
     setIsLoading(true);
+    setActionError(null);
     try {
-      const [chargersData, zonesData] = await Promise.all([
+      const [chargersData, zonesData, stationsData, tariffsData] = await Promise.all([
         adminService.getChargingPoints(),
         adminService.getZones(),
+        adminService.getStations().catch(() => []),
+        adminService.getTariffs().catch(() => []),
       ]);
       setPoints(chargersData);
       setZones(zonesData);
-    } catch (err) {
-      console.error('Failed to load charging points data:', err);
+      setStations(stationsData);
+      setTariffs(tariffsData);
+      const draft: Record<string, string> = {};
+      tariffsData.forEach((t) => {
+        draft[t.id] = String(t.ratePerKWhINR ?? t.standardRateINR ?? 12);
+      });
+      setTariffRatesDraft(draft);
+    } catch (err: any) {
+      setActionError(err?.message || 'Failed to load charging points from backend.');
     } finally {
       setIsLoading(false);
     }
@@ -110,18 +136,33 @@ export const AdminChargingPoints: React.FC = () => {
     });
   }, [points, statusFilter, selectedZone]);
 
+  const stationsForModalZone = useMemo(() => {
+    if (!formData.zoneCode) return stations;
+    const matchedZone = zones.find((z) => z.code === formData.zoneCode);
+    const filtered = stations.filter(
+      (s) =>
+        s.zoneCode === formData.zoneCode ||
+        (matchedZone && String(s.zoneId) === String(matchedZone.id))
+    );
+    return filtered.length > 0 ? filtered : stations;
+  }, [stations, zones, formData.zoneCode]);
+
   const handleOpenAddModal = () => {
     const nextNum = points.length + 1;
     const nextCode = `CH-${String(nextNum).padStart(3, '0')}`;
-    const defaultZone = zones.length > 0 ? zones[0].code : 'AP-Z01';
+    const defaultZone = zones.length > 0 ? zones[0].code : '';
+    const defaultStation =
+      stations.find((s) => s.zoneCode === defaultZone) || stations[0];
     setFormData({
       pointCode: nextCode,
       zoneCode: defaultZone,
+      stationId: defaultStation ? String(defaultStation.id) : '',
+      displayName: defaultStation?.name || '',
       chargerNumber: '1',
       type: 'DC (Fast)',
       powerKw: '120 kW',
       connectorType: 'CCS2',
-      ocppId: `OCPP-${defaultZone}-01`,
+      ocppId: defaultZone ? `OCPP-${defaultZone}-01` : '',
     });
     setFormError(null);
     setIsAddModalOpen(true);
@@ -133,9 +174,18 @@ export const AdminChargingPoints: React.FC = () => {
   };
 
   const handleZoneChangeInModal = (zoneCode: string) => {
+    const matchedZone = zones.find((z) => z.code === zoneCode);
+    const matchingStation =
+      stations.find(
+        (s) =>
+          s.zoneCode === zoneCode ||
+          (matchedZone && String(s.zoneId) === String(matchedZone.id))
+      ) || stations[0];
     setFormData((prev) => ({
       ...prev,
       zoneCode,
+      stationId: matchingStation ? String(matchingStation.id) : prev.stationId,
+      displayName: matchingStation?.name || matchedZone?.name || prev.displayName,
       ocppId: `OCPP-${zoneCode}-${String(prev.chargerNumber || '01').padStart(2, '0')}`,
     }));
   };
@@ -144,7 +194,7 @@ export const AdminChargingPoints: React.FC = () => {
     setFormData((prev) => ({
       ...prev,
       chargerNumber: num,
-      ocppId: `OCPP-${prev.zoneCode || 'AP-Z01'}-${String(num || '01').padStart(2, '0')}`,
+      ocppId: `OCPP-${prev.zoneCode || 'ZONE'}-${String(num || '01').padStart(2, '0')}`,
     }));
   };
 
@@ -166,14 +216,22 @@ export const AdminChargingPoints: React.FC = () => {
       const powerNumeric = parseInt(formData.powerKw.replace(/\D/g, ''), 10) || 120;
       const typeCategory = formData.type.includes('AC') ? 'AC' : 'DC';
       const matchedZone = zones.find((z) => z.code === formData.zoneCode);
+      const matchedStation = stations.find((s) => String(s.id) === String(formData.stationId));
 
       const created = await adminService.createChargingPoint({
         id: formData.pointCode.trim(),
         pointCode: formData.pointCode.trim(),
+        stationId: matchedStation && !Number.isNaN(Number(matchedStation.id))
+          ? Number(matchedStation.id)
+          : null,
+        zoneId: matchedZone && !Number.isNaN(Number(matchedZone.id))
+          ? Number(matchedZone.id)
+          : null,
         zoneCode: formData.zoneCode,
-        zoneName: matchedZone?.name || 'Vijayawada Central',
-        stationName: matchedZone?.name || 'Vijayawada Central Hub',
-        city: matchedZone?.city || 'Vijayawada',
+        zoneName: matchedZone?.name || '',
+        stationName: matchedStation?.name || formData.displayName.trim() || matchedZone?.name || 'Charging Hub',
+        displayName: formData.displayName.trim() || matchedStation?.name || null,
+        city: matchedStation?.city || matchedZone?.city || '',
         type: typeCategory,
         chargerType: formData.type,
         powerKw: powerNumeric,
@@ -195,14 +253,16 @@ export const AdminChargingPoints: React.FC = () => {
 
   // Open Edit Modal
   const handleOpenEdit = (point: AdminChargingPoint) => {
+    setEditError(null);
     setEditForm({
       id: point.id,
       pointCode: point.pointCode || point.id,
+      displayName: point.stationName || '',
       powerKw: point.powerKw || 120,
       connectorType: point.connectorType || 'CCS2',
       type: point.type || 'DC',
       status: point.status || 'Available',
-      ocppId: point.ocppId || `OCPP-${point.zoneCode}-01`,
+      ocppId: point.ocppId || '',
     });
     setIsEditModalOpen(true);
   };
@@ -213,12 +273,14 @@ export const AdminChargingPoints: React.FC = () => {
     if (!editForm) return;
 
     setIsSubmitting(true);
+    setEditError(null);
     try {
       const updated = await adminService.updateChargingPoint(editForm.id, {
         powerKw: editForm.powerKw,
         connectorType: editForm.connectorType,
         status: editForm.status as any,
         ocppId: editForm.ocppId,
+        displayName: editForm.displayName.trim() || null,
         type: editForm.type,
       });
 
@@ -228,7 +290,7 @@ export const AdminChargingPoints: React.FC = () => {
       setIsEditModalOpen(false);
       showToast(`Charger ${editForm.pointCode} updated successfully.`);
     } catch (err: any) {
-      alert(err.message || 'Failed to update charging point.');
+      setEditError(err.message || 'Failed to update charging point.');
     } finally {
       setIsSubmitting(false);
     }
@@ -236,14 +298,57 @@ export const AdminChargingPoints: React.FC = () => {
 
   // Quick Online/Offline/Maintenance Toggle
   const handleToggleStatus = async (point: AdminChargingPoint, newStatus: 'Available' | 'Offline' | 'Maintenance') => {
+    setActionError(null);
     try {
       await adminService.updateChargingPoint(point.id, { status: newStatus });
       setPoints((prev) =>
         prev.map((p) => (p.id === point.id ? { ...p, status: newStatus } : p))
       );
+      if (selectedPoint && selectedPoint.id === point.id) {
+        setSelectedPoint({ ...selectedPoint, status: newStatus });
+      }
       showToast(`${point.pointCode || point.id} status changed to ${newStatus}.`);
     } catch (err: any) {
-      alert(`Failed to change status: ${err.message}`);
+      setActionError(`Failed to change status for ${point.pointCode || point.id}: ${err.message}`);
+    }
+  };
+
+  const handleRemoteStopSession = async (point: AdminChargingPoint) => {
+    const sid = point.activeSession?.sessionId;
+    if (!sid) return;
+    setStoppingSessionId(sid);
+    setActionError(null);
+    try {
+      await adminService.stopChargingSession(sid);
+      showToast(`Session #${sid} stopped on ${point.pointCode || point.id}.`);
+      setIsDetailModalOpen(false);
+      await loadData();
+    } catch (err: any) {
+      setActionError(err?.message || `Failed to stop session #${sid}.`);
+    } finally {
+      setStoppingSessionId(null);
+    }
+  };
+
+  const handleSaveTariffRate = async (tariff: AdminTariffPlan) => {
+    const nextRate = Number(tariffRatesDraft[tariff.id]);
+    if (!Number.isFinite(nextRate) || nextRate <= 0) {
+      setActionError('Tariff rate per kWh must be a positive number.');
+      return;
+    }
+    setSavingTariffId(tariff.id);
+    setActionError(null);
+    try {
+      const updated = await adminService.updateTariff(tariff.id, {
+        ratePerKWhINR: nextRate,
+        standardRateINR: nextRate,
+      });
+      setTariffs((prev) => prev.map((t) => (t.id === tariff.id ? { ...t, ...updated, ratePerKWhINR: nextRate } : t)));
+      showToast(`Tariff ${tariff.name || tariff.zoneCode} updated to ₹${nextRate}/kWh.`);
+    } catch (err: any) {
+      setActionError(err?.message || 'Failed to update tariff rate.');
+    } finally {
+      setSavingTariffId(null);
     }
   };
 
@@ -282,17 +387,13 @@ export const AdminChargingPoints: React.FC = () => {
     setIsDetailModalOpen(true);
   };
 
-  const zoneOptions = [
-    { code: 'ALL', label: 'All Zones' },
-    { code: 'AP-Z01', label: 'AP-Z01 · Vijayawada' },
-    { code: 'AP-Z02', label: 'AP-Z02 · Visakhapatnam' },
-    { code: 'AP-Z03', label: 'AP-Z03 · Tirupati' },
-    { code: 'AP-Z04', label: 'AP-Z04 · Guntur' },
-    { code: 'AP-Z05', label: 'AP-Z05 · Nellore' },
-    { code: 'AP-Z06', label: 'AP-Z06 · Kurnool' },
-    { code: 'AP-Z07', label: 'AP-Z07 · Rajahmundry' },
-    { code: 'AP-Z08', label: 'AP-Z08 · Amaravati' },
-  ];
+  const zoneOptions = useMemo(() => {
+    const dynamic = zones.map((z) => ({
+      code: z.code,
+      label: `${z.code} · ${z.city || z.name}`,
+    }));
+    return [{ code: 'ALL', label: 'All Zones' }, ...dynamic];
+  }, [zones]);
 
   const getSelectedZoneLabel = () => {
     const found = zoneOptions.find((z) => z.code === selectedZone);
@@ -307,6 +408,11 @@ export const AdminChargingPoints: React.FC = () => {
           <span>⚡ {successMessage}</span>
         </div>
       )}
+      {actionError && (
+        <div className="pg-admin-charging-point-modal-error" role="alert">
+          ⚠️ {actionError}
+        </div>
+      )}
 
       {/* Header matching Admin Design */}
       <div className="pg-admin-charging-points-header">
@@ -316,18 +422,29 @@ export const AdminChargingPoints: React.FC = () => {
           </div>
           <h1 className="pg-admin-charging-points-title">Charging Point Controls</h1>
           <p className="pg-admin-charging-points-subtitle">
-            Manage operational hardware, online/offline status, diagnostic health checks, and field availability
+            Manage operational hardware, online/offline status, tariffs, diagnostic checks, and field availability
           </p>
         </div>
 
-        <button
-          type="button"
-          className="pg-admin-charging-points-add-btn"
-          onClick={handleOpenAddModal}
-        >
-          <span className="pg-admin-charging-points-add-icon">⚡</span>
-          <span>Add Charging Point</span>
-        </button>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="pg-admin-cp-toggle-pill"
+            style={{ padding: '9px 16px', fontSize: '13px', fontWeight: 600 }}
+            onClick={() => setIsTariffModalOpen(true)}
+          >
+            <span>₹</span>
+            <span>Manage Tariffs ({tariffs.length})</span>
+          </button>
+          <button
+            type="button"
+            className="pg-admin-charging-points-add-btn"
+            onClick={handleOpenAddModal}
+          >
+            <span className="pg-admin-charging-points-add-icon">⚡</span>
+            <span>Add Charging Point</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter Bar with Zone Dropdown & Status Pills */}
@@ -728,7 +845,9 @@ export const AdminChargingPoints: React.FC = () => {
                     </div>
                     <div>
                       <span style={{ color: '#64748b' }}>Last Heartbeat:</span>
-                      <div style={{ fontWeight: 700, color: '#0f172a' }}>Just now</div>
+                      <div style={{ fontWeight: 700, color: '#0f172a' }}>
+                        {selectedPoint.lastPingTime || 'Awaiting telemetry'}
+                      </div>
                     </div>
                   </div>
 
@@ -774,7 +893,24 @@ export const AdminChargingPoints: React.FC = () => {
               </button>
             </div>
 
+            {editError && (
+              <div className="pg-admin-charging-point-modal-error" role="alert">
+                {editError}
+              </div>
+            )}
+
             <form className="pg-admin-charging-point-modal-form" onSubmit={handleSaveEdit}>
+              <div className="pg-admin-charging-point-modal-field pg-admin-charging-point-modal-field--full">
+                <label className="pg-admin-charging-point-modal-label">Display / Station Label</label>
+                <input
+                  type="text"
+                  className="pg-admin-charging-point-modal-input"
+                  value={editForm.displayName}
+                  onChange={(e) => setEditForm({ ...editForm, displayName: e.target.value })}
+                  placeholder="Optional display name"
+                />
+              </div>
+
               <div className="pg-admin-charging-point-modal-field">
                 <label className="pg-admin-charging-point-modal-label">Power (kW)</label>
                 <input
@@ -895,15 +1031,46 @@ export const AdminChargingPoints: React.FC = () => {
                   required
                 >
                   <option value="" disabled>Select Zone</option>
-                  <option value="AP-Z01">AP-Z01 · Vijayawada</option>
-                  <option value="AP-Z02">AP-Z02 · Visakhapatnam</option>
-                  <option value="AP-Z03">AP-Z03 · Tirupati</option>
-                  <option value="AP-Z04">AP-Z04 · Guntur</option>
-                  <option value="AP-Z05">AP-Z05 · Nellore</option>
-                  <option value="AP-Z06">AP-Z06 · Kurnool</option>
-                  <option value="AP-Z07">AP-Z07 · Rajahmundry</option>
-                  <option value="AP-Z08">AP-Z08 · Amaravati</option>
+                  {zones.map((z) => (
+                    <option key={z.id} value={z.code}>
+                      {z.code} · {z.city || z.name}
+                    </option>
+                  ))}
                 </select>
+              </div>
+
+              <div className="pg-admin-charging-point-modal-field">
+                <label className="pg-admin-charging-point-modal-label">Station</label>
+                <select
+                  className="pg-admin-charging-point-modal-select"
+                  value={formData.stationId}
+                  onChange={(e) => {
+                    const st = stations.find((s) => String(s.id) === e.target.value);
+                    setFormData({
+                      ...formData,
+                      stationId: e.target.value,
+                      displayName: st?.name || formData.displayName,
+                    });
+                  }}
+                >
+                  <option value="">Select Station (by Zone)</option>
+                  {stationsForModalZone.map((st) => (
+                    <option key={st.id} value={String(st.id)}>
+                      {st.name} {st.city ? `(${st.city})` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="pg-admin-charging-point-modal-field">
+                <label className="pg-admin-charging-point-modal-label">Display Label (Optional)</label>
+                <input
+                  type="text"
+                  className="pg-admin-charging-point-modal-input"
+                  placeholder="e.g., Bay 1 - Fast CCS2"
+                  value={formData.displayName}
+                  onChange={(e) => setFormData({ ...formData, displayName: e.target.value })}
+                />
               </div>
 
               <div className="pg-admin-charging-point-modal-field">
@@ -1038,16 +1205,18 @@ export const AdminChargingPoints: React.FC = () => {
               </div>
               <div className="pg-admin-cp-detail-item">
                 <span className="pg-admin-cp-detail-label">Last Ping</span>
-                <span className="pg-admin-cp-detail-val">{selectedPoint.lastPingTime || '2 min ago'}</span>
+                <span className="pg-admin-cp-detail-val">
+                  {selectedPoint.lastPingTime || 'Awaiting telemetry'}
+                </span>
               </div>
               <div className="pg-admin-cp-detail-item">
-                <span className="pg-admin-cp-detail-label">City / State</span>
-                <span className="pg-admin-cp-detail-val">{selectedPoint.city || 'Vijayawada'}, Andhra Pradesh</span>
+                <span className="pg-admin-cp-detail-label">City</span>
+                <span className="pg-admin-cp-detail-val">{selectedPoint.city || '—'}</span>
               </div>
 
               {selectedPoint.status === 'Charging' && selectedPoint.activeSession && (
                 <div className="pg-admin-cp-detail-session-box">
-                  <h4>Active Charging Session</h4>
+                  <h4>Active Charging Session (#{selectedPoint.activeSession.sessionId})</h4>
                   <div className="pg-admin-cp-detail-session-row">
                     <span>Driver:</span>
                     <strong>{selectedPoint.activeSession.driverName || 'EV Driver'}</strong>
@@ -1068,6 +1237,18 @@ export const AdminChargingPoints: React.FC = () => {
                     <span>Current Cost:</span>
                     <strong>₹{selectedPoint.activeSession.currentCostINR}</strong>
                   </div>
+                  <div style={{ marginTop: '12px' }}>
+                    <button
+                      type="button"
+                      className="pg-admin-cp-toggle-pill pg-admin-cp-toggle-pill--offline"
+                      disabled={stoppingSessionId === selectedPoint.activeSession.sessionId}
+                      onClick={() => handleRemoteStopSession(selectedPoint)}
+                    >
+                      {stoppingSessionId === selectedPoint.activeSession.sessionId
+                        ? 'Stopping Session...'
+                        : 'Stop Active Session'}
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -1080,6 +1261,81 @@ export const AdminChargingPoints: React.FC = () => {
               >
                 Close
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TARIFF QUICK CONFIGURATION MODAL */}
+      {isTariffModalOpen && (
+        <div className="pg-admin-charging-point-modal-overlay">
+          <div className="pg-admin-charging-point-modal pg-admin-charging-point-modal--detail" role="dialog" aria-modal="true">
+            <div className="pg-admin-charging-point-modal-header">
+              <div>
+                <h2 className="pg-admin-charging-point-modal-title">Charging Tariff Rates</h2>
+                <p className="pg-admin-cp-detail-sub">Live pricing rules from backend tariff API</p>
+              </div>
+              <button
+                type="button"
+                className="pg-admin-charging-point-modal-close"
+                onClick={() => setIsTariffModalOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div style={{ padding: '16px 24px 24px', display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '60vh', overflowY: 'auto' }}>
+              {tariffs.length === 0 ? (
+                <p style={{ color: '#64748b', margin: 0 }}>No tariff plans configured yet.</p>
+              ) : (
+                tariffs.map((t) => (
+                  <div
+                    key={t.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '12px',
+                      padding: '12px 14px',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: '10px',
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px' }}>
+                        {t.name || `${t.zoneCode} ${t.vehicleType || 'EV'} Tariff`}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#64748b' }}>
+                        Scope: {t.zoneCode} · Vehicle: {t.vehicleType || 'All'} · GST: {t.taxGstPercent ?? 18}%
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <input
+                        type="number"
+                        min={1}
+                        step="0.5"
+                        className="pg-admin-charging-point-modal-input"
+                        style={{ width: '90px', padding: '6px 10px' }}
+                        value={tariffRatesDraft[t.id] ?? ''}
+                        onChange={(e) =>
+                          setTariffRatesDraft((prev) => ({ ...prev, [t.id]: e.target.value }))
+                        }
+                      />
+                      <span style={{ fontSize: '12px', color: '#64748b' }}>₹/kWh</span>
+                      <button
+                        type="button"
+                        className="pg-admin-charging-points-add-btn"
+                        style={{ padding: '7px 14px', fontSize: '12px' }}
+                        disabled={savingTariffId === t.id}
+                        onClick={() => handleSaveTariffRate(t)}
+                      >
+                        {savingTariffId === t.id ? 'Saving...' : 'Save'}
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

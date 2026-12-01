@@ -108,3 +108,54 @@ export function validateOtp(rawOtp: string): ValidationResult {
     normalizedValue: cleanOtp,
   };
 }
+
+/**
+ * Validates a customer email address
+ */
+export function validateEmail(rawEmail: string): ValidationResult {
+  const trimmed = (rawEmail || '').trim();
+  if (!trimmed) {
+    return {
+      isValid: false,
+      error: 'Please enter your email address.',
+      normalizedValue: '',
+    };
+  }
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  if (!emailRegex.test(trimmed)) {
+    return {
+      isValid: false,
+      error: 'Please enter a valid email address (e.g. name@example.com).',
+      normalizedValue: trimmed,
+    };
+  }
+  return {
+    isValid: true,
+    normalizedValue: trimmed.toLowerCase(),
+  };
+}
+
+/**
+ * Validates a customer's full name
+ */
+export function validateFullName(rawName: string): ValidationResult {
+  const trimmed = (rawName || '').trim();
+  if (!trimmed) {
+    return {
+      isValid: false,
+      error: 'Please enter your full name.',
+      normalizedValue: '',
+    };
+  }
+  if (trimmed.length < 2) {
+    return {
+      isValid: false,
+      error: 'Full name must be at least 2 characters.',
+      normalizedValue: trimmed,
+    };
+  }
+  return {
+    isValid: true,
+    normalizedValue: trimmed,
+  };
+}

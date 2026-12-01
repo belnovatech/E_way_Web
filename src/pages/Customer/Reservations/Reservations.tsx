@@ -5,6 +5,8 @@ import { customerService } from '../../../services/customerService';
 import { chargingSessionService } from '../../../services/chargingSessionService';
 import { CustomerReservation, CustomerVehicle } from '../../../types/customer';
 import { ChargerQRPayload } from '../../../types/charging';
+import { qrScannerService } from '../../../services/qrScannerService';
+import { getUserFriendlyErrorMessage } from '../../../api/client/apiErrorHandler';
 import { ReservationCard } from './components/ReservationCard/ReservationCard';
 import { NewReservation } from './components/NewReservation/NewReservation';
 import { QRScannerModal } from '../Charging/components/QRScannerModal/QRScannerModal';
@@ -26,6 +28,8 @@ export const Reservations: React.FC = () => {
   const [isScannerOpen, setIsScannerOpen] = useState<boolean>(false);
   const [detectedCharger, setDetectedCharger] = useState<ChargerQRPayload | null>(null);
   const [viewingSessionReservation, setViewingSessionReservation] = useState<CustomerReservation | null>(null);
+  const [isStartingSession, setIsStartingSession] = useState<boolean>(false);
+  const [startError, setStartError] = useState<string | null>(null);
 
   const fetchReservations = async () => {
     setIsLoading(true);
@@ -91,69 +95,106 @@ export const Reservations: React.FC = () => {
   const handleOpenLiveFromSessionModal = async (res: CustomerReservation) => {
     setViewingSessionReservation(null);
 
-    // If session is already running, navigate directly
-    if (chargingSessionService.hasActiveSession()) {
-      navigate('/customer/charging');
+    // If session is already running, navigate directly to its authoritative ID
+    const existing = chargingSessionService.getActiveSession();
+    if (existing && chargingSessionService.hasActiveSession()) {
+      navigate(`/customer/charging/${existing.sessionId}`);
       return;
     }
 
-    // Otherwise initialize session for this active reservation
     const chosenVehicle =
       vehicles.find((v) => v.name.toLowerCase() === res.vehicleName?.toLowerCase()) ||
       vehicles.find((v) => v.isDefault) ||
       vehicles[0];
 
-    const chargerPayload: ChargerQRPayload = {
-      chargerId: res.chargerId || 'CH-028',
-      stationId: res.stationId || 'st-tpt-01',
-      stationName: res.stationName,
-      location: `${res.city}, Andhra Pradesh`,
-      connectorType: res.chargerType.includes('CCS2') ? 'CCS2' : 'Type 2',
-      powerKw: res.powerKw || 60,
-      ratePerKwh: res.ratePerKWh || 8,
-      isAvailable: true,
-    };
+    if (!chosenVehicle) {
+      setToastMessage('Please add a registered vehicle before starting charging.');
+      setTimeout(() => setToastMessage(null), 4500);
+      return;
+    }
 
-    await chargingSessionService.startSession({
-      charger: chargerPayload,
-      vehicle: chosenVehicle,
-      reservation: res,
-    });
+    const chargerRef = res.chargerCode || res.chargerId;
+    if (!chargerRef) {
+      setToastMessage('Reservation is missing a charging point reference.');
+      setTimeout(() => setToastMessage(null), 4500);
+      return;
+    }
 
-    navigate('/customer/charging');
+    try {
+      const validated = await qrScannerService.validateCharger(chargerRef);
+      if (!validated.success || !validated.data) {
+        setToastMessage(validated.error || 'Reserved charger is currently unavailable.');
+        setTimeout(() => setToastMessage(null), 4500);
+        return;
+      }
+
+      const started = await chargingSessionService.startSession({
+        charger: validated.data,
+        vehicle: chosenVehicle,
+        reservation: res,
+      });
+      navigate(`/customer/charging/${started.sessionId}`);
+    } catch (err: any) {
+      setToastMessage(err?.message || 'Unable to start charging session for this reservation.');
+      setTimeout(() => setToastMessage(null), 4500);
+    }
   };
 
   const handleChargerDetected = (charger: ChargerQRPayload) => {
     setIsScannerOpen(false);
+    setStartError(null);
     setDetectedCharger(charger);
   };
 
-  const handleConfirmStartCharging = async () => {
-    if (!detectedCharger) return;
+  const handleConfirmStartCharging = async (config: {
+    targetBatteryPercentage: number;
+    amountToReserve: number;
+  }) => {
+    if (!detectedCharger || isStartingSession) return;
 
     const chosenVehicle =
       vehicles.find((v) => v.id === selectedVehicleId) ||
       vehicles.find((v) => v.isDefault) ||
       vehicles[0];
 
-    await chargingSessionService.startSession({
-      charger: detectedCharger,
-      vehicle: chosenVehicle,
-      reservation: scanningReservation || undefined,
-    });
-
-    // Update local reservation status to active
-    if (scanningReservation) {
-      setReservations((prev) =>
-        prev.map((r) => (r.id === scanningReservation.id ? { ...r, status: 'active' } : r))
-      );
+    if (!chosenVehicle) {
+      setStartError('Please add and select a vehicle before starting charging.');
+      return;
     }
 
-    setDetectedCharger(null);
-    setScanningReservation(null);
+    setIsStartingSession(true);
+    setStartError(null);
+    try {
+      const started = await chargingSessionService.startSession({
+        charger: detectedCharger,
+        vehicle: chosenVehicle,
+        reservation: scanningReservation || undefined,
+        targetBatteryPercentage: config.targetBatteryPercentage,
+        amountToReserve: config.amountToReserve,
+      });
 
-    // Navigate to live charging screen
-    navigate('/customer/charging');
+      // Update local reservation status to active
+      if (scanningReservation) {
+        setReservations((prev) =>
+          prev.map((r) => (r.id === scanningReservation.id ? { ...r, status: 'active' } : r))
+        );
+      }
+
+      setDetectedCharger(null);
+      setScanningReservation(null);
+
+      // Navigate to live charging screen with session ID
+      navigate(`/customer/charging/${started.sessionId}`);
+    } catch (err: unknown) {
+      setStartError(
+        getUserFriendlyErrorMessage(
+          err,
+          'Unable to start charging session. Please check charger status and wallet balance.'
+        )
+      );
+    } finally {
+      setIsStartingSession(false);
+    }
   };
 
   const handleReservationCreated = (newRes: CustomerReservation) => {
@@ -267,13 +308,17 @@ export const Reservations: React.FC = () => {
           onSelectVehicle={setSelectedVehicleId}
           onConfirmStart={handleConfirmStartCharging}
           onRescan={() => {
+            setStartError(null);
             setDetectedCharger(null);
             setIsScannerOpen(true);
           }}
           onClose={() => {
+            setStartError(null);
             setDetectedCharger(null);
             setScanningReservation(null);
           }}
+          isStarting={isStartingSession}
+          errorMessage={startError}
         />
       </div>
     </CustomerLayout>

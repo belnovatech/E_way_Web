@@ -96,3 +96,16 @@ export function buildApiError(status: number, data: unknown): ApiError {
 
   return new ApiError(status, rawMessage, friendlyMessage, code, fieldErrors);
 }
+
+/**
+ * Safely converts ApiError / Error into a user-facing message without leaking traces.
+ */
+export function getUserFriendlyErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof ApiError) {
+    return err.userMessage || err.message || fallback;
+  }
+  if (err instanceof Error && err.message) {
+    return err.message;
+  }
+  return fallback;
+}

@@ -13,7 +13,7 @@ export const CustomerLogin: React.FC = () => {
   const targetRole = searchParams.get('role') === 'admin' ? 'admin' : 'customer';
   const { setPendingAuth } = useAuth();
 
-  const [phoneNumber, setPhoneNumber] = useState<string>('8074407557');
+  const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
 
