@@ -1,8 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { qrScannerService, KNOWN_CHARGERS_CATALOG } from '../../../../../services/qrScannerService';
+import { qrScannerService } from '../../../../../services/qrScannerService';
+import { stationService } from '../../../../../services/stationService';
 import { ChargerQRPayload } from '../../../../../types/charging';
 import { CustomerReservation } from '../../../../../types/customer';
 import './QRScannerModal.css';
+
+interface QuickChargerOption {
+  code: string;
+  stationName: string;
+  powerKw: number;
+  connector: string;
+}
 
 interface QRScannerModalProps {
   isOpen: boolean;
@@ -21,10 +29,11 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isValidating, setIsValidating] = useState<boolean>(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [liveAvailableChargers, setLiveAvailableChargers] = useState<QuickChargerOption[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  // Initialize camera when modal opens
+  // Initialize camera & fetch live available chargers when modal opens
   useEffect(() => {
     if (!isOpen) {
       stopCamera();
@@ -33,6 +42,30 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
 
     setErrorMessage(null);
     setManualCode('');
+
+    stationService
+      .getStations()
+      .then((stations) => {
+        const opts: QuickChargerOption[] = [];
+        for (const st of stations) {
+          for (const ch of st.chargers || []) {
+            if (ch.status === 'available' && (ch.code || ch.id)) {
+              opts.push({
+                code: ch.code || ch.id,
+                stationName: st.name,
+                powerKw: ch.powerKw,
+                connector: ch.connector,
+              });
+            }
+            if (opts.length >= 3) break;
+          }
+          if (opts.length >= 3) break;
+        }
+        setLiveAvailableChargers(opts);
+      })
+      .catch(() => {
+        setLiveAvailableChargers([]);
+      });
 
     // Attempt to open camera if mediaDevices API is available
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -45,7 +78,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
           streamRef.current = stream;
           if (videoRef.current) {
             videoRef.current.srcObject = stream;
-            videoRef.current.play().catch(() => {});
+            videoRef.current.play().catch(() => { });
           }
           setHasCameraPermission(true);
         })
@@ -186,50 +219,48 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
                 <button
                   type="button"
                   className="voltgrid-qr-scanner-preset-btn"
-                  onClick={() => handleValidateCode(reservation.chargerCode || reservation.chargerId || 'AP-Z01-CP01')}
-                  disabled={isValidating}
+                  onClick={() => handleValidateCode(reservation.chargerCode || reservation.chargerId || '')}
+                  disabled={isValidating || !(reservation.chargerCode || reservation.chargerId)}
                 >
                   <div className="voltgrid-qr-scanner-preset-btn__left">
                     <span className="voltgrid-qr-scanner-preset-btn__id">
                       ⚡ Scan Reserved: {reservation.chargerCode || reservation.chargerId}
                     </span>
                     <span className="voltgrid-qr-scanner-preset-btn__meta">
-                      {reservation.stationName} • {reservation.powerKw || 120} kW
+                      {reservation.stationName}{reservation.powerKw ? ` • ${reservation.powerKw} kW` : ''}
                     </span>
                   </div>
                   <span className="voltgrid-qr-scanner-preset-btn__badge">Match Slot</span>
                 </button>
               )}
 
-              <button
-                type="button"
-                className="voltgrid-qr-scanner-preset-btn"
-                onClick={() => handleValidateCode('AP-Z01-CP01')}
-                disabled={isValidating}
-              >
-                <div className="voltgrid-qr-scanner-preset-btn__left">
-                  <span className="voltgrid-qr-scanner-preset-btn__id">⚡ Scan AP-Z01-CP01</span>
-                  <span className="voltgrid-qr-scanner-preset-btn__meta">
-                    {KNOWN_CHARGERS_CATALOG['AP-Z01-CP01'].stationName} • 120 kW CCS2
-                  </span>
-                </div>
-                <span className="voltgrid-qr-scanner-preset-btn__badge">120 kW</span>
-              </button>
+              {liveAvailableChargers.length === 0 && !reservation?.chargerId && (
+                <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: '4px 0' }}>
+                  No live available connectors loaded yet — enter your charger code below or pick one from Find Chargers.
+                </p>
+              )}
 
-              <button
-                type="button"
-                className="voltgrid-qr-scanner-preset-btn"
-                onClick={() => handleValidateCode('AP-Z03-CP01')}
-                disabled={isValidating}
-              >
-                <div className="voltgrid-qr-scanner-preset-btn__left">
-                  <span className="voltgrid-qr-scanner-preset-btn__id">⚡ Scan AP-Z03-CP01</span>
-                  <span className="voltgrid-qr-scanner-preset-btn__meta">
-                    {KNOWN_CHARGERS_CATALOG['AP-Z03-CP01'].stationName} • 120 kW CCS2
+              {liveAvailableChargers.map((opt) => (
+                <button
+                  key={opt.code}
+                  type="button"
+                  className="voltgrid-qr-scanner-preset-btn"
+                  onClick={() => handleValidateCode(opt.code)}
+                  disabled={isValidating}
+                >
+                  <div className="voltgrid-qr-scanner-preset-btn__left">
+                    <span className="voltgrid-qr-scanner-preset-btn__id">
+                      ⚡ Scan {opt.code}
+                    </span>
+                    <span className="voltgrid-qr-scanner-preset-btn__meta">
+                      {opt.stationName} • {opt.powerKw} kW {opt.connector}
+                    </span>
+                  </div>
+                  <span className="voltgrid-qr-scanner-preset-btn__badge">
+                    {opt.powerKw} kW
                   </span>
-                </div>
-                <span className="voltgrid-qr-scanner-preset-btn__badge">120 kW</span>
-              </button>
+                </button>
+              ))}
             </div>
           </div>
 
@@ -238,7 +269,11 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
             <input
               type="text"
               className="voltgrid-qr-scanner-manual__input"
-              placeholder="Or enter charger code (e.g. AP-Z01-CP01)"
+              placeholder={
+                liveAvailableChargers[0]?.code
+                  ? `Or enter charger code (e.g. ${liveAvailableChargers[0].code})`
+                  : 'Enter charger code'
+              }
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
             />

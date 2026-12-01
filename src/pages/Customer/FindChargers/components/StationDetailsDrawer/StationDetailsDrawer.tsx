@@ -7,6 +7,7 @@ interface StationDetailsDrawerProps {
   onClose: () => void;
   onReserve: (station: EVStation) => void;
   onDirections: (station: EVStation) => void;
+  onStartCharging?: (station: EVStation, charger: ChargingPoint) => void;
 }
 
 export const StationDetailsDrawer: React.FC<StationDetailsDrawerProps> = ({
@@ -14,6 +15,7 @@ export const StationDetailsDrawer: React.FC<StationDetailsDrawerProps> = ({
   onClose,
   onReserve,
   onDirections,
+  onStartCharging,
 }) => {
   const [liveChargers, setLiveChargers] = useState<ChargingPoint[]>([]);
 
@@ -28,7 +30,7 @@ export const StationDetailsDrawer: React.FC<StationDetailsDrawerProps> = ({
       .then((chs) => {
         if (chs.length > 0) setLiveChargers(chs);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [station]);
 
   if (!station) return null;
@@ -79,20 +81,41 @@ export const StationDetailsDrawer: React.FC<StationDetailsDrawerProps> = ({
             <div className="pg-sdrawer__section">
               <h4 className="pg-sdrawer__section-heading">Live Charging Guns ({chargersToShow.length})</h4>
               <div className="pg-sdrawer__guns-list">
-                {chargersToShow.map((ch: ChargingPoint) => (
-                  <div key={ch.id} className="pg-sdrawer__gun-item">
-                    <div className="pg-sdrawer__gun-left">
-                      <span className="pg-sdrawer__gun-icon">🔌</span>
-                      <div>
-                        <strong>{ch.name}</strong>
-                        <span>{ch.powerKw} kW · {ch.connector}</span>
+                {chargersToShow.map((ch: ChargingPoint) => {
+                  const statusLabel =
+                    ch.status === 'available'
+                      ? 'Available'
+                      : ch.status === 'charging'
+                        ? 'Charging'
+                        : ch.status === 'reserved'
+                          ? 'Reserved'
+                          : 'Offline';
+                  return (
+                    <div key={ch.id} className="pg-sdrawer__gun-item">
+                      <div className="pg-sdrawer__gun-left">
+                        <span className="pg-sdrawer__gun-icon">🔌</span>
+                        <div>
+                          <strong>{ch.name}</strong>
+                          <span>{ch.powerKw} kW · {ch.connector} · {ch.code || ch.id}</span>
+                        </div>
+                      </div>
+                      <div className="pg-sdrawer__gun-right">
+                        <span className={`pg-sdrawer__gun-status pg-sdrawer__gun-status--${ch.status}`}>
+                          {statusLabel}
+                        </span>
+                        {ch.status === 'available' && onStartCharging && (
+                          <button
+                            type="button"
+                            className="pg-sdrawer__charge-gun-btn"
+                            onClick={() => onStartCharging(station, ch)}
+                          >
+                            ⚡ Charge Now
+                          </button>
+                        )}
                       </div>
                     </div>
-                    <span className={`pg-sdrawer__gun-status pg-sdrawer__gun-status--${ch.status}`}>
-                      {ch.status === 'available' ? 'Available' : 'Charging'}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

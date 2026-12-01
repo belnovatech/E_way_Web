@@ -1,6 +1,6 @@
 import { httpClient } from '../../client/apiClient';
 import { API_ENDPOINTS } from '../../config/apiEndpoints';
-import { unwrapListResponse } from '../../utils/responseFormatter';
+import { unwrapListResponse, unwrapObjectResponse } from '../../utils/responseFormatter';
 import { EVStation, ChargingPoint } from '../../../services/stationService';
 import { ChargerQRPayload } from '../../../types/charging';
 import { NearbyZone } from '../../../types/dashboard';
@@ -36,14 +36,15 @@ export const stationsApiService = {
     return unwrapListResponse<EVStation>(res);
   },
 
-  getStationById(
+  async getStationById(
     stationId: string | number,
     params?: { lat?: number; lng?: number; vehicleType?: string }
   ): Promise<EVStation> {
-    return httpClient.get<EVStation>(API_ENDPOINTS.STATIONS.DETAIL(stationId), {
+    const res = await httpClient.get<unknown>(API_ENDPOINTS.STATIONS.DETAIL(stationId), {
       skipAuth: true,
       params,
     });
+    return unwrapObjectResponse<EVStation>(res, ['station']);
   },
 
   async getStationChargers(
@@ -60,17 +61,28 @@ export const stationsApiService = {
     return unwrapListResponse<ChargingPoint>(res);
   },
 
-  validateCharger(
+  async validateCharger(
     chargerRef: string,
     vehicleType: string = 'car'
   ): Promise<ChargerQRPayload> {
-    return httpClient.get<ChargerQRPayload>(
+    const raw = await httpClient.get<unknown>(
       API_ENDPOINTS.STATIONS.VALIDATE_CHARGER(chargerRef),
       {
         skipAuth: true,
         params: { vehicleType },
       }
     );
+    const outer = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
+    const unwrapped = unwrapObjectResponse<ChargerQRPayload>(raw, ['charger']);
+    if (outer && outer.success === false) {
+      const serverErr = typeof outer.error === 'string' ? outer.error : undefined;
+      return {
+        ...(unwrapped || ({} as ChargerQRPayload)),
+        isAvailable: false,
+        statusText: serverErr || unwrapped?.statusText,
+      };
+    }
+    return unwrapped;
   },
 
   async getNearbyZones(params?: {

@@ -44,12 +44,12 @@ export const AdminDashboard: React.FC = () => {
           month: 'long',
           year: 'numeric',
         }) +
-          ' at ' +
-          now.toLocaleTimeString('en-US', {
-            hour: 'numeric',
-            minute: '2-digit',
-            hour12: true,
-          }).toLowerCase()
+        ' at ' +
+        now.toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+        }).toLowerCase()
       );
     };
     updateTime();
@@ -101,12 +101,12 @@ export const AdminDashboard: React.FC = () => {
           <div className="pg-admin-dashboard__live-status">
             <span className="pg-admin-dashboard__live-dot" />
             <span className="pg-admin-dashboard__live-text">
-              LIVE • {currentTime || '30 September 2026 at 3:02 pm'}
+              LIVE • {currentTime || new Date().toLocaleString('en-IN')}
             </span>
           </div>
           <h1 className="pg-admin-dashboard__title">EV Operations Command Center</h1>
           <p className="pg-admin-dashboard__subtitle">
-            Andhra Pradesh Charging Network · AP-Z01 to AP-Z08
+            VoltGrid Charging Network · Live Telemetry ({data?.totalZones ?? 0} zones)
           </p>
         </div>
 
@@ -151,9 +151,9 @@ export const AdminDashboard: React.FC = () => {
               </svg>
             </div>
           </div>
-          <div className="pg-admin-dash-card__number">{data?.totalZones ?? 8}</div>
+          <div className="pg-admin-dash-card__number">{data?.totalZones ?? 0}</div>
           <div className="pg-admin-dash-card__label">Zones</div>
-          <div className="pg-admin-dash-card__subtext">Andhra Pradesh</div>
+          <div className="pg-admin-dash-card__subtext">Active zones</div>
         </div>
 
         {/* Card 2: Charging Points */}
@@ -168,9 +168,9 @@ export const AdminDashboard: React.FC = () => {
               </svg>
             </div>
           </div>
-          <div className="pg-admin-dash-card__number">{data?.totalChargingPoints ?? 80}</div>
+          <div className="pg-admin-dash-card__number">{data?.totalChargingPoints ?? 0}</div>
           <div className="pg-admin-dash-card__label">Charging Points</div>
-          <div className="pg-admin-dash-card__subtext">8 zones × 10 pts</div>
+          <div className="pg-admin-dash-card__subtext">Registered network points</div>
         </div>
 
         {/* Card 3: Available */}
@@ -186,9 +186,13 @@ export const AdminDashboard: React.FC = () => {
               </svg>
             </div>
           </div>
-          <div className="pg-admin-dash-card__number">{data?.availablePoints ?? 49}</div>
+          <div className="pg-admin-dash-card__number">{data?.availablePoints ?? 0}</div>
           <div className="pg-admin-dash-card__label">Available</div>
-          <div className="pg-admin-dash-card__subtext">61% utilization</div>
+          <div className="pg-admin-dash-card__subtext">
+            {data?.totalChargingPoints
+              ? `${Math.round(((data.availablePoints || 0) / data.totalChargingPoints) * 100)}% ready`
+              : 'Ready for charging'}
+          </div>
         </div>
 
         {/* Card 4: Charging */}
@@ -203,7 +207,7 @@ export const AdminDashboard: React.FC = () => {
               </svg>
             </div>
           </div>
-          <div className="pg-admin-dash-card__number">{data?.chargingPoints ?? 23}</div>
+          <div className="pg-admin-dash-card__number">{data?.chargingPoints ?? 0}</div>
           <div className="pg-admin-dash-card__label">Charging</div>
           <div className="pg-admin-dash-card__subtext">Active sessions</div>
         </div>
@@ -222,7 +226,7 @@ export const AdminDashboard: React.FC = () => {
               </svg>
             </div>
           </div>
-          <div className="pg-admin-dash-card__number">{data?.reservedPoints ?? 5}</div>
+          <div className="pg-admin-dash-card__number">{data?.reservedPoints ?? 0}</div>
           <div className="pg-admin-dash-card__label">Reserved</div>
           <div className="pg-admin-dash-card__subtext">Upcoming</div>
         </div>
@@ -308,81 +312,103 @@ export const AdminDashboard: React.FC = () => {
           </div>
 
           <div className="pg-admin-trend-chart">
-            {/* Y-Axis scale */}
-            <div className="pg-admin-trend-chart__y-axis">
-              <span>₹160k</span>
-              <span>₹120k</span>
-              <span>₹80k</span>
-              <span>₹40k</span>
-              <span>₹0k</span>
-            </div>
+            {data?.revenueTrend && data.revenueTrend.length > 0 ? (() => {
+              const trend = data.revenueTrend;
+              const maxRev = Math.max(1000, ...trend.map((t) => Number(t.revenue || 0)));
+              const selectedPt =
+                trend.find((t) => t.month === activeTooltipMonth) || trend[trend.length - 1];
+              const coords = trend.map((pt, idx) => {
+                const x = trend.length === 1 ? 300 : 20 + (idx * 560) / (trend.length - 1);
+                const y = 165 - (Number(pt.revenue || 0) / maxRev) * 135;
+                return { x: Math.round(x), y: Math.round(y), ...pt };
+              });
+              const linePts = coords.map((c) => `${c.x},${c.y}`).join(' ');
+              const areaPts = `${linePts} ${coords[coords.length - 1].x},180 ${coords[0].x},180`;
+              const selectedIdx = coords.findIndex((c) => c.month === selectedPt.month);
+              const selCoord = coords[selectedIdx >= 0 ? selectedIdx : coords.length - 1];
 
-            {/* SVG Plot Area */}
-            <div className="pg-admin-trend-chart__plot-area">
-              <svg
-                className="pg-admin-trend-chart__svg"
-                viewBox="0 0 600 180"
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <linearGradient id="pgRevenueGlow" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#a3e635" stopOpacity="0.4" />
-                    <stop offset="100%" stopColor="#a3e635" stopOpacity="0.02" />
-                  </linearGradient>
-                </defs>
+              return (
+                <>
+                  <div className="pg-admin-trend-chart__y-axis">
+                    <span>₹{Math.round(maxRev / 1000)}k</span>
+                    <span>₹{Math.round((maxRev * 0.75) / 1000)}k</span>
+                    <span>₹{Math.round((maxRev * 0.5) / 1000)}k</span>
+                    <span>₹{Math.round((maxRev * 0.25) / 1000)}k</span>
+                    <span>₹0k</span>
+                  </div>
 
-                {/* Horizontal Grid lines */}
-                <line x1="0" y1="20" x2="600" y2="20" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="4 4" />
-                <line x1="0" y1="60" x2="600" y2="60" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="4 4" />
-                <line x1="0" y1="100" x2="600" y2="100" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="4 4" />
-                <line x1="0" y1="140" x2="600" y2="140" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="4 4" />
+                  <div className="pg-admin-trend-chart__plot-area">
+                    <svg
+                      className="pg-admin-trend-chart__svg"
+                      viewBox="0 0 600 180"
+                      preserveAspectRatio="none"
+                    >
+                      <defs>
+                        <linearGradient id="pgRevenueGlow" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#a3e635" stopOpacity="0.4" />
+                          <stop offset="100%" stopColor="#a3e635" stopOpacity="0.02" />
+                        </linearGradient>
+                      </defs>
 
-                {/* Shaded Area */}
-                <polygon
-                  points="20,135 120,120 240,95 360,75 480,55 580,35 580,180 20,180"
-                  fill="url(#pgRevenueGlow)"
-                />
+                      <line x1="0" y1="20" x2="600" y2="20" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="4 4" />
+                      <line x1="0" y1="60" x2="600" y2="60" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="4 4" />
+                      <line x1="0" y1="100" x2="600" y2="100" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="4 4" />
+                      <line x1="0" y1="140" x2="600" y2="140" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="4 4" />
 
-                {/* Upward Lime Trend Line */}
-                <polyline
-                  points="20,135 120,120 240,95 360,75 480,55 580,35"
-                  fill="none"
-                  stroke="#a3e635"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                      {coords.length > 1 && <polygon points={areaPts} fill="url(#pgRevenueGlow)" />}
+                      {coords.length > 1 && (
+                        <polyline
+                          points={linePts}
+                          fill="none"
+                          stroke="#a3e635"
+                          strokeWidth="3.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      )}
+                      {coords.map((c) => (
+                        <circle
+                          key={c.month}
+                          cx={c.x}
+                          cy={c.y}
+                          r={c.month === selCoord.month ? 5.5 : 4}
+                          fill={c.month === selCoord.month ? '#a3e635' : '#ffffff'}
+                          stroke={c.month === selCoord.month ? '#ffffff' : '#a3e635'}
+                          strokeWidth="2.5"
+                        />
+                      ))}
+                      <line x1={selCoord.x} y1="10" x2={selCoord.x} y2="180" stroke="#cbd5e1" strokeWidth="1.5" />
+                    </svg>
 
-                {/* Data Points */}
-                <circle cx="20" cy="135" r="4" fill="#ffffff" stroke="#a3e635" strokeWidth="2.5" />
-                <circle cx="120" cy="120" r="4" fill="#ffffff" stroke="#a3e635" strokeWidth="2.5" />
-                <circle cx="240" cy="95" r="5" fill="#a3e635" stroke="#ffffff" strokeWidth="2.5" />
-                <circle cx="360" cy="75" r="4" fill="#ffffff" stroke="#a3e635" strokeWidth="2.5" />
-                <circle cx="480" cy="55" r="4" fill="#ffffff" stroke="#a3e635" strokeWidth="2.5" />
-                <circle cx="580" cy="35" r="4" fill="#ffffff" stroke="#a3e635" strokeWidth="2.5" />
+                    <div
+                      className="pg-admin-trend-chart__tooltip"
+                      style={{ left: `${Math.min(72, Math.max(8, (selCoord.x / 600) * 100 - 10))}%`, top: '42%' }}
+                    >
+                      <span className="pg-admin-trend-chart__tooltip-month">{selectedPt.month}</span>
+                      <span className="pg-admin-trend-chart__tooltip-rev">
+                        Revenue : <strong style={{ color: '#84cc16' }}>₹{Number(selectedPt.revenue || 0).toLocaleString('en-IN')}</strong>
+                      </span>
+                    </div>
 
-                {/* Sep Guideline */}
-                <line x1="240" y1="10" x2="240" y2="180" stroke="#cbd5e1" strokeWidth="1.5" />
-              </svg>
-
-              {/* September Tooltip from Screenshot */}
-              <div className="pg-admin-trend-chart__tooltip" style={{ left: '38%', top: '48%' }}>
-                <span className="pg-admin-trend-chart__tooltip-month">Sep</span>
-                <span className="pg-admin-trend-chart__tooltip-rev">
-                  Revenue : <strong style={{ color: '#84cc16' }}>₹1,08,700</strong>
-                </span>
+                    <div className="pg-admin-trend-chart__x-axis">
+                      {trend.map((pt) => (
+                        <span
+                          key={pt.month}
+                          className={selectedPt.month === pt.month ? 'active' : ''}
+                          onClick={() => setActiveTooltipMonth(pt.month)}
+                        >
+                          {pt.month}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              );
+            })() : (
+              <div style={{ padding: '48px 16px', textAlign: 'center', color: '#64748b', width: '100%' }}>
+                No monthly revenue trend data available from backend telemetry yet.
               </div>
-
-              {/* X-Axis Months */}
-              <div className="pg-admin-trend-chart__x-axis">
-                <span className={activeTooltipMonth === 'Jul' ? 'active' : ''} onClick={() => setActiveTooltipMonth('Jul')}>Jul</span>
-                <span className={activeTooltipMonth === 'Aug' ? 'active' : ''} onClick={() => setActiveTooltipMonth('Aug')}>Aug</span>
-                <span className={activeTooltipMonth === 'Sep' ? 'active' : ''} onClick={() => setActiveTooltipMonth('Sep')}>Sep</span>
-                <span className={activeTooltipMonth === 'Oct' ? 'active' : ''} onClick={() => setActiveTooltipMonth('Oct')}>Oct</span>
-                <span className={activeTooltipMonth === 'Nov' ? 'active' : ''} onClick={() => setActiveTooltipMonth('Nov')}>Nov</span>
-                <span className={activeTooltipMonth === 'Dec' ? 'active' : ''} onClick={() => setActiveTooltipMonth('Dec')}>Dec</span>
-              </div>
-            </div>
+            )}
           </div>
         </div>
 

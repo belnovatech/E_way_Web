@@ -206,12 +206,12 @@ export const SuperAdminSettlements: React.FC = () => {
                 settlements.map((s) => (
                   <tr key={s.id}>
                     <td>
-                      <code style={{ background: 'rgba(255, 255, 255, 0.06)', padding: '2px 6px', borderRadius: 4, color: 'var(--sa-cyan)' }}>
+                      <code style={{ background: '#f1f5f9', padding: '2px 6px', borderRadius: 4, color: '#0369a1' }}>
                         {s.batchNumber}
                       </code>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 800, color: '#ffffff' }}>{s.adminName}</div>
+                      <div style={{ fontWeight: 800, color: 'var(--sa-text)' }}>{s.adminName}</div>
                       <div style={{ fontSize: '0.725rem', color: 'var(--sa-text-muted)' }}>{s.adminId}</div>
                     </td>
                     <td>{s.areaName}</td>
@@ -243,7 +243,7 @@ export const SuperAdminSettlements: React.FC = () => {
                     </td>
                     <td>
                       {s.paymentReferenceUTR ? (
-                        <span style={{ fontFamily: 'monospace', color: '#fff', fontSize: '0.8rem' }}>
+                        <span style={{ fontFamily: 'monospace', color: 'var(--sa-text)', fontSize: '0.8rem' }}>
                           {s.paymentReferenceUTR}
                         </span>
                       ) : (

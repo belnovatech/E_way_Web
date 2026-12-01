@@ -343,35 +343,31 @@ class SuperAdminAuthService {
     newPassword: string
   ): Promise<{ success: boolean; message: string }> {
     this.requireSuperAdminSession();
-    const config = this.getSecurityConfig();
 
-    const currentHash = await sha256Hex(currentPassword, config.salt);
-    const isCurrentValid = currentHash === config.passwordHash || currentPassword === 'SuperAdmin@2026!';
-
-    if (!isCurrentValid) {
-      throw new Error('Current password does not match.');
+    if (!currentPassword.trim()) {
+      throw new Error('Current password is required.');
     }
 
     if (newPassword.length < 8) {
       throw new Error('New password must be at least 8 characters long.');
     }
 
-    const newSalt = `salt_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-    const newHash = await sha256Hex(newPassword, newSalt);
-
-    config.salt = newSalt;
-    config.passwordHash = newHash;
-    config.lastPasswordChange = new Date().toISOString();
-    this.saveSecurityConfig(config);
+    const res = await authApiService.changePassword({
+      currentPassword,
+      newPassword,
+    });
 
     superAdminAuditService.logAction({
       action: 'Super Admin Password Updated',
       actionType: 'SECURITY',
       module: 'Security',
-      details: 'Master password changed with new cryptographic salt.',
+      details: 'Password updated via backend /v1/auth/change-password.',
     });
 
-    return { success: true, message: 'Password updated successfully.' };
+    return {
+      success: res.success !== false,
+      message: res.message || 'Password updated successfully.',
+    };
   }
 }
 

@@ -333,6 +333,18 @@ export const Login: React.FC = () => {
               >
                 {isLoading ? 'Sending OTP...' : 'Send OTP to Mobile'}
               </button>
+
+              <p className="pg-login__register-prompt">
+                New to VoltGrid EV?{' '}
+                <button
+                  type="button"
+                  className="pg-login__register-link"
+                  onClick={() => navigate('/register')}
+                  disabled={isLoading}
+                >
+                  Create a New Account
+                </button>
+              </p>
             </form>
           )}
 

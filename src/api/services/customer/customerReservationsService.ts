@@ -1,6 +1,6 @@
 import { httpClient } from '../../client/apiClient';
 import { API_ENDPOINTS } from '../../config/apiEndpoints';
-import { unwrapListResponse } from '../../utils/responseFormatter';
+import { unwrapListResponse, unwrapObjectResponse } from '../../utils/responseFormatter';
 import { CustomerReservation } from '../../../types/customer';
 
 export interface CreateReservationPayload {
@@ -28,10 +28,11 @@ export const customerReservationsService = {
     );
   },
 
-  getReservationById(reservationId: string | number): Promise<CustomerReservation> {
-    return httpClient.get<CustomerReservation>(
+  async getReservationById(reservationId: string | number): Promise<CustomerReservation> {
+    const res = await httpClient.get<unknown>(
       API_ENDPOINTS.CUSTOMER.RESERVATION_DETAIL(reservationId)
     );
+    return unwrapObjectResponse<CustomerReservation>(res, ['reservation']);
   },
 
   cancelReservation(

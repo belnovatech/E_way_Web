@@ -188,9 +188,9 @@ class AdminService {
           connectorType: c.connectorType || 'CCS2',
           powerKw: c.powerKw || 120,
           status: (c.status || 'Available') as any,
-          ratePerKWh: c.ratePerKWh || 14,
-          utilizationPercent: c.utilizationPercent || 65,
-          lastPingTime: c.lastPingTime || 'Just now',
+          ratePerKWh: c.ratePerKWh ?? c.ratePerKwh ?? 0,
+          utilizationPercent: c.utilizationPercent ?? 0,
+          lastPingTime: c.lastPingTime || undefined,
           chargerNumber: c.chargerNumber || 1,
           ocppId: c.ocppId || `OCPP-${c.id}`,
           activeSession: c.activeSession,
@@ -202,57 +202,80 @@ class AdminService {
     return [];
   }
 
-  async createChargingPoint(newPoint: Partial<AdminChargingPoint>): Promise<AdminChargingPoint> {
+  async getStations(zoneId?: string | number) {
+    return adminZonesStationsService.getStations(zoneId);
+  }
+
+  async createChargingPoint(
+    newPoint: Partial<AdminChargingPoint> & {
+      stationId?: number | null;
+      zoneId?: number | null;
+      displayName?: string | null;
+    }
+  ): Promise<AdminChargingPoint> {
     const res = await adminChargersService.createChargingPoint({
-      stationId: 1,
+      stationId: newPoint.stationId ?? null,
+      zoneId: newPoint.zoneId ?? null,
+      zoneCode: newPoint.zoneCode || null,
       pointCode: newPoint.pointCode || `CH-${Date.now() % 1000}`,
+      chargerNumber: newPoint.chargerNumber ?? null,
+      type: newPoint.type || 'DC',
       connectorType: newPoint.connectorType || 'CCS2',
       powerKw: Number(newPoint.powerKw) || 120,
+      ocppId: newPoint.ocppId || null,
+      displayName: newPoint.displayName || newPoint.stationName || null,
     });
     const c: any = (res as any)?.data || res;
     return {
       id: c.id || c.code,
       pointCode: c.code || c.pointCode || newPoint.pointCode || 'CH-NEW',
-      stationName: newPoint.stationName || 'Charging Station',
-      zoneCode: newPoint.zoneCode || 'AP-Z01',
-      zoneName: newPoint.zoneName || 'Andhra Zone',
-      city: newPoint.city || 'Vijayawada',
-      type: (newPoint.type || 'DC') as any,
-      chargerType: newPoint.chargerType || 'DC (Fast)',
-      connectorType: newPoint.connectorType || 'CCS2',
-      powerKw: Number(newPoint.powerKw) || 120,
-      status: 'Available',
-      ratePerKWh: Number(newPoint.ratePerKWh) || 14,
-      utilizationPercent: 0,
-      lastPingTime: 'Just now',
-      chargerNumber: 1,
-      ocppId: newPoint.ocppId || `OCPP-${c.id}`,
+      stationName: c.stationName || newPoint.stationName || 'Charging Station',
+      zoneCode: c.zoneCode || newPoint.zoneCode || '',
+      zoneName: c.zoneName || newPoint.zoneName || '',
+      city: c.city || newPoint.city || '',
+      type: (c.type || newPoint.type || 'DC') as any,
+      chargerType: c.chargerType || newPoint.chargerType || 'DC (Fast)',
+      connectorType: c.connectorType || newPoint.connectorType || 'CCS2',
+      powerKw: Number(c.powerKw || newPoint.powerKw || 120),
+      status: (c.status || 'Available') as any,
+      ratePerKWh: Number(c.ratePerKWh ?? c.ratePerKwh ?? newPoint.ratePerKWh ?? 0),
+      utilizationPercent: Number(c.utilizationPercent ?? 0),
+      lastPingTime: c.lastPingTime || undefined,
+      chargerNumber: c.chargerNumber ?? newPoint.chargerNumber ?? 1,
+      ocppId: c.ocppId || newPoint.ocppId || '',
     };
   }
 
-  async updateChargingPoint(id: string, updates: Partial<AdminChargingPoint>): Promise<AdminChargingPoint> {
+  async updateChargingPoint(
+    id: string,
+    updates: Partial<AdminChargingPoint> & { displayName?: string | null }
+  ): Promise<AdminChargingPoint> {
     const res = await adminChargersService.updateChargingPoint(id, {
       status: updates.status,
       powerKw: updates.powerKw,
+      connectorType: updates.connectorType,
+      ocppId: updates.ocppId,
+      displayName: updates.displayName,
+      type: updates.type,
     });
     const c: any = (res as any)?.data || res;
     return {
       ...updates,
       id: c.id || id,
       pointCode: c.pointCode || c.code || id,
-      stationName: updates.stationName || 'Station',
-      zoneCode: updates.zoneCode || 'AP-Z01',
-      city: updates.city || 'Vijayawada',
-      type: updates.type || 'DC',
-      chargerType: updates.chargerType || 'DC (Fast)',
-      connectorType: updates.connectorType || 'CCS2',
-      powerKw: updates.powerKw || 120,
-      status: updates.status || 'Available',
-      ratePerKWh: updates.ratePerKWh || 14,
-      utilizationPercent: updates.utilizationPercent || 50,
-      lastPingTime: 'Just now',
-      chargerNumber: updates.chargerNumber || 1,
-      ocppId: updates.ocppId || `OCPP-${id}`,
+      stationName: c.stationName || updates.stationName || 'Charging Station',
+      zoneCode: c.zoneCode || updates.zoneCode || '',
+      city: c.city || updates.city || '',
+      type: (c.type || updates.type || 'DC') as any,
+      chargerType: c.chargerType || updates.chargerType || 'DC (Fast)',
+      connectorType: c.connectorType || updates.connectorType || 'CCS2',
+      powerKw: Number(c.powerKw ?? updates.powerKw ?? 120),
+      status: (c.status || updates.status || 'Available') as any,
+      ratePerKWh: Number(c.ratePerKWh ?? c.ratePerKwh ?? updates.ratePerKWh ?? 0),
+      utilizationPercent: c.utilizationPercent ?? updates.utilizationPercent,
+      lastPingTime: c.lastPingTime || updates.lastPingTime,
+      chargerNumber: c.chargerNumber ?? updates.chargerNumber ?? 1,
+      ocppId: c.ocppId ?? updates.ocppId,
     } as AdminChargingPoint;
   }
 

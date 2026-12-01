@@ -309,6 +309,21 @@ class SuperAdminDataService {
     return res;
   }
 
+  public async updateAdmin(
+    adminId: string,
+    payload: {
+      name?: string | null;
+      phone?: string | null;
+      commissionRatePercent?: number | string | null;
+      bankName?: string | null;
+      accountLast4?: string | null;
+      ifsc?: string | null;
+    }
+  ): Promise<SuperAdminAdmin> {
+    superAdminAuthService.requireSuperAdminSession();
+    return superAdminAreasAdminsService.updateAdmin(adminId, payload);
+  }
+
   /**
    * Update Admin Account Status via backend
    */

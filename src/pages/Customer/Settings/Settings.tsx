@@ -15,8 +15,8 @@ export const Settings: React.FC = () => {
   const [emailInvoices, setEmailInvoices] = useState<boolean>(true);
   const [autoStopBattery, setAutoStopBattery] = useState<number>(90);
   const [language, setLanguage] = useState<string>('English');
-  const [gstin, setGstin] = useState<string>('37AAACP1234F1Z5');
-  const [companyName, setCompanyName] = useState<string>('Krishna EV Mobility');
+  const [gstin, setGstin] = useState<string>('');
+  const [companyName, setCompanyName] = useState<string>('');
 
   const [isSaved, setIsSaved] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -89,11 +89,6 @@ export const Settings: React.FC = () => {
             ⚠ {errorMsg}
           </div>
         )}
-        {errorMsg && (
-          <div className="powergrid-settings__success-alert" style={{ background: 'rgba(239,68,68,0.1)', color: '#dc2626', borderColor: 'rgba(239,68,68,0.3)' }} role="alert">
-            ⚠ {errorMsg}
-          </div>
-        )}
         {isLoading && <p style={{ color: '#64748b', fontSize: '0.875rem' }}>Loading preferences...</p>}
 
         <form onSubmit={handleSave} className="powergrid-settings__form">
@@ -118,9 +113,8 @@ export const Settings: React.FC = () => {
                 <button
                   key={val}
                   type="button"
-                  className={`powergrid-settings__battery-btn ${
-                    autoStopBattery === val ? 'powergrid-settings__battery-btn--active' : ''
-                  }`}
+                  className={`powergrid-settings__battery-btn ${autoStopBattery === val ? 'powergrid-settings__battery-btn--active' : ''
+                    }`}
                   onClick={() => setAutoStopBattery(val)}
                 >
                   <span className="powergrid-settings__battery-num">{val}%</span>
@@ -154,7 +148,7 @@ export const Settings: React.FC = () => {
                 <div className="powergrid-settings__toggle-text">
                   <span className="powergrid-settings__toggle-title">SMS Milestone Alerts</span>
                   <span className="powergrid-settings__toggle-desc">
-                    Receive SMS alerts when battery reaches 80% or charging completes on +91 {profile?.phoneNumber || '8074407557'}.
+                    Receive SMS alerts when battery reaches 80% or charging completes{profile?.phoneNumber ? ` on ${profile.phoneNumber}` : ''}.
                   </span>
                 </div>
                 <input
@@ -262,9 +256,8 @@ export const Settings: React.FC = () => {
                 <button
                   key={lang}
                   type="button"
-                  className={`powergrid-settings__lang-btn ${
-                    language === lang ? 'powergrid-settings__lang-btn--active' : ''
-                  }`}
+                  className={`powergrid-settings__lang-btn ${language === lang ? 'powergrid-settings__lang-btn--active' : ''
+                    }`}
                   onClick={() => setLanguage(lang)}
                 >
                   {lang}

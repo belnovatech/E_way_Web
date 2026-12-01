@@ -4,13 +4,27 @@ import { useSuperAdmin } from '../../context/SuperAdminContext';
 import { AreaAdminWorkflowBar } from '../../components/AreaAdminWorkflowBar/AreaAdminWorkflowBar';
 import { superAdminDataService } from '../../services/superAdminDataService';
 import { superAdminAuditService } from '../../services/superAdminAuditService';
+import { SuperAdminAdmin } from '../../types/superAdmin';
+import { validateEmail, validateFullName } from '../../../utils/validation';
 
 interface AddAdminFormData {
   name: string;
   email: string;
   phone: string;
   password: string;
-  areaId: number;
+  areaIds: number[];
+  commissionRatePercent: number;
+  bankName: string;
+  accountLast4: string;
+  ifsc: string;
+}
+
+interface EditAdminFormData {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  areaIds: number[];
   commissionRatePercent: number;
   bankName: string;
   accountLast4: string;
@@ -22,11 +36,11 @@ const INITIAL_ADD_FORM: AddAdminFormData = {
   email: '',
   phone: '',
   password: '',
-  areaId: 1,
+  areaIds: [],
   commissionRatePercent: 5.0,
-  bankName: 'State Bank of India',
+  bankName: '',
   accountLast4: '',
-  ifsc: 'SBIN0001234',
+  ifsc: '',
 };
 
 export const SuperAdminAdmins: React.FC = () => {
@@ -42,6 +56,12 @@ export const SuperAdminAdmins: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [pageError, setPageError] = useState<string | null>(null);
+
+  // Edit Admin Modal State
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editForm, setEditForm] = useState<EditAdminFormData | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
 
   const filteredAdmins = admins.filter((adm) => {
     const matchesSearch =
@@ -65,6 +85,7 @@ export const SuperAdminAdmins: React.FC = () => {
 
   const handleToggleStatus = async (adminId: string, currentStatus: string) => {
     const nextStatus = currentStatus === 'Active' ? 'Suspended' : 'Active';
+    setPageError(null);
     try {
       await superAdminDataService.updateAdminStatus(adminId, nextStatus as any);
       superAdminAuditService.logAction({
@@ -77,14 +98,15 @@ export const SuperAdminAdmins: React.FC = () => {
       showToast(`Admin ${adminId} account status updated to ${nextStatus}.`);
       await refreshData();
     } catch (e: any) {
-      alert(e.message);
+      setPageError(e?.message || `Failed to update status for ${adminId}.`);
     }
   };
 
   const handleOpenAddModal = () => {
+    const firstAreaNum = areas.length > 0 ? parseInt(String(areas[0].id).replace(/\D/g, ''), 10) || Number(areas[0].id) || 1 : 1;
     setAddForm({
       ...INITIAL_ADD_FORM,
-      areaId: areas.length > 0 ? Number(areas[0].id) || 1 : 1,
+      areaIds: [firstAreaNum],
     });
     setModalError(null);
     setIsAddModalOpen(true);
@@ -96,17 +118,106 @@ export const SuperAdminAdmins: React.FC = () => {
     setModalError(null);
   };
 
+  const toggleAddAreaId = (numericId: number) => {
+    setAddForm((prev) => ({
+      ...prev,
+      areaIds: prev.areaIds.includes(numericId)
+        ? prev.areaIds.filter((id) => id !== numericId)
+        : [...prev.areaIds, numericId],
+    }));
+  };
+
+  const toggleEditAreaId = (numericId: number) => {
+    setEditForm((prev) =>
+      prev
+        ? {
+            ...prev,
+            areaIds: prev.areaIds.includes(numericId)
+              ? prev.areaIds.filter((id) => id !== numericId)
+              : [...prev.areaIds, numericId],
+          }
+        : null
+    );
+  };
+
+  const handleOpenEditModal = (adm: SuperAdminAdmin) => {
+    const mappedAreaNums = (adm.assignedAreaIds || [])
+      .map((cid) => parseInt(String(cid).replace(/\D/g, ''), 10))
+      .filter((n) => !Number.isNaN(n));
+    setEditForm({
+      id: adm.id,
+      name: adm.name,
+      email: adm.email,
+      phone: adm.phone,
+      areaIds: mappedAreaNums,
+      commissionRatePercent: adm.commissionRatePercent ?? 5,
+      bankName: adm.bankDetails?.bankName || '',
+      accountLast4: (adm.bankDetails?.accountNumberMasked || '').replace(/\D/g, '').slice(-4),
+      ifsc: adm.bankDetails?.ifsc || '',
+    });
+    setEditError(null);
+    setIsEditModalOpen(true);
+  };
+
+  const handleSubmitEditAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editForm || isSubmitting) return;
+    setEditError(null);
+
+    const nameRes = validateFullName(editForm.name);
+    if (!nameRes.isValid) {
+      setEditError(nameRes.error || 'Please enter a valid full name.');
+      return;
+    }
+    if (!editForm.phone.trim() || editForm.phone.replace(/\D/g, '').length < 10) {
+      setEditError('Phone number must contain at least 10 digits.');
+      return;
+    }
+    if (editForm.accountLast4 && !/^\d{4}$/.test(editForm.accountLast4)) {
+      setEditError('Account Last 4 must be exactly 4 digits.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await superAdminDataService.updateAdmin(editForm.id, {
+        name: editForm.name.trim(),
+        phone: editForm.phone.trim(),
+        commissionRatePercent: Number(editForm.commissionRatePercent),
+        bankName: editForm.bankName.trim() || null,
+        accountLast4: editForm.accountLast4.trim() || null,
+        ifsc: editForm.ifsc.trim() || null,
+      });
+
+      if (editForm.areaIds.length > 0) {
+        await superAdminDataService.setAdminAreas(
+          editForm.id,
+          editForm.areaIds.map((id) => String(id))
+        );
+      }
+
+      setIsEditModalOpen(false);
+      showToast(`Admin "${editForm.name.trim()}" updated successfully.`);
+      await refreshData();
+    } catch (err: any) {
+      setEditError(err?.message || 'Failed to update admin details.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleSubmitAddAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
     setModalError(null);
 
-    // Validation
-    if (!addForm.name.trim() || addForm.name.length < 3) {
-      setModalError('Full Name must be at least 3 characters.');
+    const nameRes = validateFullName(addForm.name);
+    if (!nameRes.isValid) {
+      setModalError(nameRes.error || 'Please enter a valid full name.');
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addForm.email.trim())) {
-      setModalError('Please enter a valid email address.');
+    const emailRes = validateEmail(addForm.email);
+    if (!emailRes.isValid) {
+      setModalError(emailRes.error || 'Please enter a valid email address.');
       return;
     }
     if (!addForm.phone.trim() || addForm.phone.replace(/\D/g, '').length < 10) {
@@ -115,6 +226,10 @@ export const SuperAdminAdmins: React.FC = () => {
     }
     if (!addForm.password || addForm.password.length < 8) {
       setModalError('Password must be at least 8 characters long.');
+      return;
+    }
+    if (addForm.areaIds.length === 0) {
+      setModalError('Please select at least one operational area.');
       return;
     }
     if (addForm.accountLast4 && !/^\d{4}$/.test(addForm.accountLast4)) {
@@ -129,7 +244,7 @@ export const SuperAdminAdmins: React.FC = () => {
         email: addForm.email.trim(),
         phone: addForm.phone.trim(),
         password: addForm.password,
-        areaIds: [Number(addForm.areaId)],
+        areaIds: addForm.areaIds,
         commissionRate: Number(addForm.commissionRatePercent),
         bankName: addForm.bankName.trim() || undefined,
         accountLast4: addForm.accountLast4.trim() || undefined,
@@ -141,7 +256,7 @@ export const SuperAdminAdmins: React.FC = () => {
         actionType: 'ADMIN_MOD',
         module: 'Admins',
         targetResource: created.id,
-        details: `Created new Operations Admin account ${created.name} (${created.email}) assigned to area ID ${addForm.areaId}.`,
+        details: `Created new Operations Admin account ${created.name} (${created.email}) assigned to area IDs ${addForm.areaIds.join(', ')}.`,
       });
 
       setIsAddModalOpen(false);
@@ -174,6 +289,23 @@ export const SuperAdminAdmins: React.FC = () => {
       )}
 
       <AreaAdminWorkflowBar />
+
+      {pageError && (
+        <div
+          role="alert"
+          style={{
+            background: '#fef2f2',
+            border: '1px solid #fecaca',
+            color: '#dc2626',
+            padding: '12px 16px',
+            borderRadius: 8,
+            fontSize: '0.85rem',
+            fontWeight: 600,
+          }}
+        >
+          ⚠️ {pageError}
+        </div>
+      )}
 
       <div className="sa-card">
         <div className="sa-card__header">
@@ -256,7 +388,7 @@ export const SuperAdminAdmins: React.FC = () => {
                 filteredAdmins.map((adm) => (
                   <tr key={adm.id}>
                     <td>
-                      <code style={{ background: 'rgba(255, 255, 255, 0.06)', padding: '2px 6px', borderRadius: 4, color: 'var(--sa-lime)', fontWeight: 700 }}>
+                      <code style={{ background: '#f1f5f9', padding: '2px 6px', borderRadius: 4, color: '#15803d', fontWeight: 700 }}>
                         {adm.id}
                       </code>
                     </td>
@@ -360,6 +492,14 @@ export const SuperAdminAdmins: React.FC = () => {
                         <button
                           type="button"
                           className="sa-btn sa-btn-secondary sa-btn-sm"
+                          onClick={() => handleOpenEditModal(adm)}
+                          title="Edit Admin Profile & Area Assignments"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="sa-btn sa-btn-secondary sa-btn-sm"
                           style={{ color: adm.status === 'Active' ? 'var(--sa-rose)' : 'var(--sa-emerald)' }}
                           onClick={() => handleToggleStatus(adm.id, adm.status)}
                           title={adm.status === 'Active' ? 'Suspend Admin Access' : 'Activate Admin Access'}
@@ -456,20 +596,37 @@ export const SuperAdminAdmins: React.FC = () => {
                 />
               </div>
 
-              <div className="pg-admin-charging-point-modal-field">
-                <label className="pg-admin-charging-point-modal-label">Assigned Operational Area / Hub</label>
-                <select
-                  className="pg-admin-charging-point-modal-select"
-                  value={addForm.areaId}
-                  onChange={(e) => setAddForm({ ...addForm, areaId: Number(e.target.value) })}
-                  required
-                >
-                  {areas.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.code} · {a.name} ({a.city})
-                    </option>
-                  ))}
-                </select>
+              <div className="pg-admin-charging-point-modal-field pg-admin-charging-point-modal-field--full">
+                <label className="pg-admin-charging-point-modal-label">Assigned Operational Areas (Select one or more)</label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '8px 0' }}>
+                  {areas.map((a) => {
+                    const numId = parseInt(String(a.id).replace(/\D/g, ''), 10) || Number(a.id) || 1;
+                    const checked = addForm.areaIds.includes(numId);
+                    return (
+                      <label
+                        key={a.id}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          padding: '6px 10px',
+                          borderRadius: 8,
+                          border: `1px solid ${checked ? '#059669' : '#cbd5e1'}`,
+                          background: checked ? '#ecfdf5' : '#ffffff',
+                          fontSize: '0.8rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleAddAreaId(numId)}
+                        />
+                        <span>{a.code} · {a.city}</span>
+                      </label>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="pg-admin-charging-point-modal-field">
@@ -526,6 +683,169 @@ export const SuperAdminAdmins: React.FC = () => {
                 disabled={isSubmitting}
               >
                 {isSubmitting ? 'Provisioning Account...' : 'Provision Operations Admin'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* EDIT OPERATIONS ADMIN MODAL */}
+      {isEditModalOpen && editForm && (
+        <div className="pg-admin-charging-point-modal-overlay">
+          <div className="pg-admin-charging-point-modal" style={{ maxWidth: 540 }} role="dialog" aria-modal="true">
+            <div className="pg-admin-charging-point-modal-header">
+              <h2 className="pg-admin-charging-point-modal-title">
+                Edit Operations Admin · {editForm.id}
+              </h2>
+              <button
+                type="button"
+                className="pg-admin-charging-point-modal-close"
+                onClick={() => !isSubmitting && setIsEditModalOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            {pageError && (
+              <div className="pg-admin-charging-point-modal-error" role="alert">
+                {pageError}
+              </div>
+            )}
+
+            {editError && (
+              <div style={{
+                background: 'rgba(239, 68, 68, 0.1)',
+                border: '1px solid rgba(239, 68, 68, 0.3)',
+                color: '#dc2626',
+                padding: '10px 14px',
+                margin: '12px 20px 0',
+                borderRadius: 8,
+                fontSize: '0.825rem',
+              }}>
+                {editError}
+              </div>
+            )}
+
+            <form className="pg-admin-charging-point-modal-form" onSubmit={handleSubmitEditAdmin}>
+              <div className="pg-admin-charging-point-modal-field">
+                <label className="pg-admin-charging-point-modal-label">Full Name</label>
+                <input
+                  type="text"
+                  className="pg-admin-charging-point-modal-input"
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="pg-admin-charging-point-modal-field">
+                <label className="pg-admin-charging-point-modal-label">Email (Immutable)</label>
+                <input
+                  type="email"
+                  className="pg-admin-charging-point-modal-input"
+                  value={editForm.email}
+                  disabled
+                  title="Email updates are not exposed on PATCH /v1/super-admin/admins/{id}"
+                />
+              </div>
+
+              <div className="pg-admin-charging-point-modal-field">
+                <label className="pg-admin-charging-point-modal-label">Official Mobile Phone</label>
+                <input
+                  type="tel"
+                  className="pg-admin-charging-point-modal-input"
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="pg-admin-charging-point-modal-field">
+                <label className="pg-admin-charging-point-modal-label">Commission Rate (%)</label>
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  max="100"
+                  className="pg-admin-charging-point-modal-input"
+                  value={editForm.commissionRatePercent}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, commissionRatePercent: Number(e.target.value) })
+                  }
+                  required
+                />
+              </div>
+
+              <div className="pg-admin-charging-point-modal-field pg-admin-charging-point-modal-field--full">
+                <label className="pg-admin-charging-point-modal-label">Assigned Operational Areas</label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '8px 0' }}>
+                  {areas.map((a) => {
+                    const numId = parseInt(String(a.id).replace(/\D/g, ''), 10) || Number(a.id) || 1;
+                    const checked = editForm.areaIds.includes(numId);
+                    return (
+                      <label
+                        key={a.id}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          padding: '6px 10px',
+                          borderRadius: 8,
+                          border: `1px solid ${checked ? '#059669' : '#cbd5e1'}`,
+                          background: checked ? '#ecfdf5' : '#ffffff',
+                          fontSize: '0.8rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleEditAreaId(numId)}
+                        />
+                        <span>{a.code} · {a.city}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="pg-admin-charging-point-modal-field">
+                <label className="pg-admin-charging-point-modal-label">Bank Name</label>
+                <input
+                  type="text"
+                  className="pg-admin-charging-point-modal-input"
+                  value={editForm.bankName}
+                  onChange={(e) => setEditForm({ ...editForm, bankName: e.target.value })}
+                />
+              </div>
+
+              <div className="pg-admin-charging-point-modal-field">
+                <label className="pg-admin-charging-point-modal-label">Account Last 4 Digits</label>
+                <input
+                  type="text"
+                  maxLength={4}
+                  className="pg-admin-charging-point-modal-input"
+                  value={editForm.accountLast4}
+                  onChange={(e) => setEditForm({ ...editForm, accountLast4: e.target.value })}
+                />
+              </div>
+
+              <div className="pg-admin-charging-point-modal-field pg-admin-charging-point-modal-field--full">
+                <label className="pg-admin-charging-point-modal-label">Bank IFSC Code</label>
+                <input
+                  type="text"
+                  className="pg-admin-charging-point-modal-input"
+                  value={editForm.ifsc}
+                  onChange={(e) => setEditForm({ ...editForm, ifsc: e.target.value.toUpperCase() })}
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="pg-admin-charging-point-modal-submit"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? 'Saving Changes...' : 'Save Admin Changes'}
               </button>
             </form>
           </div>

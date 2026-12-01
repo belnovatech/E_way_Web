@@ -31,10 +31,38 @@ export const Dashboard: React.FC = () => {
   const [isAddVehicleOpen, setIsAddVehicleOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    customerService.getDashboardData().then((res) => {
-      setData(res);
-      setIsLoading(false);
-    });
+    const loadDashboard = async (coords?: { lat?: number; lng?: number }) => {
+      try {
+        const res = await customerService.getDashboardData(coords);
+        setData(res);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    // Only auto-read GPS on Dashboard if permission was already granted; never nag or block
+    if (navigator.permissions && navigator.geolocation) {
+      navigator.permissions
+        .query({ name: 'geolocation' as PermissionName })
+        .then((perm) => {
+          if (perm.state === 'granted') {
+            navigator.geolocation.getCurrentPosition(
+              (pos) =>
+                loadDashboard({
+                  lat: pos.coords.latitude,
+                  lng: pos.coords.longitude,
+                }),
+              () => loadDashboard(),
+              { timeout: 6000, maximumAge: 120000 }
+            );
+          } else {
+            loadDashboard();
+          }
+        })
+        .catch(() => loadDashboard());
+    } else {
+      loadDashboard();
+    }
   }, []);
 
   const handleSearch = (query: string) => {
@@ -71,24 +99,19 @@ export const Dashboard: React.FC = () => {
 
   // Convert dashboard nearby stations to formatted items with status
   const nearbyStationItems: NearbyStationItem[] = (data?.nearbyStations || []).map(
-    (st, index) => ({
+    (st) => ({
       id: st.id,
       name: st.name,
-      address:
-        st.id === 'st-1'
-          ? 'MG Road, Vijayawada'
-          : st.id === 'st-2'
-          ? 'Kalyana Mandapam Road, Vijayawada'
-          : `${st.city}, Andhra Pradesh`,
+      address: `${st.city}`,
       city: st.city,
       distanceKm: st.distanceKm,
-      travelTimeMin: index === 0 ? 4 : index === 1 ? 8 : 12,
+      travelTimeMin: (st as { etaMinutes?: number }).etaMinutes ?? Math.max(2, Math.round((st.distanceKm || 1) * 2)),
       availablePoints: st.availablePoints,
       totalPoints: st.totalPoints,
       powerKw: st.powerKw,
       ratePerKWh: st.ratePerKWh,
       isFull: st.availablePoints === 0,
-      waitTimeMin: st.availablePoints === 0 ? 18 : 0,
+      waitTimeMin: st.availablePoints === 0 ? 15 : 0,
     })
   );
 
@@ -112,7 +135,7 @@ export const Dashboard: React.FC = () => {
         {/* 1. Header with greeting and location */}
         <DashboardHeader
           profile={data?.profile || null}
-          unreadCount={data?.unreadNotificationsCount ?? 2}
+          unreadCount={data?.unreadNotificationsCount ?? 0}
           isLoading={isLoading}
         />
 

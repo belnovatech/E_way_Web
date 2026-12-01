@@ -11,6 +11,7 @@ import { ChargingHistorySkeleton } from './components/ChargingHistorySkeleton/Ch
 import { ReceiptModal } from '../../../components/ReceiptModal/ReceiptModal';
 import { receiptEmailService, ChargingReceipt } from '../../../services/receiptEmailService';
 import { useAuth } from '../../../context/AuthContext';
+import { authoritativeWalletService } from '../../../services/walletService';
 import { ChargingHistoryItem } from '../../../types/customer';
 import './ChargingHistory.css';
 
@@ -39,23 +40,30 @@ export const ChargingHistory: React.FC = () => {
   const handleViewReceipt = (sess: ChargingHistoryItem) => {
     let rec = receiptEmailService.getReceiptBySessionId(sess.id);
     if (!rec) {
+      const currentWallet = authoritativeWalletService.getBalance();
+      const actualCost = Number(sess.totalCostINR || 0);
+      const actualEnergy = Number(sess.energyConsumedKWh || 0);
+      const actualDurationMins = Number(sess.durationMinutes || 0);
+      const computedRate =
+        sess.ratePerKWh || (actualEnergy > 0 && actualCost > 0 ? Number((actualCost / actualEnergy).toFixed(2)) : 0);
+
       rec = receiptEmailService.generateAndSendReceipt({
         sessionId: sess.id,
-        stationName: sess.stationName,
-        location: 'National EV Network Point',
-        chargerId: sess.chargerId || 'CHG-DC-01',
-        vehicleName: sess.vehicleName || 'Tata Nexon EV',
-        energyDeliveredKwh: sess.energyConsumedKWh || 18.5,
-        ratePerKwh: sess.ratePerKWh || 12,
-        durationFormatted: `${sess.durationMinutes || 25} mins`,
-        durationSeconds: (sess.durationMinutes || 25) * 60,
-        startedAt: sess.date || new Date().toISOString(),
-        stoppedAt: new Date().toISOString(),
-        totalCost: sess.totalCostINR || 222,
-        initialWalletBalance: (sess.totalCostINR || 222) + 500,
-        reservedAmount: (sess.totalCostINR || 222) + 100,
-        walletRemaining: 500,
-        customerName: user?.name || 'VoltGrid Customer',
+        stationName: sess.stationName || 'Unknown Station',
+        location: (sess as any).location || (sess as any).stationAddress || 'Registered Network Station',
+        chargerId: sess.chargerId || '—',
+        vehicleName: sess.vehicleName || 'Registered Vehicle',
+        energyDeliveredKwh: actualEnergy,
+        ratePerKwh: computedRate,
+        durationFormatted: `${actualDurationMins} mins`,
+        durationSeconds: actualDurationMins * 60,
+        startedAt: (sess as any).startedAt || sess.date || new Date().toISOString(),
+        stoppedAt: (sess as any).stoppedAt || sess.date || new Date().toISOString(),
+        totalCost: actualCost,
+        initialWalletBalance: currentWallet + actualCost,
+        reservedAmount: actualCost,
+        walletRemaining: currentWallet,
+        customerName: user?.name || 'Customer',
         customerEmail: user?.email || undefined,
         customerPhone: (user as any)?.phone || undefined,
       });

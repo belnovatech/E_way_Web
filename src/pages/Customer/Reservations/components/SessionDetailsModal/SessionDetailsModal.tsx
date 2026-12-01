@@ -18,8 +18,10 @@ export const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({
   if (!isOpen || !reservation) return null;
 
   const estimatedCost =
-    reservation.estimatedCostINR ||
-    Math.round((reservation.ratePerKWh || 12) * ((reservation.powerKw || 60) / 2));
+    reservation.estimatedCostINR ??
+    (reservation.ratePerKWh && reservation.powerKw
+      ? Math.round(reservation.ratePerKWh * (reservation.powerKw / 2))
+      : null);
 
   return (
     <div
@@ -72,10 +74,10 @@ export const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({
           <div className="voltgrid-session-station-banner">
             <div>
               <h4 className="voltgrid-session-station-banner__title">
-                {reservation.stationName} · {reservation.chargerId || 'CH-028'}
+                {reservation.stationName}{reservation.chargerId ? ` · ${reservation.chargerId}` : ''}
               </h4>
               <p className="voltgrid-session-station-banner__loc">
-                {reservation.city}, Andhra Pradesh
+                {reservation.city || 'Registered Station'}
               </p>
             </div>
             <span className="voltgrid-session-status-badge">
@@ -102,10 +104,10 @@ export const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({
             </div>
             <div>
               <h4 className="voltgrid-session-vehicle-card__name">
-                {reservation.vehicleName || 'Tata Nexon EV'}
+                {reservation.vehicleName || 'Registered Vehicle'}
               </h4>
               <p className="voltgrid-session-vehicle-card__meta">
-                {reservation.vehiclePlate || 'AP 16 BK 1204'} · {reservation.chargerType}
+                {reservation.vehiclePlate || '—'} · {reservation.chargerType}
               </p>
             </div>
           </div>
@@ -144,7 +146,7 @@ export const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({
                 Est. Session Cost
               </span>
               <span className="voltgrid-session-grid-item__val voltgrid-session-grid-item__val--lime">
-                ~₹{estimatedCost}
+                {estimatedCost !== null ? `~₹${estimatedCost}` : 'Calculated on stop'}
               </span>
             </div>
           </div>

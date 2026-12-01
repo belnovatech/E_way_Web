@@ -195,16 +195,16 @@ export const SuperAdminPayments: React.FC = () => {
                 filteredTxns.map((t) => (
                   <tr key={t.id}>
                     <td>
-                      <code style={{ background: 'rgba(255, 255, 255, 0.06)', padding: '2px 6px', borderRadius: 4, color: 'var(--sa-cyan)' }}>
+                      <code style={{ background: '#f1f5f9', padding: '2px 6px', borderRadius: 4, color: '#0369a1' }}>
                         {t.id}
                       </code>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, color: '#fff' }}>{t.referenceNumber}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--sa-text)' }}>{t.referenceNumber}</div>
                     </td>
                     <td>{t.date}</td>
                     <td>
-                      <div style={{ fontWeight: 700, color: '#ffffff' }}>{t.customerName}</div>
+                      <div style={{ fontWeight: 700, color: 'var(--sa-text)' }}>{t.customerName}</div>
                       <div style={{ fontSize: '0.725rem', color: 'var(--sa-text-dim)' }}>{t.customerId}</div>
                     </td>
                     <td>
@@ -230,28 +230,26 @@ export const SuperAdminPayments: React.FC = () => {
                     </td>
                     <td>
                       <span
-                        className={`sa-status-badge ${
-                          t.transactionStatus === 'Success'
+                        className={`sa-status-badge ${t.transactionStatus === 'Success'
                             ? 'sa-status-badge--success'
                             : t.transactionStatus === 'Pending'
-                            ? 'sa-status-badge--pending'
-                            : t.transactionStatus === 'Refunded'
-                            ? 'sa-status-badge--refunded'
-                            : 'sa-status-badge--failed'
-                        }`}
+                              ? 'sa-status-badge--pending'
+                              : t.transactionStatus === 'Refunded'
+                                ? 'sa-status-badge--refunded'
+                                : 'sa-status-badge--failed'
+                          }`}
                       >
                         {t.transactionStatus}
                       </span>
                     </td>
                     <td>
                       <span
-                        className={`sa-status-badge ${
-                          t.settlementStatus === 'Settled'
+                        className={`sa-status-badge ${t.settlementStatus === 'Settled'
                             ? 'sa-status-badge--verified'
                             : t.settlementStatus === 'Pending Settlement'
-                            ? 'sa-status-badge--pending'
-                            : 'sa-status-badge--suspended'
-                        }`}
+                              ? 'sa-status-badge--pending'
+                              : 'sa-status-badge--suspended'
+                          }`}
                       >
                         {t.settlementStatus}
                       </span>

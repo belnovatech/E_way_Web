@@ -46,17 +46,23 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ receipt, onClose }) 
         </div>
 
         {/* Notice for Email */}
-        {receipt.customerEmail ? (
+        {receipt.deliveryStatus === 'SENT' && receipt.customerEmail ? (
           <div className="vg-receipt-email-notice">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
               <polyline points="22,6 12,13 2,6" />
             </svg>
-            <span>Receipt automatically sent to: <strong>{receipt.customerEmail}</strong></span>
+            <span>Receipt emailed to: <strong>{receipt.customerEmail}</strong></span>
+          </div>
+        ) : receipt.customerEmail ? (
+          <div className="vg-receipt-email-warning">
+            <span>
+              Receipt saved for <strong>{receipt.customerEmail}</strong>. Automated SMTP email dispatch requires backend email endpoint configuration.
+            </span>
           </div>
         ) : (
           <div className="vg-receipt-email-warning">
-            <span>No email registered. Add your email in Profile to receive automated email receipts.</span>
+            <span>No email registered. Add your email in Profile to enable automated email receipts.</span>
           </div>
         )}
 

@@ -79,13 +79,13 @@ export const SuperAdminAreas: React.FC = () => {
               {filteredAreas.map((area) => (
                 <tr key={area.id}>
                   <td>
-                    <div style={{ fontWeight: 800, color: '#ffffff' }}>{area.name}</div>
+                    <div style={{ fontWeight: 800, color: 'var(--sa-text)' }}>{area.name}</div>
                     <div style={{ fontSize: '0.725rem', color: 'var(--sa-text-muted)' }}>
                       {area.city}, {area.state} · {area.totalChargers} Chargers
                     </div>
                   </td>
                   <td>
-                    <code style={{ background: 'rgba(255, 255, 255, 0.06)', padding: '2px 6px', borderRadius: 4, color: 'var(--sa-cyan)' }}>
+                    <code style={{ background: '#f1f5f9', padding: '2px 6px', borderRadius: 4, color: '#0369a1' }}>
                       {area.code}
                     </code>
                   </td>

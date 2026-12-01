@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { useAuth } from '../../../context/AuthContext';
 import { superAdminAuthService } from '../../services/superAdminAuthService';
 
 export const SuperAdminSettings: React.FC = () => {
+  const { user } = useAuth();
   const config = superAdminAuthService.getSecurityConfig();
 
   const [currentPassword, setCurrentPassword] = useState<string>('');
@@ -71,20 +73,20 @@ export const SuperAdminSettings: React.FC = () => {
         >
           <div>
             <span className="sa-field-label">Super Admin Name</span>
-            <div style={{ fontSize: '1rem', fontWeight: 700, color: '#fff', marginTop: 4 }}>
-              {config.name}
+            <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--sa-text)', marginTop: 4 }}>
+              {user?.name || config.name}
             </div>
           </div>
           <div>
             <span className="sa-field-label">Primary Executive Email</span>
-            <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--sa-cyan)', marginTop: 4 }}>
-              {config.email}
+            <div style={{ fontSize: '1rem', fontWeight: 700, color: '#0369a1', marginTop: 4 }}>
+              {user?.email || config.email}
             </div>
           </div>
           <div>
             <span className="sa-field-label">Two-Factor Authentication</span>
-            <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--sa-lime)', marginTop: 4 }}>
-              {config.twoFactorEnabled ? 'Enabled (Active)' : 'Disabled'}
+            <div style={{ fontSize: '1rem', fontWeight: 700, color: '#15803d', marginTop: 4 }}>
+              {config.twoFactorEnabled ? 'Enabled (Active)' : 'Standard JWT Auth'}
             </div>
           </div>
           <div>
@@ -97,7 +99,7 @@ export const SuperAdminSettings: React.FC = () => {
 
         {/* Password Update Form */}
         <div style={{ borderTop: '1px solid var(--sa-border)', paddingTop: 20 }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#fff', margin: '0 0 14px 0' }}>
+          <h3 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--sa-text)', margin: '0 0 14px 0' }}>
             Update Master Executive Password
           </h3>
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect, ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CustomerSidebar } from '../CustomerSidebar/CustomerSidebar';
 import { customerService } from '../../../services/customerService';
+import { authService } from '../../../services/authService';
 import { CustomerProfile } from '../../../types/customer';
 import { EwayAIAssistant } from '../../ai/EwayAIAssistant/EwayAIAssistant';
 import './CustomerLayout.css';
@@ -13,27 +14,42 @@ interface CustomerLayoutProps {
 
 export const CustomerLayout: React.FC<CustomerLayoutProps> = ({ children, dark = false }) => {
   const navigate = useNavigate();
-  const [profile, setProfile] = useState<CustomerProfile>({
-    id: 'usr_bala_01',
-    name: 'Bala Krishna',
-    phoneNumber: '8074407557',
-    email: 'bala@example.com',
-    city: 'Vijayawada',
-    state: 'Andhra Pradesh',
-    walletBalance: 1250,
-    avatarInitials: 'BK',
-    isProfileComplete: true,
+  const [profile, setProfile] = useState<CustomerProfile>(() => {
+    const stored = authService.getStoredSession().user;
+    const name = stored?.name || '';
+    const initials = name
+      ? name
+        .split(' ')
+        .map((w) => w[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
+      : 'VG';
+    return {
+      id: stored?.id || '',
+      name,
+      phoneNumber: stored?.phoneNumber || '',
+      email: stored?.email || '',
+      city: '',
+      state: '',
+      walletBalance: 0,
+      avatarInitials: initials,
+      isProfileComplete: Boolean(name && stored?.email),
+    };
   });
-  const [unreadCount, setUnreadCount] = useState<number>(2);
+  const [unreadCount, setUnreadCount] = useState<number>(0);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    customerService.getProfile().then(setProfile);
-    
+    customerService.getProfile().then(setProfile).catch(() => { });
+
     const fetchUnread = () => {
-      customerService.getNotifications().then((notifs) => {
-        setUnreadCount(notifs.filter((n) => !n.isRead).length);
-      });
+      customerService
+        .getNotifications()
+        .then((notifs) => {
+          setUnreadCount(notifs.filter((n) => !n.isRead).length);
+        })
+        .catch(() => { });
     };
 
     fetchUnread();

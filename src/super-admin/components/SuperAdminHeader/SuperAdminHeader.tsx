@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
+import { useSuperAdmin } from '../../context/SuperAdminContext';
 import { superAdminAuthService } from '../../services/superAdminAuthService';
 
 interface SuperAdminHeaderProps {
@@ -14,8 +15,16 @@ export const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
 }) => {
   const navigate = useNavigate();
   const { user, logoutUser } = useAuth();
+  const { metrics, areas, admins } = useSuperAdmin();
   const [currentDateStr, setCurrentDateStr] = useState<string>('');
   const [showNotifications, setShowNotifications] = useState<boolean>(false);
+
+  const areasWithPendingSettlement = areas.filter((a) => (a.outstandingSettlementsINR || 0) > 0);
+  const pendingAdmins = admins.filter((a) => a.status !== 'Active');
+  const alertCount =
+    (areasWithPendingSettlement.length > 0 ? 1 : 0) +
+    (pendingAdmins.length > 0 ? 1 : 0) +
+    ((metrics?.outstandingAdminSettlementsINR || 0) > 0 ? 1 : 0);
 
   useEffect(() => {
     const updateTime = () => {
@@ -108,19 +117,37 @@ export const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#fff' }}>Priority System Alerts</span>
-                <span style={{ fontSize: '0.7rem', color: 'var(--sa-lime)' }}>3 Pending</span>
+                <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--sa-text)' }}>
+                  Live Platform Alerts
+                </span>
+                <span style={{ fontSize: '0.7rem', color: '#15803d', fontWeight: 700 }}>
+                  {alertCount} Active
+                </span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ fontSize: '0.775rem', padding: '8px', background: 'rgba(245, 158, 11, 0.1)', borderRadius: 6, borderLeft: '3px solid var(--sa-amber)' }}>
-                  <strong>Settlement Batch STL-2024-002:</strong> Partial ₹2.89L received from Ravi Kumar Varma.
-                </div>
-                <div style={{ fontSize: '0.775rem', padding: '8px', background: 'rgba(16, 185, 129, 0.1)', borderRadius: 6, borderLeft: '3px solid var(--sa-emerald)' }}>
-                  <strong>High Growth:</strong> Tirupati East Hub crossed ₹5.12L in collections (+22.5%).
-                </div>
-                <div style={{ fontSize: '0.775rem', padding: '8px', background: 'rgba(6, 182, 212, 0.1)', borderRadius: 6, borderLeft: '3px solid var(--sa-cyan)' }}>
-                  <strong>Reconciliation:</strong> Weekly bank settlement verification cycle open.
-                </div>
+                {alertCount === 0 ? (
+                  <div style={{ fontSize: '0.775rem', padding: '10px', background: '#f8fafc', borderRadius: 6, color: 'var(--sa-text-muted)' }}>
+                    All settlements, admins, and platform accounts are up to date.
+                  </div>
+                ) : (
+                  <>
+                    {areasWithPendingSettlement.length > 0 && (
+                      <div style={{ fontSize: '0.775rem', padding: '8px', background: 'rgba(245, 158, 11, 0.1)', borderRadius: 6, borderLeft: '3px solid var(--sa-amber)', color: 'var(--sa-text)' }}>
+                        <strong>{areasWithPendingSettlement.length} Area(s) With Pending Settlements:</strong> Awaiting bank UTR verification.
+                      </div>
+                    )}
+                    {(metrics?.outstandingAdminSettlementsINR || 0) > 0 && (
+                      <div style={{ fontSize: '0.775rem', padding: '8px', background: 'rgba(6, 182, 212, 0.1)', borderRadius: 6, borderLeft: '3px solid var(--sa-cyan)', color: 'var(--sa-text)' }}>
+                        <strong>Outstanding Settlements:</strong> ₹{Math.round(metrics?.outstandingAdminSettlementsINR || 0).toLocaleString('en-IN')} receivable.
+                      </div>
+                    )}
+                    {pendingAdmins.length > 0 && (
+                      <div style={{ fontSize: '0.775rem', padding: '8px', background: 'rgba(99, 102, 241, 0.08)', borderRadius: 6, borderLeft: '3px solid var(--sa-indigo)', color: 'var(--sa-text)' }}>
+                        <strong>{pendingAdmins.length} Admin Account(s):</strong> Suspended or pending operational activation.
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             </div>
           )}

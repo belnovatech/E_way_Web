@@ -22,11 +22,17 @@ export const VerifyOTP: React.FC = () => {
   const [isResending, setIsResending] = useState<boolean>(false);
   const [countdown, setCountdown] = useState<number>(ENV.OTP_RESEND_COOLDOWN);
 
-  const effectivePhone = pendingPhoneNumber || '8074407557';
+  const effectivePhone = pendingPhoneNumber || '';
   const effectiveCountryCode = pendingCountryCode || ENV.COUNTRY_CODE;
   const effectiveRole = pendingRole || 'customer';
 
   const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!pendingPhoneNumber) {
+      navigate('/login', { replace: true });
+    }
+  }, [pendingPhoneNumber, navigate]);
 
   useEffect(() => {
     if (countdown > 0) {

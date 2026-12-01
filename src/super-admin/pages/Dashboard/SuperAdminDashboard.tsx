@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AreaAdminWorkflowBar } from '../../components/AreaAdminWorkflowBar/AreaAdminWorkflowBar';
 import { SummaryCards } from '../../components/SummaryCards/SummaryCards';
@@ -6,16 +6,38 @@ import { BusinessInsights } from '../../components/BusinessInsights/BusinessInsi
 import { DashboardCharts } from '../../components/DashboardCharts/DashboardCharts';
 import { useSuperAdmin } from '../../context/SuperAdminContext';
 import { useAuth } from '../../../context/AuthContext';
+import { superAdminAnalyticsService } from '../../../api/services/superAdmin/superAdminAnalyticsService';
+import { SuperAdminAuditLog } from '../../types/superAdmin';
 
 export const SuperAdminDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { admins, areas, metrics, setSelectedAreaId, setSelectedAdminId } = useSuperAdmin();
 
-  // Platform Controls State
-  const [maintenanceMode, setMaintenanceMode] = useState<boolean>(false);
-  const [twoFactorEnforced, setTwoFactorEnforced] = useState<boolean>(true);
-  const [autoReconciliation, setAutoReconciliation] = useState<boolean>(true);
+  const [recentLogs, setRecentLogs] = useState<SuperAdminAuditLog[]>([]);
+  const [logsLoading, setLogsLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    let active = true;
+    superAdminAnalyticsService
+      .getAuditLogs({ limit: 5 })
+      .then((logs) => {
+        if (active) setRecentLogs(Array.isArray(logs) ? logs.slice(0, 5) : []);
+      })
+      .catch(() => {
+        if (active) setRecentLogs([]);
+      })
+      .finally(() => {
+        if (active) setLogsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const totalAreaChargers = areas.reduce((acc, a) => acc + (a.totalChargers || 0), 0);
+  const activeAreaCount = areas.filter((a) => a.status === 'Active').length;
+  const activeAdminsCount = admins.filter((a) => a.status === 'Active').length;
 
   const formatINR = (n: number) =>
     new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
@@ -240,68 +262,68 @@ export const SuperAdminDashboard: React.FC = () => {
         <div className="sa-card" style={{ padding: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--sa-text-muted)', textTransform: 'uppercase' }}>
-              High-Speed Fast DC Points
+              Network Charging Points
             </span>
             <span style={{ background: '#ecfdf5', color: '#059669', borderRadius: 999, padding: '2px 8px', fontSize: '0.725rem', fontWeight: 800 }}>
-              60kW - 150kW
+              {areas.length} Areas
             </span>
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--sa-text)', margin: '10px 0 4px 0' }}>
-            {areas.reduce((acc, a) => acc + (a.totalChargers || 0), 0) || 12} Connectors
+            {totalAreaChargers} Chargers
           </div>
           <div style={{ fontSize: '0.775rem', color: 'var(--sa-text-dim)' }}>
-            CCS2 & Bharat DC-001 Dual-Gun Protocol
+            Total registered points across {areas.length} operational areas
           </div>
         </div>
 
         <div className="sa-card" style={{ padding: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--sa-text-muted)', textTransform: 'uppercase' }}>
-              Online Operational Status
+              Operational Area Status
             </span>
             <span style={{ background: '#f0fdf4', color: '#10b981', borderRadius: 999, padding: '2px 8px', fontSize: '0.725rem', fontWeight: 800 }}>
-              98.4% Available
+              {areas.length > 0 ? `${Math.round((activeAreaCount / areas.length) * 100)}% Active` : '0 Areas'}
             </span>
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#10b981', margin: '10px 0 4px 0' }}>
-            Operational
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#059669', margin: '10px 0 4px 0' }}>
+            {activeAreaCount} / {areas.length} Active
           </div>
           <div style={{ fontSize: '0.775rem', color: 'var(--sa-text-dim)' }}>
-            Real-time OCPP 1.6-J Heartbeat Active
+            Zones currently online for EV drivers
           </div>
         </div>
 
         <div className="sa-card" style={{ padding: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--sa-text-muted)', textTransform: 'uppercase' }}>
-              Telemetry Diagnostic Health
+              Regional Admin Coverage
             </span>
             <span style={{ background: '#eff6ff', color: '#0284c7', borderRadius: 999, padding: '2px 8px', fontSize: '0.725rem', fontWeight: 800 }}>
-              Auto-Checked
+              Live
             </span>
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--sa-cyan)', margin: '10px 0 4px 0' }}>
-            100% Verified
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0369a1', margin: '10px 0 4px 0' }}>
+            {activeAdminsCount} / {admins.length} Active
           </div>
           <div style={{ fontSize: '0.775rem', color: 'var(--sa-text-dim)' }}>
-            Automated backend charger validation verified
+            Provisioned Operations Admins managing hubs
           </div>
         </div>
 
         <div className="sa-card" style={{ padding: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--sa-text-muted)', textTransform: 'uppercase' }}>
-              Grid Peak Power Capacity
+              Registered EV Drivers
             </span>
             <span style={{ background: '#fef3c7', color: '#d97706', borderRadius: 999, padding: '2px 8px', fontSize: '0.725rem', fontWeight: 800 }}>
-              Grid Load
+              Platform
             </span>
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--sa-text)', margin: '10px 0 4px 0' }}>
-            450 kVA
+            {metrics?.totalCustomers ?? 0} Drivers
           </div>
           <div style={{ fontSize: '0.775rem', color: 'var(--sa-text-dim)' }}>
-            Balanced 3-Phase Smart Grid Distribution
+            {metrics?.activeCustomers ?? 0} active · {metrics?.newCustomers ?? 0} new in period
           </div>
         </div>
       </section>
@@ -435,160 +457,68 @@ export const SuperAdminDashboard: React.FC = () => {
               All Customers →
             </button>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', background: 'var(--sa-bg-surface-elevated)', borderRadius: 'var(--sa-radius-md)' }}>
-              <div>
-                <div style={{ fontWeight: 700, color: 'var(--sa-text)', fontSize: '0.85rem' }}>Tata Nexon EV / Curvv EV</div>
-                <div style={{ fontSize: '0.725rem', color: 'var(--sa-text-dim)' }}>40.5 kWh - 55 kWh Battery Pack (CCS2)</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {areas.slice(0, 4).map((area) => (
+              <div
+                key={area.id}
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '10px 14px',
+                  background: '#f8fafc',
+                  border: '1px solid var(--sa-border)',
+                  borderRadius: 'var(--sa-radius-md)',
+                }}
+              >
+                <div>
+                  <div style={{ fontWeight: 700, color: 'var(--sa-text)', fontSize: '0.85rem' }}>
+                    {area.name} ({area.code})
+                  </div>
+                  <div style={{ fontSize: '0.725rem', color: 'var(--sa-text-dim)' }}>
+                    {area.city} · {area.totalChargers} chargers · {area.activeCustomers}/{area.totalCustomers} active drivers
+                  </div>
+                </div>
+                <span style={{ fontWeight: 800, color: '#0369a1', fontSize: '0.85rem' }}>
+                  {formatINR(area.totalCustomerCollectionsINR || 0)}
+                </span>
               </div>
-              <span style={{ fontWeight: 800, color: 'var(--sa-lime)', fontSize: '0.9rem' }}>46% Fleet</span>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', background: 'var(--sa-bg-surface-elevated)', borderRadius: 'var(--sa-radius-md)' }}>
-              <div>
-                <div style={{ fontWeight: 700, color: 'var(--sa-text)', fontSize: '0.85rem' }}>MG ZS EV / Windsor EV</div>
-                <div style={{ fontSize: '0.725rem', color: 'var(--sa-text-dim)' }}>50.3 kWh Battery Pack (CCS2)</div>
-              </div>
-              <span style={{ fontWeight: 800, color: 'var(--sa-cyan)', fontSize: '0.9rem' }}>28% Fleet</span>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', background: 'var(--sa-bg-surface-elevated)', borderRadius: 'var(--sa-radius-md)' }}>
-              <div>
-                <div style={{ fontWeight: 700, color: 'var(--sa-text)', fontSize: '0.85rem' }}>Commercial Fleet & Ride-Share EVs</div>
-                <div style={{ fontSize: '0.725rem', color: 'var(--sa-text-dim)' }}>Fast Charge Quick Turnaround Profiles</div>
-              </div>
-              <span style={{ fontWeight: 800, color: 'var(--sa-indigo)', fontSize: '0.9rem' }}>26% Fleet</span>
-            </div>
+            ))}
+            {areas.length === 0 && (
+              <p style={{ color: 'var(--sa-text-muted)', fontSize: '0.85rem', margin: 0 }}>
+                No operational areas loaded from backend.
+              </p>
+            )}
           </div>
         </div>
 
         <div className="sa-card">
           <div className="sa-card__header">
             <div>
-              <h3 className="sa-card__title">Customer Wallet Engagement</h3>
-              <p className="sa-card__subtitle">Pre-session wallet reservation vs settlement velocity</p>
+              <h3 className="sa-card__title">Collections & Settlement Summary</h3>
+              <p className="sa-card__subtitle">Authoritative customer collections vs bank receipts</p>
             </div>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 6 }}>
-                <span style={{ color: 'var(--sa-text-muted)', fontWeight: 600 }}>Wallet Charging Authorization Rate</span>
-                <span style={{ color: '#059669', fontWeight: 800 }}>99.4% Authorized</span>
-              </div>
-              <div style={{ height: 8, background: 'var(--sa-bg-surface-elevated)', borderRadius: 4, overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: '99.4%', background: '#059669', borderRadius: 4 }} />
-              </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: '#f8fafc', borderRadius: 'var(--sa-radius-md)', border: '1px solid var(--sa-border)' }}>
+              <span style={{ color: 'var(--sa-text-muted)', fontWeight: 600, fontSize: '0.85rem' }}>Pending Customer Payments</span>
+              <strong style={{ color: '#d97706' }}>{formatINR(metrics?.pendingCustomerPaymentsINR || 0)}</strong>
             </div>
-
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 6 }}>
-                <span style={{ color: 'var(--sa-text-muted)', fontWeight: 600 }}>Target SOC Auto-Termination Rate</span>
-                <span style={{ color: '#0284c7', fontWeight: 800 }}>96.8% Reached</span>
-              </div>
-              <div style={{ height: 8, background: 'var(--sa-bg-surface-elevated)', borderRadius: 4, overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: '96.8%', background: '#0284c7', borderRadius: 4 }} />
-              </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: '#f8fafc', borderRadius: 'var(--sa-radius-md)', border: '1px solid var(--sa-border)' }}>
+              <span style={{ color: 'var(--sa-text-muted)', fontWeight: 600, fontSize: '0.85rem' }}>Refunds & Reversals</span>
+              <strong style={{ color: 'var(--sa-rose)' }}>{formatINR(metrics?.refundsAndReversalsINR || 0)}</strong>
             </div>
-
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 6 }}>
-                <span style={{ color: 'var(--sa-text-muted)', fontWeight: 600 }}>Automatic Refund Processing</span>
-                <span style={{ color: '#10b981', fontWeight: 800 }}>Instant Real-Time</span>
-              </div>
-              <div style={{ height: 8, background: 'var(--sa-bg-surface-elevated)', borderRadius: 4, overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: '100%', background: '#10b981', borderRadius: 4 }} />
-              </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: '#f8fafc', borderRadius: 'var(--sa-radius-md)', border: '1px solid var(--sa-border)' }}>
+              <span style={{ color: 'var(--sa-text-muted)', fontWeight: 600, fontSize: '0.85rem' }}>Outstanding Settlements</span>
+              <strong style={{ color: '#0369a1' }}>{formatINR(metrics?.outstandingAdminSettlementsINR || 0)}</strong>
             </div>
-
-            <div style={{ padding: '10px 14px', background: '#ecfdf5', borderRadius: 'var(--sa-radius-md)', border: '1px solid #a7f3d0', fontSize: '0.75rem', color: '#047857' }}>
-              ✓ Fully compliant with Indian EV Charging Tariff guidelines and instant wallet settlement mandates.
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================
-          SECTION 8: REAL-TIME CHARGING ACTIVITY & TELEMETRY
-          =================================================================== */}
-      <section className="sa-card">
-        <div className="sa-card__header">
-          <div>
-            <h3 className="sa-card__title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sa-lime)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-              </svg>
-              Live Charging Activity & 8-Threshold Telemetry Monitor
-            </h3>
-            <p className="sa-card__subtitle">
-              Real-time battery percentage tracking, automatic 15% - 100% notification triggers, and target cutoff controls
-            </p>
-          </div>
-          <span className="sa-status-badge sa-status-badge--active">
-            ● Polling Every 3000ms
-          </span>
-        </div>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-            gap: 12,
-            marginBottom: 20,
-          }}
-        >
-          {[15, 30, 45, 60, 75, 80, 90, 100].map((soc) => (
-            <div
-              key={soc}
-              style={{
-                background: 'var(--sa-bg-surface-elevated)',
-                border: '1px solid var(--sa-border)',
-                borderRadius: 'var(--sa-radius-md)',
-                padding: '12px',
-                textAlign: 'center',
-              }}
+            <button
+              type="button"
+              className="sa-btn sa-btn-secondary sa-btn-sm"
+              onClick={() => navigate('/super-admin/settlements')}
             >
-              <div style={{ fontSize: '0.725rem', color: 'var(--sa-text-muted)', fontWeight: 800 }}>
-                THRESHOLD
-              </div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: soc === 100 ? '#10b981' : 'var(--sa-text)', margin: '4px 0' }}>
-                {soc}% SOC
-              </div>
-              <div style={{ fontSize: '0.675rem', color: '#059669', fontWeight: 700 }}>
-                Active Alert
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '14px 18px',
-            background: 'var(--sa-bg-surface-elevated)',
-            borderRadius: 'var(--sa-radius-md)',
-            border: '1px solid var(--sa-border)',
-            flexWrap: 'wrap',
-            gap: 12,
-          }}
-        >
-          <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
-            <div>
-              <span style={{ fontSize: '0.725rem', color: 'var(--sa-text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Average Power Delivery</span>
-              <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--sa-text)' }}>48.2 kW DC</div>
-            </div>
-            <div>
-              <span style={{ fontSize: '0.725rem', color: 'var(--sa-text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Active Dispatch Rate</span>
-              <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--sa-cyan)' }}>100% In-Sync</div>
-            </div>
-            <div>
-              <span style={{ fontSize: '0.725rem', color: 'var(--sa-text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Average Charging Duration</span>
-              <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--sa-text)' }}>34 Minutes</div>
-            </div>
-          </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--sa-text-dim)' }}>
-            Auto-Cutoff triggers automatically when vehicle reaches configured target battery level.
+              Open Settlement Verification →
+            </button>
           </div>
         </div>
       </section>
@@ -694,135 +624,82 @@ export const SuperAdminDashboard: React.FC = () => {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {[
-            {
-              event: 'CHARGER_HEALTH_VALIDATION',
-              detail: 'Automated diagnostic check validated live connectivity for station Fast-DC-01',
-              time: 'Just now',
-              type: 'info',
-            },
-            {
-              event: 'WALLET_SETTLEMENT_RECONCILED',
-              detail: 'Wallet reservation auto-refund settled upon session completion. Receipt generated.',
-              time: '4 mins ago',
-              type: 'success',
-            },
-            {
-              event: 'OPERATIONS_ADMIN_AUTHENTICATED',
-              detail: 'Admin session authenticated with role-scoped access control.',
-              time: '12 mins ago',
-              type: 'info',
-            },
-            {
-              event: 'SUPER_ADMIN_LOGIN_SUCCESS',
-              detail: 'Super Admin authenticated from authorized console.',
-              time: '28 mins ago',
-              type: 'success',
-            },
-          ].map((log, idx) => (
-            <div
-              key={idx}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '12px 16px',
-                background: 'var(--sa-bg-surface-elevated)',
-                borderRadius: 'var(--sa-radius-md)',
-                border: '1px solid var(--sa-border)',
-                fontSize: '0.825rem',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span
-                  style={{
-                    fontFamily: 'monospace',
-                    fontSize: '0.725rem',
-                    fontWeight: 800,
-                    color: log.type === 'success' ? '#059669' : '#0284c7',
-                    background: log.type === 'success' ? '#ecfdf5' : '#eff6ff',
-                    padding: '3px 8px',
-                    borderRadius: 4,
-                  }}
-                >
-                  {log.event}
-                </span>
-                <span style={{ color: 'var(--sa-text)' }}>{log.detail}</span>
-              </div>
-              <span style={{ color: 'var(--sa-text-dim)', fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
-                {log.time}
-              </span>
+          {logsLoading ? (
+            <div style={{ padding: '16px', color: 'var(--sa-text-muted)', fontSize: '0.85rem' }}>
+              Loading latest audit trail from backend...
             </div>
-          ))}
+          ) : recentLogs.length === 0 ? (
+            <div style={{ padding: '16px', color: 'var(--sa-text-muted)', fontSize: '0.85rem' }}>
+              No recent audit events recorded.
+            </div>
+          ) : (
+            recentLogs.map((log) => (
+              <div
+                key={log.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '12px 16px',
+                  background: '#f8fafc',
+                  borderRadius: 'var(--sa-radius-md)',
+                  border: '1px solid var(--sa-border)',
+                  fontSize: '0.825rem',
+                  gap: 12,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                  <span
+                    style={{
+                      fontFamily: 'monospace',
+                      fontSize: '0.725rem',
+                      fontWeight: 800,
+                      color: log.status === 'Success' ? '#059669' : '#0284c7',
+                      background: log.status === 'Success' ? '#ecfdf5' : '#eff6ff',
+                      padding: '3px 8px',
+                      borderRadius: 4,
+                    }}
+                  >
+                    {log.actionType || log.module}
+                  </span>
+                  <span style={{ color: 'var(--sa-text)', fontWeight: 600 }}>{log.action}</span>
+                  <span style={{ color: 'var(--sa-text-muted)' }}>by {log.actor}</span>
+                </div>
+                <span style={{ color: 'var(--sa-text-dim)', fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
+                  {log.timestamp}
+                </span>
+              </div>
+            ))
+          )}
         </div>
       </section>
 
       {/* ===================================================================
-          SECTION 12: PLATFORM SETTINGS & ACCESS CONTROLS
+          SECTION 12: GOVERNANCE & SECURITY QUICK ACCESS
           =================================================================== */}
       <section className="sa-card">
         <div className="sa-card__header">
           <div>
-            <h3 className="sa-card__title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sa-amber)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-              </svg>
-              Enterprise Platform Settings & Security Policies
-            </h3>
+            <h3 className="sa-card__title">Governance & Credential Security</h3>
             <p className="sa-card__subtitle">
-              System governance parameters, role access policies, and operational maintenance controls
+              Manage Super Admin access, Operations Admins, and executive audit logs
             </p>
           </div>
-        </div>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 16,
-          }}
-        >
-          <div style={{ padding: '16px', background: 'var(--sa-bg-surface-elevated)', borderRadius: 'var(--sa-radius-md)', border: '1px solid var(--sa-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <div style={{ fontWeight: 700, color: 'var(--sa-text)', fontSize: '0.875rem' }}>Two-Factor Authentication (2FA)</div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--sa-text-muted)' }}>Mandatory for Super Admin credentials</div>
-            </div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button
               type="button"
-              className={`sa-btn sa-btn-sm ${twoFactorEnforced ? 'sa-btn-primary' : 'sa-btn-secondary'}`}
-              onClick={() => setTwoFactorEnforced(!twoFactorEnforced)}
+              className="sa-btn sa-btn-secondary sa-btn-sm"
+              onClick={() => navigate('/super-admin/audit-logs')}
             >
-              {twoFactorEnforced ? 'Enforced' : 'Optional'}
+              Full Audit Trail
             </button>
-          </div>
-
-          <div style={{ padding: '16px', background: 'var(--sa-bg-surface-elevated)', borderRadius: 'var(--sa-radius-md)', border: '1px solid var(--sa-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <div style={{ fontWeight: 700, color: 'var(--sa-text)', fontSize: '0.875rem' }}>Automated Daily Reconciliation</div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--sa-text-muted)' }}>Instant wallet balance & bank batching</div>
-            </div>
             <button
               type="button"
-              className={`sa-btn sa-btn-sm ${autoReconciliation ? 'sa-btn-primary' : 'sa-btn-secondary'}`}
-              onClick={() => setAutoReconciliation(!autoReconciliation)}
+              className="sa-btn sa-btn-primary sa-btn-sm"
+              onClick={() => navigate('/super-admin/settings')}
             >
-              {autoReconciliation ? 'Active' : 'Paused'}
-            </button>
-          </div>
-
-          <div style={{ padding: '16px', background: 'var(--sa-bg-surface-elevated)', borderRadius: 'var(--sa-radius-md)', border: '1px solid var(--sa-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <div style={{ fontWeight: 700, color: 'var(--sa-text)', fontSize: '0.875rem' }}>Global Grid Maintenance Mode</div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--sa-text-muted)' }}>Lock charger start requests during updates</div>
-            </div>
-            <button
-              type="button"
-              className={`sa-btn sa-btn-sm ${maintenanceMode ? 'sa-btn-primary' : 'sa-btn-secondary'}`}
-              style={maintenanceMode ? { background: 'var(--sa-rose)' } : {}}
-              onClick={() => setMaintenanceMode(!maintenanceMode)}
-            >
-              {maintenanceMode ? 'Lock Active' : 'Normal Grid'}
+              Security Settings
             </button>
           </div>
         </div>

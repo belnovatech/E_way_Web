@@ -15,6 +15,23 @@ export function unwrapListResponse<T>(data: unknown): T[] {
   return [];
 }
 
+export function unwrapObjectResponse<T>(raw: unknown, altKeys: string[] = []): T {
+  if (!raw || typeof raw !== 'object') {
+    return raw as T;
+  }
+  const obj = raw as Record<string, unknown>;
+  if (obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data)) {
+    return obj.data as T;
+  }
+  for (const key of altKeys) {
+    const candidate = obj[key];
+    if (candidate && typeof candidate === 'object' && !Array.isArray(candidate)) {
+      return candidate as T;
+    }
+  }
+  return raw as T;
+}
+
 export function triggerBlobDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChargingSummaryData } from '../../../../../types/charging';
 import { receiptEmailService, ChargingReceipt } from '../../../../../services/receiptEmailService';
 import { ReceiptModal } from '../../../../../components/ReceiptModal/ReceiptModal';
+import { useAuth } from '../../../../../context/AuthContext';
 import './ChargingSummaryModal.css';
 
 interface ChargingSummaryModalProps {
@@ -15,12 +16,13 @@ export const ChargingSummaryModal: React.FC<ChargingSummaryModalProps> = ({
   onDone,
   onViewHistory,
 }) => {
+  const { user } = useAuth();
   const [activeReceipt, setActiveReceipt] = useState<ChargingReceipt | null>(null);
 
   if (!summary) return null;
 
   const initialBalance = summary.initialWalletBalanceINR ?? (summary.walletRemaining + summary.totalCost);
-  const reservedAmount = summary.reservedAmountINR ?? Math.max(50, Math.round(summary.totalCost * 1.2));
+  const reservedAmount = summary.reservedAmountINR ?? summary.totalCost;
   const actualCost = summary.totalCost;
   const refundAmount = summary.refundAmountINR ?? Math.max(0, reservedAmount - actualCost);
   const finalBalance = summary.finalWalletBalanceINR ?? summary.walletRemaining;
@@ -33,7 +35,6 @@ export const ChargingSummaryModal: React.FC<ChargingSummaryModalProps> = ({
     if (existing) {
       setActiveReceipt(existing);
     } else {
-      // Fallback create receipt
       const rec = receiptEmailService.generateAndSendReceipt({
         sessionId: String(summary.sessionId),
         sessionNumber: summary.sessionNumber,
@@ -52,7 +53,9 @@ export const ChargingSummaryModal: React.FC<ChargingSummaryModalProps> = ({
         initialWalletBalance: initialBalance,
         reservedAmount: reservedAmount,
         walletRemaining: finalBalance,
-        customerName: 'EV Driver',
+        customerName: user?.name || 'Customer',
+        customerEmail: user?.email,
+        customerPhone: user?.phoneNumber,
         costBreakdown: summary.costBreakdown,
       });
       setActiveReceipt(rec);
