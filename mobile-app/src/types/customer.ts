@@ -76,7 +76,7 @@ export interface WalletTransaction {
   description?: string;
   amountINR: number;
   date: string;
-  status: 'Success' | 'Pending' | 'Failed' | 'Cancelled';
+  status: 'Success' | 'Pending' | 'Failed' | 'successful' | 'pending' | 'failed' | 'Cancelled';
   balanceAfterINR?: number;
   paymentMethod?: string;
 }
@@ -106,7 +106,7 @@ export interface SupportTicket {
   description?: string;
   stationName?: string;
   chargerId?: string;
-  status: 'Open' | 'In Progress' | 'Resolved' | 'Closed';
+  status: 'Open' | 'In Progress' | 'Waiting for Customer' | 'Resolved' | 'Closed' | 'open' | 'in_progress' | 'resolved';
   createdAt: string;
   lastUpdate: string;
   replies?: TicketReply[];

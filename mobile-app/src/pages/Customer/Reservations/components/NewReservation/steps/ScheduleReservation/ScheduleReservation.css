@@ -1,0 +1,139 @@
+.pg-step-schedule {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.pg-step-schedule__form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.pg-step-schedule__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pg-step-schedule__label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.pg-step-schedule__input-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.pg-step-schedule__input {
+  width: 100%;
+  padding: 14px 18px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #ffffff;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.pg-step-schedule__input:focus {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #39e600;
+  box-shadow: 0 0 0 2px rgba(57, 230, 0, 0.2);
+}
+
+.pg-step-schedule__durations {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.pg-step-schedule__duration-btn {
+  padding: 12px 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.pg-step-schedule__duration-btn:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.pg-step-schedule__duration-btn--active {
+  background: #39e600;
+  border-color: #39e600;
+  color: #060d19;
+  font-weight: 700;
+  box-shadow: 0 0 16px rgba(57, 230, 0, 0.35);
+}
+
+.pg-step-schedule__cost-card {
+  padding: 20px;
+  background: rgba(11, 23, 44, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  margin-top: 4px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.pg-step-schedule__cost-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-bottom: 6px;
+}
+
+.pg-step-schedule__cost-val {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+
+.pg-step-schedule__cost-sub {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.pg-step-schedule__submit-btn {
+  width: 100%;
+  padding: 16px 24px;
+  background: #39e600;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #060d19;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 8px;
+  box-shadow: 0 4px 14px rgba(57, 230, 0, 0.35);
+}
+
+.pg-step-schedule__submit-btn:hover {
+  background: #44ff00;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(57, 230, 0, 0.5);
+}
+
+@media (max-width: 480px) {
+  .pg-step-schedule__durations {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

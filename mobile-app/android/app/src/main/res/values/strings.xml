@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Voltgrid EV</string>
-    <string name="title_activity_main">Voltgrid EV</string>
+    <string name="app_name">E-way</string>
+    <string name="title_activity_main">E-way</string>
     <string name="package_name">com.voltgrid.ev.mobile</string>
     <string name="custom_url_scheme">com.voltgrid.ev.mobile</string>
 </resources>

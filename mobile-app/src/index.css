@@ -1,4 +1,5 @@
 @import './theme/colors.css';
+@import './theme/glassmorphism.css';
 @import './theme/typography.css';
 @import './theme/spacing.css';
 
@@ -14,8 +15,8 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: var(--color-bg-deep);
-  color: var(--color-text-white);
+  background-color: var(--bg-canvas, #030814);
+  color: var(--color-text-white, #FFFFFF);
   font-family: var(--font-family-base);
   font-size: 16px;
   line-height: var(--line-height-normal);
@@ -31,7 +32,8 @@ html, body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background-color: var(--color-bg-deep);
+  background-color: var(--bg-canvas, #030814);
+  background-image: var(--bg-canvas-gradient);
   position: relative;
 }
 

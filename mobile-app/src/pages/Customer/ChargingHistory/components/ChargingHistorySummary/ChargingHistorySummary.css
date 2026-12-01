@@ -1,0 +1,57 @@
+.powergrid-history-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.powergrid-history-summary__card {
+  background: rgba(11, 23, 44, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 22px 18px;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.powergrid-history-summary__card:hover {
+  border-color: rgba(56, 189, 248, 0.35);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+}
+
+.powergrid-history-summary__value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+
+.powergrid-history-summary__label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+@media (max-width: 900px) {
+  .powergrid-history-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .powergrid-history-summary {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .powergrid-history-summary__card {
+    padding: 16px 12px;
+  }
+  .powergrid-history-summary__value {
+    font-size: 1.35rem;
+  }
+}

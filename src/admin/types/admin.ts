@@ -29,7 +29,7 @@ export interface AdminChargingPoint {
   chargerType?: string;
   connectorType: string;
   powerKw: number;
-  status: 'Available' | 'Charging' | 'Reserved' | 'Maintenance';
+  status: 'Available' | 'Charging' | 'Reserved' | 'Maintenance' | 'Offline';
   ratePerKWh?: number;
   utilizationPercent?: number;
   lastPingTime?: string;

@@ -1,0 +1,109 @@
+.pg-dheader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  padding-top: 4px;
+}
+
+.pg-dheader__greeting-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pg-dheader__sub-greeting {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #94a3b8;
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
+}
+
+.pg-dheader__user-title {
+  font-size: clamp(1.4rem, 2.8vw, 1.85rem);
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.pg-dheader__wave {
+  font-size: 1.4rem;
+  display: inline-block;
+  animation: pg-wave 2s infinite ease-in-out;
+  transform-origin: 70% 70%;
+}
+
+@keyframes pg-wave {
+  0%, 100% { transform: rotate(0deg); }
+  20%, 60% { transform: rotate(14deg); }
+  40%, 80% { transform: rotate(-10deg); }
+}
+
+.pg-dheader__location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.pg-dheader__loc-icon {
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+.pg-dheader__notif-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(15, 28, 55, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.pg-dheader__notif-btn:hover {
+  background: rgba(22, 42, 80, 0.85);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.pg-dheader__notif-dot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
+  border: 1.5px solid #030814;
+}
+
+.pg-dheader__skeleton-name {
+  color: #64748b;
+  font-size: 1.4rem;
+}
+
+@media (max-width: 600px) {
+  .pg-dheader {
+    margin-bottom: 20px;
+  }
+}

@@ -62,8 +62,12 @@ export const VerifyOTP: React.FC = () => {
 
       if (response.user && response.token) {
         loginUser(response.user, response.token);
-        if (response.user.role === 'admin') {
-          navigate('/admin');
+        if (response.user.role === 'super_admin') {
+          navigate('/super-admin/dashboard');
+        } else if (response.user.role === 'admin') {
+          navigate('/admin/dashboard');
+        } else if (response.isProfileComplete === false) {
+          navigate('/auth/complete-profile');
         } else {
           navigate('/customer/dashboard');
         }
@@ -182,11 +186,7 @@ export const VerifyOTP: React.FC = () => {
           ← Back
         </button>
 
-        {ENV.IS_DEMO_MODE && (
-          <p className="pg-votp-demo-hint">
-            Demo OTP is <strong>{ENV.DEMO_OTP}</strong>
-          </p>
-        )}
+        {/* OTP Verification form */}
       </div>
     </div>
   );

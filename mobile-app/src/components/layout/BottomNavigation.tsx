@@ -1,66 +1,135 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { LucideIcon, Home, Compass, Calendar, Zap, User } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Compass,
+  Zap,
+  Calendar,
+  Car,
+} from 'lucide-react';
 import { chargingSessionService } from '../../services/chargingSessionService';
 import './BottomNavigation.css';
-
-interface NavTab {
-  id: string;
-  label: string;
-  path: string;
-  icon: LucideIcon;
-}
-
-const TABS: NavTab[] = [
-  { id: 'home', label: 'Home', path: '/home', icon: Home },
-  { id: 'explore', label: 'Explore', path: '/explore', icon: Compass },
-  { id: 'bookings', label: 'Bookings', path: '/bookings', icon: Calendar },
-  { id: 'activity', label: 'Activity', path: '/activity', icon: Zap },
-  { id: 'profile', label: 'Profile', path: '/profile', icon: User },
-];
 
 export const BottomNavigation: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [isCharging, setIsCharging] = useState<boolean>(() => chargingSessionService.hasActiveSession());
+  const [isChargingActive, setIsChargingActive] = useState<boolean>(() =>
+    chargingSessionService.hasActiveSession()
+  );
 
   useEffect(() => {
     const unsub = chargingSessionService.subscribe((session) => {
-      setIsCharging(!!session && session.status === 'CHARGING');
+      setIsChargingActive(!!session && session.status === 'CHARGING');
     });
     return () => unsub();
   }, []);
 
-  const currentPath = location.pathname;
+  const path = location.pathname;
+
+  const isDashboardActive =
+    path === '/' ||
+    path === '/dashboard' ||
+    path === '/home' ||
+    path === '/customer/dashboard';
+
+  const isChargersActive =
+    path === '/stations' ||
+    path === '/explore' ||
+    path === '/customer/chargers' ||
+    path.startsWith('/station');
+
+  const isChargingActiveTab =
+    path === '/charging' ||
+    path === '/activity' ||
+    path === '/customer/charging' ||
+    path.startsWith('/customer/charging');
+
+  const isReservationsActive =
+    path === '/reservations' ||
+    path === '/bookings' ||
+    path === '/customer/reservations';
+
+  const isVehiclesActive =
+    path === '/vehicles' ||
+    path === '/customer/vehicles' ||
+    path === '/my-vehicles';
 
   return (
-    <nav className="bottom-nav">
-      <div className="bottom-nav-inner">
-        {TABS.map((tab) => {
-          const isActive =
-            currentPath === tab.path ||
-            (tab.path === '/home' && (currentPath === '/' || currentPath === '/dashboard')) ||
-            (tab.path === '/explore' && currentPath.startsWith('/station')) ||
-            (tab.path === '/activity' && currentPath.startsWith('/charging'));
+    <nav className="eway-bottom-nav" aria-label="Customer Primary Navigation">
+      <div className="eway-bottom-nav-inner">
+        {/* 1. Dashboard */}
+        <button
+          type="button"
+          className={`eway-nav-tab ${isDashboardActive ? 'eway-nav-tab--active' : ''}`}
+          onClick={() => navigate('/customer/dashboard')}
+          aria-label="Dashboard"
+        >
+          <div className="eway-nav-icon-wrap">
+            <LayoutDashboard size={20} />
+          </div>
+          <span className="eway-nav-label">Dashboard</span>
+          {isDashboardActive && <span className="eway-nav-active-indicator" />}
+        </button>
 
-          const IconComponent = tab.icon;
+        {/* 2. Find Chargers */}
+        <button
+          type="button"
+          className={`eway-nav-tab ${isChargersActive ? 'eway-nav-tab--active' : ''}`}
+          onClick={() => navigate('/customer/chargers')}
+          aria-label="Find Chargers"
+        >
+          <div className="eway-nav-icon-wrap">
+            <Compass size={20} />
+          </div>
+          <span className="eway-nav-label">Find Chargers</span>
+          {isChargersActive && <span className="eway-nav-active-indicator" />}
+        </button>
 
-          return (
-            <button
-              key={tab.id}
-              className={`bottom-nav-item ${isActive ? 'bottom-nav-item--active' : ''}`}
-              onClick={() => navigate(tab.path)}
-              aria-label={tab.label}
-            >
-              {isActive && <div className="bottom-nav-active-pill" />}
-              <div className="bottom-nav-icon-wrapper">
-                <IconComponent size={22} />
-                {tab.id === 'activity' && isCharging && <span className="charging-live-dot" />}
-              </div>
-              <span className="bottom-nav-label">{tab.label}</span>
-            </button>
-          );
-        })}
+        {/* 3. Quick Charge / Live Charging (Center Prominent Action) */}
+        <button
+          type="button"
+          className={`eway-nav-tab eway-nav-tab--center ${
+            isChargingActiveTab ? 'eway-nav-tab--active' : ''
+          }`}
+          onClick={() => navigate('/customer/charging')}
+          aria-label={isChargingActive ? 'Live Charging' : 'Quick Charge'}
+        >
+          <div className={`eway-nav-center-bubble ${isChargingActive ? 'eway-nav-center-bubble--live' : ''}`}>
+            <Zap size={24} className={isChargingActive ? 'animate-pulse' : ''} />
+            {isChargingActive && <span className="eway-nav-live-badge">LIVE</span>}
+          </div>
+          <span className="eway-nav-label eway-nav-label--center">
+            {isChargingActive ? 'Live Charge' : 'Quick Charge'}
+          </span>
+        </button>
+
+        {/* 4. Reservations */}
+        <button
+          type="button"
+          className={`eway-nav-tab ${isReservationsActive ? 'eway-nav-tab--active' : ''}`}
+          onClick={() => navigate('/customer/reservations')}
+          aria-label="Reservations"
+        >
+          <div className="eway-nav-icon-wrap">
+            <Calendar size={20} />
+          </div>
+          <span className="eway-nav-label">Reservations</span>
+          {isReservationsActive && <span className="eway-nav-active-indicator" />}
+        </button>
+
+        {/* 5. My Vehicles */}
+        <button
+          type="button"
+          className={`eway-nav-tab ${isVehiclesActive ? 'eway-nav-tab--active' : ''}`}
+          onClick={() => navigate('/customer/vehicles')}
+          aria-label="My Vehicles"
+        >
+          <div className="eway-nav-icon-wrap">
+            <Car size={20} />
+          </div>
+          <span className="eway-nav-label">My Vehicles</span>
+          {isVehiclesActive && <span className="eway-nav-active-indicator" />}
+        </button>
       </div>
     </nav>
   );

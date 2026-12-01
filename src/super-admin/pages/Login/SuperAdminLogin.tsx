@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import { superAdminAuthService } from '../../services/superAdminAuthService';
+import { sanitizeRedirectUrl } from '../../../utils/security';
 import '../../styles/super-admin.css';
 
 export const SuperAdminLogin: React.FC = () => {
@@ -10,13 +11,13 @@ export const SuperAdminLogin: React.FC = () => {
   const { loginUser } = useAuth();
 
   const [mode, setMode] = useState<'login' | 'initialize'>('login');
-  const [email, setEmail] = useState<string>('superadmin@ewaytoyourevs.in');
-  const [password, setPassword] = useState<string>('SuperAdmin@2026!');
-  const [twoFactorPin, setTwoFactorPin] = useState<string>('123456');
+  const [email, setEmail] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [twoFactorPin, setTwoFactorPin] = useState<string>('');
 
   // Initialization form states
-  const [initName, setInitName] = useState<string>('Executive Super Admin');
-  const [initEmail, setInitEmail] = useState<string>('superadmin@ewaytoyourevs.in');
+  const [initName, setInitName] = useState<string>('');
+  const [initEmail, setInitEmail] = useState<string>('');
   const [initPassword, setInitPassword] = useState<string>('');
   const [initConfirmPassword, setInitConfirmPassword] = useState<string>('');
   const [initRecoveryPin, setInitRecoveryPin] = useState<string>('');
@@ -25,9 +26,9 @@ export const SuperAdminLogin: React.FC = () => {
   const [error, setError] = useState<string>('');
   const [successMessage, setSuccessMessage] = useState<string>('');
 
-  // Extract return URL if any
+  // Extract return URL if any - sanitized against open redirect vulnerabilities
   const query = new URLSearchParams(location.search);
-  const redirectUrl = query.get('redirect') || '/super-admin/dashboard';
+  const redirectUrl = sanitizeRedirectUrl(query.get('redirect'), '/super-admin/dashboard');
 
   useEffect(() => {
     // Check if already authenticated

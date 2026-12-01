@@ -61,8 +61,8 @@ export const Profile: React.FC = () => {
       setEditCity(prof.city || 'Vijayawada');
       setEditState(prof.state || 'Andhra Pradesh');
       setWalletBalance(prof.walletBalance);
-      setVehiclesCount(vehicles.length > 0 ? vehicles.length : 2);
-      setSessionsCount(history.length > 0 ? history.length + 23 : 25);
+      setVehiclesCount(vehicles.length);
+      setSessionsCount(history.length);
     } catch {
       setError('Profile information could not be loaded.');
     } finally {
@@ -101,6 +101,10 @@ export const Profile: React.FC = () => {
     e.preventDefault();
     if (!editName.trim()) {
       setFormError('Full Name is required.');
+      return;
+    }
+    if (editEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editEmail.trim())) {
+      setFormError('Please enter a valid email address.');
       return;
     }
 

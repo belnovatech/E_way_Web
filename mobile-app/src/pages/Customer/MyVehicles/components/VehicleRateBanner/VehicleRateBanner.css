@@ -1,0 +1,105 @@
+.pg-rate-banner {
+  width: 100%;
+  background: rgba(14, 28, 55, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 16px 22px;
+  margin-bottom: 28px;
+  box-sizing: border-box;
+  color: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+.pg-rate-banner__content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.pg-rate-banner__left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.pg-rate-banner__title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+.pg-rate-banner__rates {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.pg-rate-banner__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pg-rate-banner__icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.pg-rate-banner__icon-wrap--bike {
+  background: rgba(57, 230, 0, 0.15);
+  color: #39e600;
+}
+
+.pg-rate-banner__icon-wrap--car {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+}
+
+.pg-rate-banner__icon-wrap--bus {
+  background: rgba(251, 146, 60, 0.15);
+  color: #fb923c;
+}
+
+.pg-rate-banner__text {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+.pg-rate-banner__text strong {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.pg-rate-banner__sub {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .pg-rate-banner__content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .pg-rate-banner__left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .pg-rate-banner__rates {
+    gap: 14px;
+  }
+}

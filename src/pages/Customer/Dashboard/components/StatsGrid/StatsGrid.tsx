@@ -11,10 +11,10 @@ interface StatsGridProps {
 
 export const StatsGrid: React.FC<StatsGridProps> = ({ data, isLoading = false }) => {
   const navigate = useNavigate();
-  const walletBalance = data?.walletBalance ?? 1250;
+  const walletBalance = data?.walletBalance ?? 0;
   const activeSession = data?.activeSession;
   const lastCharging = data?.lastCharging;
-  const totalEnergy = data?.totalEnergyThisMonthKWh ?? 148;
+  const totalEnergy = data?.totalEnergyThisMonthKWh ?? 0;
 
   return (
     <section className="pg-sgrid" aria-label="Charging and Wallet Metrics">

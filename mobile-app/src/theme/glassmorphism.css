@@ -1,0 +1,85 @@
+/* ==========================================================================
+   EWAY EV DESIGN SYSTEM - AI GLASSMORPHISM & NEXT-GEN DARK TOKENS
+   ========================================================================== */
+
+:root {
+  /* Ultra-Premium Dark Canvas */
+  --bg-canvas: #030814;
+  --bg-canvas-gradient: radial-gradient(circle at 50% 0%, #0a1930 0%, #030814 80%);
+  --bg-surface-elevated: #071324;
+  --bg-surface-glass: rgba(11, 23, 44, 0.72);
+  --bg-surface-glass-hover: rgba(16, 33, 62, 0.82);
+  --bg-surface-glass-active: rgba(22, 44, 82, 0.92);
+  --bg-modal-glass: rgba(6, 14, 28, 0.95);
+  --bg-pill-glass: rgba(255, 255, 255, 0.06);
+  --bg-input-glass: rgba(255, 255, 255, 0.04);
+  --bg-input-glass-focus: rgba(255, 255, 255, 0.07);
+
+  /* Glass Borders */
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-border-light: rgba(255, 255, 255, 0.15);
+  --glass-border-highlight: rgba(255, 255, 255, 0.22);
+  --glass-border-cyan: rgba(0, 212, 242, 0.35);
+  --glass-border-green: rgba(57, 230, 0, 0.35);
+
+  /* Frosted Glass Filters */
+  --glass-filter: blur(16px);
+  --glass-filter-heavy: blur(24px);
+
+  /* AI Glowing Accents */
+  --ai-cyan: #00d4f2;
+  --ai-cyan-glow: 0 0 20px rgba(0, 212, 242, 0.4);
+  --ai-cyan-badge: rgba(0, 212, 242, 0.12);
+  --ai-green: #39e600;
+  --ai-green-glow: 0 0 20px rgba(57, 230, 0, 0.35);
+  --ai-green-badge: rgba(57, 230, 0, 0.12);
+  --ai-purple: #8b5cf6;
+  --ai-purple-glow: 0 0 20px rgba(139, 92, 246, 0.35);
+
+  /* Typography Colors */
+  --text-primary: #ffffff;
+  --text-secondary: #94a3b8;
+  --text-tertiary: #64748b;
+  --text-accent-green: #39e600;
+  --text-accent-cyan: #00d4f2;
+
+  /* Shadows */
+  --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+  --shadow-glass-card: 0 4px 20px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --shadow-glass-modal: 0 24px 64px 0 rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* Base Glassmorphism utility classes */
+.glass-panel {
+  background: var(--bg-surface-glass);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass-card);
+  border-radius: 16px;
+}
+
+.glass-panel-elevated {
+  background: var(--bg-modal-glass);
+  backdrop-filter: var(--glass-filter-heavy);
+  -webkit-backdrop-filter: var(--glass-filter-heavy);
+  border: 1px solid var(--glass-border-light);
+  box-shadow: var(--shadow-glass-modal);
+  border-radius: 20px;
+}
+
+.glass-input {
+  background: var(--bg-input-glass);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  border-radius: 10px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.glass-input:focus {
+  background: var(--bg-input-glass-focus);
+  border-color: var(--ai-green);
+  box-shadow: 0 0 0 3px rgba(57, 230, 0, 0.15);
+}
+

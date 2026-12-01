@@ -1,5 +1,6 @@
 export interface CustomerProfile {
   id: string;
+  customerCode?: string;
   name: string;
   phoneNumber: string;
   email?: string;
@@ -10,6 +11,8 @@ export interface CustomerProfile {
   isProfileComplete: boolean;
   memberSince?: string;
   isVerified?: boolean;
+  zoneCode?: string;
+  zoneName?: string;
 }
 
 export interface CustomerVehicle {
@@ -25,17 +28,22 @@ export interface CustomerVehicle {
   batteryPercentage: number;
   isDefault: boolean;
   ratePerKWh: number;
+  year?: number | null;
+  isVerified?: boolean;
   createdAt?: string;
 }
 
 export interface CustomerReservation {
   id: string;
+  reservationNumber?: string;
   stationId?: string;
   stationName: string;
   city: string;
   chargerId?: string;
+  chargerCode?: string;
   chargerType: string;
   powerKw: number;
+  vehicleId?: string | number;
   vehicleName?: string;
   vehiclePlate?: string;
   vehicleType?: 'Car' | 'Bike' | 'Bus';
@@ -45,6 +53,7 @@ export interface CustomerReservation {
   durationMinutes?: number;
   durationText?: string;
   estimatedCostINR?: number;
+  slotFeeINR?: number;
   status: 'active' | 'upcoming' | 'completed' | 'cancelled';
   ratePerKWh: number;
   createdAt?: string;
@@ -52,6 +61,7 @@ export interface CustomerReservation {
 
 export interface ChargingHistoryItem {
   id: string;
+  sessionNumber?: string;
   stationName: string;
   stationAddress?: string;
   city: string;
@@ -66,6 +76,7 @@ export interface ChargingHistoryItem {
   vehicleName: string;
   vehiclePlate?: string;
   vehicleType?: 'Car' | 'Bike' | 'Bus';
+  vehicleId?: string;
   status: 'completed' | 'active' | 'failed' | 'cancelled' | 'interrupted';
 }
 
@@ -101,6 +112,7 @@ export interface TicketReply {
 
 export interface SupportTicket {
   id: string;
+  ticketNumber?: string;
   subject: string;
   category: string;
   description?: string;
@@ -116,6 +128,7 @@ export interface CustomerDashboardData {
   profile: CustomerProfile;
   walletBalance: number;
   activeSession: {
+    sessionId?: string;
     stationName: string;
     energyKWh: number;
     durationMin: number;

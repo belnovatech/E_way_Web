@@ -1,17 +1,11 @@
-import { ENV } from '../config/environment';
 import { Vehicle } from '../types/dashboard';
-import { DEMO_VEHICLES } from '../data/dashboardDemoData';
-import { apiClient } from './apiClient';
+import { customerVehiclesService } from '../api/services/customer/customerVehiclesService';
 
 class VehicleService {
-  private activeVehicleId: string = DEMO_VEHICLES[0].id;
+  private activeVehicleId: string = '';
 
   async getUserVehicles(): Promise<Vehicle[]> {
-    if (ENV.IS_DEMO_MODE) {
-      await new Promise((res) => setTimeout(res, 200));
-      return [...DEMO_VEHICLES];
-    }
-    return apiClient<Vehicle[]>('/vehicles');
+    return customerVehiclesService.getLegacyVehicles();
   }
 
   async getSelectedVehicle(): Promise<Vehicle> {

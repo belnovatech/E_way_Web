@@ -118,67 +118,61 @@ export const AddPaymentMethodModal: React.FC<AddPaymentMethodModalProps> = ({
       if (!validateCard()) return;
       setIsSubmitting(true);
       try {
-        await new Promise((res) => setTimeout(res, 500));
         const [mm, yy] = cardExpiry.split('/');
-        const newMethod = paymentGatewayService.addSavedCard({
-          cardNumber,
-          cardholderName: cardholderName.trim().toUpperCase(),
-          expiryMonth: mm,
-          expiryYear: yy,
-          cvv: cardCvv,
-          brand: detectedBrand,
-          saveCard: true,
-        });
-
-        if (setAsDefault) {
-          paymentGatewayService.setDefaultMethod(newMethod.id);
-          newMethod.isDefault = true;
-        }
+        const newMethod = await paymentGatewayService.addSavedCard(
+          {
+            cardNumber,
+            cardholderName: cardholderName.trim().toUpperCase(),
+            expiryMonth: mm,
+            expiryYear: yy,
+            cvv: cardCvv,
+            brand: detectedBrand,
+            saveCard: true,
+          },
+          setAsDefault
+        );
 
         setIsSubmitting(false);
         onSuccess(newMethod);
         handleClose();
-      } catch {
-        setErrors({ general: 'Failed to save card. Please check your details.' });
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : 'Failed to save card. Please check your details.';
+        setErrors({ general: msg });
         setIsSubmitting(false);
       }
     } else if (activeTab === 'upi') {
       if (!validateUpi()) return;
       setIsSubmitting(true);
       try {
-        await new Promise((res) => setTimeout(res, 400));
-        const newMethod = paymentGatewayService.addSavedUpi(upiVpa.trim().toLowerCase());
-        if (setAsDefault) {
-          paymentGatewayService.setDefaultMethod(newMethod.id);
-          newMethod.isDefault = true;
-        }
+        const newMethod = await paymentGatewayService.addSavedUpi(
+          upiVpa.trim().toLowerCase(),
+          setAsDefault
+        );
         setIsSubmitting(false);
         onSuccess(newMethod);
         handleClose();
-      } catch {
-        setErrors({ general: 'Failed to verify UPI address. Please try again.' });
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : 'Failed to verify UPI address. Please try again.';
+        setErrors({ general: msg });
         setIsSubmitting(false);
       }
     } else if (activeTab === 'netbanking') {
       setIsSubmitting(true);
-      await new Promise((res) => setTimeout(res, 350));
-      const bank = POPULAR_BANKS.find((b) => b.code === selectedBankCode);
-      const newMethod: SavedPaymentMethod = {
-        id: `spm_nb_${Date.now()}`,
-        type: 'netbanking',
-        title: `${bank?.name || 'HDFC Bank'} Net Banking`,
-        subtitle: `Bank Code: ${selectedBankCode}`,
-        isDefault: setAsDefault,
-      };
-      // Save to localStorage
-      const existing = paymentGatewayService.getSavedMethods();
-      existing.push(newMethod);
-      if (setAsDefault) {
-        paymentGatewayService.setDefaultMethod(newMethod.id);
+      try {
+        const bank = POPULAR_BANKS.find((b) => b.code === selectedBankCode);
+        const newMethod = await paymentGatewayService.addSavedNetbanking(
+          selectedBankCode,
+          bank?.name || 'HDFC Bank',
+          setAsDefault
+        );
+        setIsSubmitting(false);
+        onSuccess(newMethod);
+        handleClose();
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : 'Failed to save Net Banking account.';
+        setErrors({ general: msg });
+        setIsSubmitting(false);
       }
-      setIsSubmitting(false);
-      onSuccess(newMethod);
-      handleClose();
     }
   };
 

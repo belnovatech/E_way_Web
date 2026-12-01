@@ -1,21 +1,22 @@
-import { API_CONFIG } from './apiConfig';
+import { ENV } from '../config/environment';
 import {
   CustomerDashboardData,
   CustomerProfile,
   CustomerVehicle,
   CustomerReservation,
   ChargingHistoryItem,
+  WalletTransaction,
   CustomerNotification,
   SupportTicket,
 } from '../types/customer';
 import { apiClient } from './apiClient';
-import { walletService } from './walletService';
+import { authoritativeWalletService } from './walletService';
 
 const INITIAL_PROFILE: CustomerProfile = {
   id: 'usr_bala_01',
   name: 'Bala Krishna',
   phoneNumber: '8074407557',
-  email: 'bala.krishna@voltgrid.ev',
+  email: 'bala@example.com',
   city: 'Vijayawada',
   state: 'Andhra Pradesh',
   walletBalance: 1250,
@@ -28,7 +29,7 @@ const INITIAL_PROFILE: CustomerProfile = {
 const INITIAL_VEHICLES: CustomerVehicle[] = [
   {
     id: 'veh_01',
-    name: 'My Nexon EV',
+    name: 'My Nexon',
     manufacturer: 'Tata Motors',
     model: 'Nexon EV Max',
     type: 'Car',
@@ -42,7 +43,7 @@ const INITIAL_VEHICLES: CustomerVehicle[] = [
   },
   {
     id: 'veh_02',
-    name: 'My Ola S1',
+    name: 'My Ola',
     manufacturer: 'Ola Electric',
     model: 'S1 Pro',
     type: 'Bike',
@@ -60,75 +61,120 @@ const INITIAL_RESERVATIONS: CustomerReservation[] = [
   {
     id: 'res_01',
     stationId: 'st-vja-01',
-    stationName: 'Vijayawada Central Hub',
+    stationName: 'Vijayawada Central',
     city: 'Vijayawada',
     chargerId: 'CH-005',
-    chargerType: '120 kW CCS2 Supercharger',
+    chargerType: '120 kW CCS2',
     powerKw: 120,
-    vehicleName: 'Tata Nexon EV Max',
-    vehiclePlate: 'AP 39 AB 1234',
+    vehicleName: 'Tata Nexon EV',
+    vehiclePlate: 'AP 16 EV 9088',
     vehicleType: 'Car',
-    date: 'Today',
-    timeSlot: '04:00 PM - 05:00 PM',
+    date: '2024-12-16',
+    timeSlot: '14:00 - 15:00',
+    startTime: '14:00',
+    durationMinutes: 60,
+    durationText: '1h',
+    estimatedCostINR: 72,
+    status: 'upcoming',
+    ratePerKWh: 12,
+  },
+  {
+    id: 'res_02',
+    stationId: 'st-vsp-01',
+    stationName: 'Visakhapatnam Port',
+    city: 'Visakhapatnam',
+    chargerId: 'CH-015',
+    chargerType: '120 kW CCS2',
+    powerKw: 120,
+    vehicleName: 'MG ZS EV',
+    vehiclePlate: 'AP 31 EV 4422',
+    vehicleType: 'Car',
+    date: '2024-12-16',
+    timeSlot: '10:00 - 10:45',
+    startTime: '10:00',
+    durationMinutes: 45,
+    durationText: '45m',
+    estimatedCostINR: 54,
+    status: 'upcoming',
+    ratePerKWh: 12,
+  },
+  {
+    id: 'res_03',
+    stationId: 'st-tpt-01',
+    stationName: 'Tirupati East Hub',
+    city: 'Tirupati',
+    chargerId: 'CH-028',
+    chargerType: '60 kW CCS2',
+    powerKw: 60,
+    vehicleName: 'Ather 450X',
+    vehiclePlate: 'AP 16 BK 1204',
+    vehicleType: 'Bike',
+    date: '2024-12-15',
+    timeSlot: '12:00 - 12:30',
+    startTime: '12:00',
+    durationMinutes: 30,
+    durationText: '30m',
+    estimatedCostINR: 16,
+    status: 'active',
+    ratePerKWh: 8,
+  },
+  {
+    id: 'res_04',
+    stationId: 'st-amr-01',
+    stationName: 'Amaravati Capital',
+    city: 'Amaravati',
+    chargerId: 'CH-001',
+    chargerType: '150 kW CCS2',
+    powerKw: 150,
+    vehicleName: 'Tata Nexon EV',
+    vehiclePlate: 'AP 16 EV 9088',
+    vehicleType: 'Car',
+    date: '2024-12-14',
+    timeSlot: '16:00 - 17:00',
     startTime: '16:00',
     durationMinutes: 60,
     durationText: '1h',
-    estimatedCostINR: 280,
-    status: 'upcoming',
+    estimatedCostINR: 72,
+    status: 'completed',
     ratePerKWh: 12,
   },
 ];
 
 const INITIAL_HISTORY: ChargingHistoryItem[] = [
   {
-    id: 'ch-hist-01',
-    stationName: 'Vijayawada Central Hub',
+    id: 'hist_01',
+    stationName: 'Vijayawada Central',
+    stationAddress: 'MG Road, Vijayawada',
     city: 'Vijayawada',
-    chargerId: 'CH-005',
-    date: 'Yesterday, 11:06 AM',
-    startTime: '11:06 AM',
-    endTime: '11:48 AM',
+    chargerId: 'CH-027',
+    vehicleName: 'Tata Nexon EV',
+    vehiclePlate: 'AP-39-AB-1234',
+    vehicleType: 'Car',
     energyConsumedKWh: 31.5,
     durationMinutes: 42,
     ratePerKWh: 12,
     totalCostINR: 457.84,
-    vehicleName: 'Tata Nexon EV Max',
-    vehiclePlate: 'AP 39 AB 1234',
-    vehicleType: 'Car',
+    date: '2024-12-15',
+    startTime: '14:20',
+    endTime: '15:02',
     status: 'completed',
   },
   {
-    id: 'ch-hist-02',
-    stationName: 'Visakhapatnam Beach Road Point',
-    city: 'Visakhapatnam',
-    chargerId: 'CH-015',
-    date: '22 Oct, 03:15 PM',
-    startTime: '03:15 PM',
-    endTime: '03:55 PM',
-    energyConsumedKWh: 28.2,
-    durationMinutes: 40,
-    ratePerKWh: 12,
-    totalCostINR: 395.2,
-    vehicleName: 'Tata Nexon EV Max',
-    vehiclePlate: 'AP 39 AB 1234',
-    vehicleType: 'Car',
-    status: 'completed',
-  },
-  {
-    id: 'ch-hist-03',
-    stationName: 'Guntur City Express Hub',
-    city: 'Guntur',
-    chargerId: 'CH-099',
-    date: '18 Oct, 08:30 AM',
-    startTime: '08:30 AM',
-    endTime: '09:00 AM',
-    energyConsumedKWh: 18.0,
-    durationMinutes: 30,
-    ratePerKWh: 12,
-    totalCostINR: 252.0,
-    vehicleName: 'Tata Nexon EV Max',
-    vehiclePlate: 'AP 39 AB 1234',
-    vehicleType: 'Car',
+    id: 'hist_02',
+    stationName: 'Vijayawada Central',
+    stationAddress: 'MG Road, Vijayawada',
+    city: 'Vijayawada',
+    chargerId: 'CH-003',
+    vehicleName: 'Ola S1 Pro',
+    vehiclePlate: 'AP-39-CD-5678',
+    vehicleType: 'Bike',
+    energyConsumedKWh: 3.8,
+    durationMinutes: 45,
+    ratePerKWh: 8,
+    totalCostINR: 41.78,
+    date: '2024-12-14',
+    startTime: '10:15',
+    endTime: '11:00',
     status: 'completed',
   },
 ];
@@ -137,55 +183,96 @@ const INITIAL_NOTIFICATIONS: CustomerNotification[] = [
   {
     id: 'notif_01',
     title: 'Charging Complete',
-    message: 'Your Nexon EV has reached 80% SoC at Vijayawada Central. 31.5 kWh delivered.',
-    timestamp: 'Yesterday',
+    message: 'Your Tata Nexon EV has finished charging. 31.5 kWh delivered.',
+    timestamp: '2h ago',
     isRead: false,
     type: 'charging',
-    targetRoute: '/activity',
+    targetRoute: '/customer/history',
   },
   {
     id: 'notif_02',
-    title: 'Upcoming Reservation',
-    message: 'Charger CH-005 is reserved for you today at 04:00 PM.',
-    timestamp: '2h ago',
+    title: 'Reservation Reminder',
+    message: 'Your reservation at Vijayawada Central starts in 15 minutes.',
+    timestamp: '3h ago',
     isRead: false,
     type: 'reservation',
-    targetRoute: '/bookings',
+    targetRoute: '/customer/reservations',
   },
   {
     id: 'notif_03',
     title: 'Wallet Recharged',
-    message: '₹1,000 has been credited to your Voltgrid Wallet.',
-    timestamp: '3h ago',
+    message: '₹1,000 has been added to your wallet. New balance: ₹1,250',
+    timestamp: '5h ago',
     isRead: true,
     type: 'wallet',
-    targetRoute: '/activity',
+    targetRoute: '/customer/wallet',
+  },
+  {
+    id: 'notif_04',
+    title: 'Wallet Balance Low',
+    message: 'Your wallet balance is below ₹200. Add money to continue charging.',
+    timestamp: '1d ago',
+    isRead: true,
+    type: 'alert',
+    targetRoute: '/customer/wallet',
+  },
+  {
+    id: 'notif_05',
+    title: 'Charger Back Online',
+    message: 'CH-027 at Vijayawada Central is now operational.',
+    timestamp: '2d ago',
+    isRead: true,
+    type: 'alert',
+    targetRoute: '/customer/chargers',
   },
 ];
 
 const INITIAL_TICKETS: SupportTicket[] = [
   {
     id: 'SUP-10284',
-    subject: 'Charger stopped at 82% SoC',
+    subject: 'Charger stopped unexpectedly during 120kW session',
     category: 'Charging Issues',
     status: 'In Progress',
-    stationName: 'Vijayawada Central Hub',
+    stationName: 'Vijayawada Central',
     chargerId: 'CH-005',
-    description: 'The fast charger paused session at 82% battery level. Transaction #10040.',
+    description: 'The high-speed charger stopped charging at 82% SoC unexpectedly. Transaction ID TXN-10040.',
     createdAt: '2024-12-15 11:20',
     lastUpdate: '2024-12-15 11:45',
     replies: [
       {
         id: 'rep_01',
         sender: 'customer',
-        message: 'The fast charger stopped at 82% SoC unexpectedly. Transaction ID TXN-10040.',
+        message: 'The high-speed charger stopped charging at 82% SoC unexpectedly. Transaction ID TXN-10040.',
         timestamp: '2024-12-15 11:20',
       },
       {
         id: 'rep_02',
         sender: 'support',
-        message: 'Hello Bala Krishna, telemetry indicates thermal management throttling by vehicle BMS. System operated normally and safely.',
+        message: 'Hello Bala Krishna, our telemetry indicates thermal cut-off triggered safely by vehicle BMS. We have recalibrated the unit and credited ₹50 wallet compensation.',
         timestamp: '2024-12-15 11:45',
+      },
+    ],
+  },
+  {
+    id: 'SUP-10192',
+    subject: 'GST Invoice revision for November sessions',
+    category: 'Wallet & Payments',
+    status: 'Resolved',
+    description: 'Need B2B revised invoice with company GSTIN updated for tax compliance.',
+    createdAt: '2024-12-05 14:10',
+    lastUpdate: '2024-12-06 09:30',
+    replies: [
+      {
+        id: 'rep_03',
+        sender: 'customer',
+        message: 'Need B2B revised invoice with company GSTIN updated for tax compliance.',
+        timestamp: '2024-12-05 14:10',
+      },
+      {
+        id: 'rep_04',
+        sender: 'support',
+        message: 'Revised GST tax invoice has been sent to your registered email address.',
+        timestamp: '2024-12-06 09:30',
       },
     ],
   },
@@ -200,50 +287,77 @@ class CustomerService {
   private tickets: SupportTicket[] = [...INITIAL_TICKETS];
 
   constructor() {
-    this.restore();
-  }
+    // Check if session storage has updated profile
+    const saved = sessionStorage.getItem('vg_customer_profile');
+    if (saved) {
+      try {
+        this.profile = JSON.parse(saved);
+      } catch {
+        // use default
+      }
+    }
 
-  private restore() {
-    try {
-      const p = localStorage.getItem('vg_cust_profile');
-      if (p) this.profile = JSON.parse(p);
-      const v = localStorage.getItem('vg_cust_vehicles');
-      if (v) this.vehicles = JSON.parse(v);
-      const r = localStorage.getItem('vg_cust_res');
-      if (r) this.reservations = JSON.parse(r);
-      const n = localStorage.getItem('vg_cust_notifs');
-      if (n) this.notifications = JSON.parse(n);
-      const t = localStorage.getItem('vg_cust_tickets');
-      if (t) this.tickets = JSON.parse(t);
-    } catch {
-      // defaults
+    const savedVehicles = sessionStorage.getItem('vg_customer_vehicles');
+    if (savedVehicles) {
+      try {
+        this.vehicles = JSON.parse(savedVehicles);
+      } catch {
+        // use default
+      }
+    }
+
+    const savedReservations = sessionStorage.getItem('vg_customer_reservations');
+    if (savedReservations) {
+      try {
+        this.reservations = JSON.parse(savedReservations);
+      } catch {
+        // use default
+      }
+    }
+
+    const savedHistory = sessionStorage.getItem('vg_customer_history');
+    if (savedHistory) {
+      try {
+        this.history = JSON.parse(savedHistory);
+      } catch {
+        // use default
+      }
+    }
+
+    const savedNotifications = sessionStorage.getItem('vg_customer_notifications');
+    if (savedNotifications) {
+      try {
+        this.notifications = JSON.parse(savedNotifications);
+      } catch {
+        // use default
+      }
+    }
+
+    const savedTickets = sessionStorage.getItem('vg_customer_tickets');
+    if (savedTickets) {
+      try {
+        this.tickets = JSON.parse(savedTickets);
+      } catch {
+        // use default
+      }
     }
   }
 
-  private persist() {
-    try {
-      localStorage.setItem('vg_cust_profile', JSON.stringify(this.profile));
-      localStorage.setItem('vg_cust_vehicles', JSON.stringify(this.vehicles));
-      localStorage.setItem('vg_cust_res', JSON.stringify(this.reservations));
-      localStorage.setItem('vg_cust_notifs', JSON.stringify(this.notifications));
-      localStorage.setItem('vg_cust_tickets', JSON.stringify(this.tickets));
-    } catch {
-      // fallback
-    }
+  private notifyNotifChange() {
+    sessionStorage.setItem('vg_customer_notifications', JSON.stringify(this.notifications));
+    window.dispatchEvent(new CustomEvent('powergrid_notifications_updated'));
   }
 
   async getDashboardData(): Promise<CustomerDashboardData> {
-    const bal = walletService.getBalance();
-    const primaryVehicle = this.vehicles.find((v) => v.isDefault) || this.vehicles[0];
-
-    if (API_CONFIG.IS_DEMO_MODE) {
+    if (ENV.IS_DEMO_MODE) {
       await new Promise((res) => setTimeout(res, 200));
+      const authBal = authoritativeWalletService.getBalance();
       return {
-        profile: { ...this.profile, walletBalance: bal },
-        walletBalance: bal,
+        profile: { ...this.profile, walletBalance: authBal },
+        walletBalance: authBal,
         activeSession: null,
         lastCharging: {
-          amountINR: 457.84,
+          amountINR: 457,
           energyKWh: 31.5,
           durationMin: 42,
         },
@@ -251,46 +365,48 @@ class CustomerService {
         vehicles: this.vehicles,
         nearbyStations: [
           {
-            id: 'st-01',
-            name: 'Vijayawada Central Hub',
+            id: 'st_01',
+            name: 'Benz Circle Hub',
             city: 'Vijayawada',
             distanceKm: 2.4,
             availablePoints: 4,
             totalPoints: 6,
-            powerKw: 120,
+            powerKw: 60,
             ratePerKWh: 12,
           },
           {
-            id: 'st-02',
+            id: 'st_02',
             name: 'MG Road Energy Park',
             city: 'Vijayawada',
             distanceKm: 4.8,
             availablePoints: 2,
             totalPoints: 4,
-            powerKw: 60,
+            powerKw: 120,
             ratePerKWh: 12,
           },
           {
-            id: 'st-03',
-            name: 'Benz Circle Fast Charger',
-            city: 'Vijayawada',
-            distanceKm: 3.1,
+            id: 'st_03',
+            name: 'Brodipet Energy Point',
+            city: 'Guntur',
+            distanceKm: 31.2,
             availablePoints: 3,
             totalPoints: 4,
-            powerKw: 150,
-            ratePerKWh: 14,
+            powerKw: 60,
+            ratePerKWh: 12,
           },
         ],
         unreadNotificationsCount: this.notifications.filter((n) => !n.isRead).length,
       };
     }
-
     return apiClient<CustomerDashboardData>('/customer/dashboard');
   }
 
   async getProfile(): Promise<CustomerProfile> {
-    const bal = walletService.getBalance();
-    return { ...this.profile, walletBalance: bal };
+    const authoritativeBalance = authoritativeWalletService.getBalance();
+    return {
+      ...this.profile,
+      walletBalance: authoritativeBalance,
+    };
   }
 
   async updateProfile(updates: Partial<CustomerProfile>): Promise<CustomerProfile> {
@@ -305,8 +421,9 @@ class CustomerService {
             .toUpperCase()
             .slice(0, 2)
         : this.profile.avatarInitials,
+      isProfileComplete: true,
     };
-    this.persist();
+    sessionStorage.setItem('vg_customer_profile', JSON.stringify(this.profile));
     return this.profile;
   }
 
@@ -326,25 +443,32 @@ class CustomerService {
       ...veh,
       id: `veh_${Date.now()}`,
       isDefault: shouldBePrimary,
-      chargingSessionsCount: 0,
+      chargingSessionsCount: veh.chargingSessionsCount ?? 0,
+      batteryPercentage: veh.batteryPercentage ?? 100,
       createdAt: new Date().toISOString(),
     };
 
     this.vehicles.push(newVeh);
-    this.persist();
+    sessionStorage.setItem('vg_customer_vehicles', JSON.stringify(this.vehicles));
     return newVeh;
   }
 
   async updateVehicle(id: string, updates: Partial<CustomerVehicle>): Promise<CustomerVehicle> {
     const idx = this.vehicles.findIndex((v) => v.id === id);
-    if (idx === -1) throw new Error('Vehicle not found.');
+    if (idx === -1) {
+      throw new Error('Vehicle not found.');
+    }
 
     if (updates.isDefault) {
       this.vehicles = this.vehicles.map((v) => ({ ...v, isDefault: false }));
     }
 
-    this.vehicles[idx] = { ...this.vehicles[idx], ...updates };
-    this.persist();
+    this.vehicles[idx] = {
+      ...this.vehicles[idx],
+      ...updates,
+    };
+
+    sessionStorage.setItem('vg_customer_vehicles', JSON.stringify(this.vehicles));
     return this.vehicles[idx];
   }
 
@@ -353,21 +477,26 @@ class CustomerService {
     if (!target) return false;
 
     this.vehicles = this.vehicles.filter((v) => v.id !== id);
+
+    // If deleted vehicle was primary and other vehicles exist, make first remaining vehicle primary
     if (target.isDefault && this.vehicles.length > 0) {
       this.vehicles[0].isDefault = true;
     }
-    this.persist();
+
+    sessionStorage.setItem('vg_customer_vehicles', JSON.stringify(this.vehicles));
     return true;
   }
 
   async setPrimaryVehicle(id: string): Promise<boolean> {
     const exists = this.vehicles.some((v) => v.id === id);
     if (!exists) return false;
+
     this.vehicles = this.vehicles.map((v) => ({
       ...v,
       isDefault: v.id === id,
     }));
-    this.persist();
+
+    sessionStorage.setItem('vg_customer_vehicles', JSON.stringify(this.vehicles));
     return true;
   }
 
@@ -380,27 +509,27 @@ class CustomerService {
       ...res,
       id: `res_${Date.now()}`,
       status: 'upcoming',
-      createdAt: new Date().toISOString(),
     };
     this.reservations.unshift(newReservation);
+    sessionStorage.setItem('vg_customer_reservations', JSON.stringify(this.reservations));
     this.notifications.unshift({
       id: `notif_${Date.now()}`,
       title: 'Reservation Confirmed',
-      message: `Charger slot at ${res.stationName} (${res.timeSlot}) is reserved.`,
+      message: `Your slot at ${res.stationName} (${res.timeSlot}) has been reserved.`,
       timestamp: 'Just now',
       isRead: false,
       type: 'reservation',
-      targetRoute: '/bookings',
+      targetRoute: '/customer/reservations',
     });
-    this.persist();
+    this.notifyNotifChange();
     return newReservation;
   }
 
   async cancelReservation(id: string): Promise<boolean> {
     this.reservations = this.reservations.map((r) =>
-      r.id === id ? { ...r, status: 'cancelled' as const } : r
+      r.id === id ? { ...r, status: 'cancelled' } : r
     );
-    this.persist();
+    sessionStorage.setItem('vg_customer_reservations', JSON.stringify(this.reservations));
     return true;
   }
 
@@ -408,74 +537,156 @@ class CustomerService {
     return [...this.history];
   }
 
-  async addChargingHistoryItem(item: ChargingHistoryItem): Promise<void> {
-    this.history.unshift(item);
-    localStorage.setItem('vg_cust_history', JSON.stringify(this.history));
+  async getWalletTransactions(): Promise<WalletTransaction[]> {
+    return authoritativeWalletService.toWalletTransactions();
+  }
+
+  async addMoney(amountINR: number, paymentMethod: string = 'UPI'): Promise<{ balance: number; transaction: WalletTransaction }> {
+    const txnNum = Math.floor(100000 + Math.random() * 900000);
+    const dateStr = new Date().toISOString().replace(/\D/g, '').slice(0, 8);
+    const { balance, record } = await authoritativeWalletService.creditFromPayment({
+      verification: {
+        success: true,
+        transactionId: `VG-TXN-${dateStr}-${txnNum}`,
+        gatewayReferenceId: `pay_rzp_${Math.random().toString(36).substring(2, 10)}`,
+        amountINR,
+        currency: 'INR',
+        paymentMethod,
+        paymentDetailsSummary: `${paymentMethod} Top-up`,
+        timestamp: new Date().toISOString(),
+        orderId: `ord_${Date.now()}`,
+        idempotencyKey: `topup_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`,
+        receiptNumber: `RCP-${dateStr}-${Math.floor(1000 + Math.random() * 9000)}`,
+      },
+      customerName: this.profile.name,
+      customerPhone: this.profile.phoneNumber,
+    });
+
+    this.profile.walletBalance = balance;
+
+    const newTxn: WalletTransaction = {
+      id: record.id,
+      type: record.type,
+      title: record.title,
+      description: record.description,
+      amountINR: record.amountINR,
+      date: record.date,
+      status: record.status,
+      balanceAfterINR: record.balanceAfterINR,
+      paymentMethod: record.paymentMethod,
+    };
+
+    this.notifications.unshift({
+      id: `notif_${Date.now()}`,
+      title: 'Wallet Recharged',
+      message: `₹${amountINR.toLocaleString('en-IN')} has been added to your wallet. New balance: ₹${balance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
+      timestamp: 'Just now',
+      isRead: false,
+      type: 'wallet',
+      targetRoute: '/customer/wallet',
+    });
+    this.notifyNotifChange();
+
+    return {
+      balance,
+      transaction: newTxn,
+    };
   }
 
   async getNotifications(): Promise<CustomerNotification[]> {
     return [...this.notifications];
   }
 
-  async markNotificationRead(id: string): Promise<void> {
-    this.notifications = this.notifications.map((n) => (n.id === id ? { ...n, isRead: true } : n));
-    this.persist();
+  async markNotificationAsRead(id: string): Promise<void> {
+    this.notifications = this.notifications.map((n) =>
+      n.id === id ? { ...n, isRead: true } : n
+    );
+    this.notifyNotifChange();
   }
 
-  async markAllNotificationsRead(): Promise<void> {
+  async markAllNotificationsAsRead(): Promise<void> {
     this.notifications = this.notifications.map((n) => ({ ...n, isRead: true }));
-    this.persist();
+    this.notifyNotifChange();
   }
 
   async getSupportTickets(): Promise<SupportTicket[]> {
     return [...this.tickets];
   }
 
-  async createSupportTicket(data: { subject: string; category: string; description: string; stationName?: string; chargerId?: string }): Promise<SupportTicket> {
-    const newTicket: SupportTicket = {
-      id: `SUP-${Math.floor(10000 + Math.random() * 90000)}`,
+  async createSupportTicket(data: {
+    subject: string;
+    category: string;
+    description: string;
+    stationName?: string;
+    chargerId?: string;
+  }): Promise<SupportTicket> {
+    await new Promise((res) => setTimeout(res, 400));
+    const now = new Date();
+    const formattedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const tckNumber = Math.floor(10285 + Math.random() * 89000);
+
+    const tck: SupportTicket = {
+      id: `SUP-${tckNumber}`,
       subject: data.subject,
       category: data.category,
       description: data.description,
       stationName: data.stationName,
       chargerId: data.chargerId,
       status: 'Open',
-      createdAt: 'Just now',
+      createdAt: formattedDate,
       lastUpdate: 'Just now',
       replies: [
         {
           id: `rep_${Date.now()}`,
           sender: 'customer',
           message: data.description,
-          timestamp: 'Just now',
+          timestamp: formattedDate,
         },
       ],
     };
-    this.tickets.unshift(newTicket);
-    this.persist();
-    return newTicket;
+
+    this.tickets.unshift(tck);
+    sessionStorage.setItem('vg_customer_tickets', JSON.stringify(this.tickets));
+    return tck;
   }
 
-  async replyTicket(ticketId: string, message: string): Promise<SupportTicket> {
+  async addTicketReply(ticketId: string, message: string): Promise<SupportTicket> {
     const idx = this.tickets.findIndex((t) => t.id === ticketId);
-    if (idx === -1) throw new Error('Ticket not found.');
+    if (idx === -1) throw new Error('Ticket not found');
+
+    const now = new Date();
+    const formattedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
     const newReply = {
       id: `rep_${Date.now()}`,
       sender: 'customer' as const,
       message,
-      timestamp: 'Just now',
+      timestamp: formattedDate,
     };
 
-    const updated = {
+    const updatedTicket: SupportTicket = {
       ...this.tickets[idx],
       lastUpdate: 'Just now',
+      status: this.tickets[idx].status === 'Resolved' || this.tickets[idx].status === 'Closed' ? 'Open' : this.tickets[idx].status,
       replies: [...(this.tickets[idx].replies || []), newReply],
     };
 
-    this.tickets[idx] = updated;
-    this.persist();
-    return updated;
+    this.tickets[idx] = updatedTicket;
+    sessionStorage.setItem('vg_customer_tickets', JSON.stringify(this.tickets));
+    return updatedTicket;
+  }
+
+  async updateTicketStatus(ticketId: string, status: SupportTicket['status']): Promise<SupportTicket> {
+    const idx = this.tickets.findIndex((t) => t.id === ticketId);
+    if (idx === -1) throw new Error('Ticket not found');
+
+    this.tickets[idx] = {
+      ...this.tickets[idx],
+      status,
+      lastUpdate: 'Just now',
+    };
+    sessionStorage.setItem('vg_customer_tickets', JSON.stringify(this.tickets));
+    return this.tickets[idx];
   }
 }
 

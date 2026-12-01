@@ -1,0 +1,77 @@
+.vg-phone-input-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.vg-phone-input__label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-bottom: 8px;
+}
+
+.vg-phone-input__wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.vg-phone-input__prefix {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.vg-phone-input__field {
+  flex: 1;
+  height: 48px;
+  padding: 0 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  color: #ffffff;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.vg-phone-input__field::placeholder {
+  color: #64748b;
+}
+
+.vg-phone-input__field:focus {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #39e600;
+  box-shadow: 0 0 0 3px rgba(57, 230, 0, 0.2);
+}
+
+.vg-phone-input__wrapper--error .vg-phone-input__field {
+  border-color: #ef4444;
+}
+
+.vg-phone-input__wrapper--error .vg-phone-input__field:focus {
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+}
+
+.vg-phone-input__error-text {
+  font-size: 0.825rem;
+  color: #ef4444;
+  margin-top: 6px;
+  font-weight: 500;
+}

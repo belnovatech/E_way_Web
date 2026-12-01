@@ -1,0 +1,71 @@
+/* ==========================================================================
+   SEARCH BAR — PROPORTIONED & PRECISE ALIGNMENT
+   ========================================================================== */
+
+.pg-sbar {
+  width: 100%;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+}
+
+.pg-sbar__wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.pg-sbar__icon {
+  position: absolute;
+  left: 14px;
+  color: #00d4f2;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.pg-sbar__input {
+  width: 100%;
+  height: 46px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 0 42px 0 44px;
+  font-size: 0.92rem;
+  color: #ffffff;
+  outline: none;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.pg-sbar__input::placeholder {
+  color: #64748b;
+}
+
+.pg-sbar__input:focus {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #39e600;
+  box-shadow: 0 0 0 3px rgba(57, 230, 0, 0.18);
+}
+
+.pg-sbar__clear-btn {
+  position: absolute;
+  right: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #cbd5e1;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.15s ease;
+}
+
+.pg-sbar__clear-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}

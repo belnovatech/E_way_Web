@@ -4,18 +4,26 @@ import {
   ChargerQRPayload,
 } from '../types/charging';
 import { CustomerReservation, CustomerVehicle } from '../types/customer';
-import { customerService } from './customerService';
+import { chargingApiService } from '../api/services/charging/chargingApiService';
 import { authoritativeWalletService } from './walletService';
+import { chargingNotificationService } from './chargingNotificationService';
+import { receiptEmailService } from './receiptEmailService';
+import { customerService } from './customerService';
 
 const SESSION_STORAGE_KEY = 'vg_active_charging_session';
 const SUMMARY_STORAGE_KEY = 'vg_latest_charging_summary';
+const RESERVATION_STORAGE_KEY = 'vg_session_reservation_data';
 
 type SessionListener = (session: ChargingSession | null) => void;
 
 class ChargingSessionService {
   private activeSession: ChargingSession | null = null;
   private listeners: Set<SessionListener> = new Set();
-  private intervalId: number | null = null;
+  private pollIntervalId: number | null = null;
+  private tickIntervalId: number | null = null;
+  private targetBatteryPercentage: number = 80;
+  private amountToReserve: number = 500;
+  private initialBalance: number = 0;
 
   constructor() {
     this.restoreSession();
@@ -28,8 +36,14 @@ class ChargingSessionService {
         const parsed: ChargingSession = JSON.parse(saved);
         if (parsed && parsed.status === 'CHARGING') {
           this.activeSession = parsed;
-          this.startSimulationTimer();
         }
+      }
+      const resData = sessionStorage.getItem(RESERVATION_STORAGE_KEY);
+      if (resData) {
+        const parsed = JSON.parse(resData);
+        this.targetBatteryPercentage = parsed.targetBatteryPercentage || 80;
+        this.amountToReserve = parsed.amountToReserve || 500;
+        this.initialBalance = parsed.initialBalance || 0;
       }
     } catch {
       this.activeSession = null;
@@ -47,8 +61,17 @@ class ChargingSessionService {
   private notify() {
     if (this.activeSession) {
       sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(this.activeSession));
+      sessionStorage.setItem(
+        RESERVATION_STORAGE_KEY,
+        JSON.stringify({
+          targetBatteryPercentage: this.targetBatteryPercentage,
+          amountToReserve: this.amountToReserve,
+          initialBalance: this.initialBalance,
+        })
+      );
     } else {
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      sessionStorage.removeItem(RESERVATION_STORAGE_KEY);
     }
     this.listeners.forEach((listener) => listener(this.activeSession));
   }
@@ -62,202 +85,233 @@ class ChargingSessionService {
   }
 
   /**
-   * Start a new charging session starting strictly from ZERO
+   * Synchronize active charging session from backend (/v1/charging/sessions/active).
+   */
+  public async syncActiveSession(): Promise<ChargingSession | null> {
+    try {
+      const live = await chargingApiService.getActiveSession();
+      this.activeSession = live;
+      if (live && live.status === 'CHARGING') {
+        this.startPolling();
+      } else {
+        this.stopTimers();
+      }
+      this.notify();
+      return live;
+    } catch {
+      return this.activeSession;
+    }
+  }
+
+  public async getSessionById(sessionId: string | number): Promise<ChargingSession> {
+    return chargingApiService.getSessionById(sessionId);
+  }
+
+  /**
+   * Start a new charging session via POST /v1/charging/sessions
+   * Pre-reserves estimated amount from wallet and initializes target telemetry tracking.
    */
   public async startSession(params: {
     charger: ChargerQRPayload;
     vehicle?: CustomerVehicle;
     reservation?: CustomerReservation;
+    targetBatteryPercentage?: number;
+    amountToReserve?: number;
   }): Promise<ChargingSession> {
-    // Stop any existing session
-    this.stopSimulationTimer();
+    this.stopTimers();
 
-    const profile = await customerService.getProfile();
-    const vehicles = await customerService.getVehicles();
-    
-    // Determine vehicle
-    let selectedVehicle = params.vehicle;
-    if (!selectedVehicle && params.reservation?.vehicleName) {
-      selectedVehicle = vehicles.find(
-        (v) => v.name.toLowerCase() === params.reservation?.vehicleName?.toLowerCase() ||
-               v.licensePlate === params.reservation?.vehiclePlate
-      );
-    }
-    if (!selectedVehicle) {
-      selectedVehicle = vehicles.find((v) => v.isDefault) || vehicles[0] || {
-        id: 'veh_def',
-        name: 'Tata Nexon EV',
-        model: 'Nexon EV Max',
-        type: 'Car',
-        licensePlate: 'AP-39-AB-1234',
-        batteryCapacityKWh: 40.5,
-        connector: 'CCS2',
-        batteryPercentage: 22,
-        isDefault: true,
-        ratePerKWh: 12,
-      };
-    }
+    this.initialBalance = authoritativeWalletService.getBalance();
+    this.targetBatteryPercentage = params.targetBatteryPercentage || 80;
+    this.amountToReserve = params.amountToReserve || 500;
 
-    const initialWallet = profile.walletBalance || 1000;
-    const startSoc = selectedVehicle.batteryPercentage || 20;
-
-    const newSession: ChargingSession = {
-      sessionId: `SES-${Date.now().toString().slice(-6)}`,
-      reservationId: params.reservation?.id,
+    const started = await chargingApiService.startSession({
       chargerId: params.charger.chargerId,
-      stationId: params.charger.stationId,
-      stationName: params.charger.stationName,
-      location: params.charger.location,
-      vehicleName: selectedVehicle.name || selectedVehicle.model || 'Tata Nexon EV',
-      vehiclePlate: selectedVehicle.licensePlate,
-      vehicleBatteryCapacityKWh: selectedVehicle.batteryCapacityKWh || 40.5,
-      vehicleStartBatteryPercentage: startSoc,
-      connectorType: params.charger.connectorType || 'CCS2',
-      powerKw: params.charger.powerKw || 120,
-      ratePerKwh: params.charger.ratePerKwh || 12,
-      energyDeliveredKwh: 0,
-      durationSeconds: 0,
-      currentCost: 0,
-      walletRemaining: initialWallet,
-      initialWalletBalance: initialWallet,
-      batteryPercentage: startSoc,
-      status: 'CHARGING',
-      startedAt: new Date().toISOString(),
+      vehicleId: params.vehicle ? Number(params.vehicle.id) : null,
+      reservationId: params.reservation ? Number(params.reservation.id) : null,
+    });
+
+    this.activeSession = {
+      ...started,
+      targetBatteryPercentage: this.targetBatteryPercentage,
+      reservedAmountINR: this.amountToReserve,
     };
 
-    this.activeSession = newSession;
     this.notify();
-    this.startSimulationTimer();
+    this.startPolling();
 
-    return newSession;
+    // Trigger initial notification check
+    chargingNotificationService.processTelemetry({
+      sessionId: String(started.sessionId),
+      batteryPercentage: started.batteryPercentage,
+      vehicleName: started.vehicleName,
+      stationName: started.stationName,
+    });
+
+    return this.activeSession;
   }
 
-  private startSimulationTimer() {
-    this.stopSimulationTimer();
+  private startPolling() {
+    this.stopTimers();
 
-    // Simulation tick every 1000ms
-    this.intervalId = window.setInterval(() => {
-      this.tick();
+    // Update duration ticker every 1s for smooth live display
+    this.tickIntervalId = window.setInterval(() => {
+      if (!this.activeSession || this.activeSession.status !== 'CHARGING') {
+        this.stopTimers();
+        return;
+      }
+      this.activeSession = {
+        ...this.activeSession,
+        durationSeconds: this.activeSession.durationSeconds + 1,
+      };
+      this.notify();
     }, 1000);
+
+    // Sync authoritative telemetry from backend every 4s
+    this.pollIntervalId = window.setInterval(async () => {
+      if (!this.activeSession?.sessionId) return;
+      try {
+        const latest = await chargingApiService.getSessionById(this.activeSession.sessionId);
+        if (latest.status !== 'CHARGING') {
+          this.stopTimers();
+          this.activeSession = null;
+          this.notify();
+        } else {
+          this.activeSession = {
+            ...latest,
+            targetBatteryPercentage: this.targetBatteryPercentage,
+            reservedAmountINR: this.amountToReserve,
+          };
+          this.notify();
+
+          // Process all 8 threshold notifications (15, 30, 45, 60, 75, 80, 90, 100%)
+          chargingNotificationService.processTelemetry({
+            sessionId: String(latest.sessionId),
+            batteryPercentage: latest.batteryPercentage,
+            vehicleName: latest.vehicleName,
+            stationName: latest.stationName,
+          });
+
+          // Check target battery percentage control: auto stop when target reached!
+          if (
+            this.targetBatteryPercentage &&
+            latest.batteryPercentage >= this.targetBatteryPercentage
+          ) {
+            console.log(
+              `Target charge of ${this.targetBatteryPercentage}% reached (current: ${latest.batteryPercentage}%). Triggering automatic stop and settlement.`
+            );
+            await this.stopSession();
+          }
+        }
+      } catch {
+        // retain current state on transient poll error
+      }
+    }, 4000);
   }
 
-  private stopSimulationTimer() {
-    if (this.intervalId !== null) {
-      clearInterval(this.intervalId);
-      this.intervalId = null;
+  private stopTimers() {
+    if (this.tickIntervalId !== null) {
+      clearInterval(this.tickIntervalId);
+      this.tickIntervalId = null;
+    }
+    if (this.pollIntervalId !== null) {
+      clearInterval(this.pollIntervalId);
+      this.pollIntervalId = null;
     }
   }
 
   /**
-   * Internal tick to increment charging parameters dynamically
-   */
-  private tick() {
-    if (!this.activeSession || this.activeSession.status !== 'CHARGING') {
-      this.stopSimulationTimer();
-      return;
-    }
-
-    const session = { ...this.activeSession };
-    session.durationSeconds += 1;
-
-    // Realistic demo energy accumulation:
-    // Power (kW) charging dynamic rate with slight random variance
-    // In demo mode: increment energy smoothly so user sees live numbers count up
-    // e.g. ~0.05 to 0.1 kWh per second simulation rate for clear visual progression
-    const baseIncrement = (session.powerKw / 3600) * 1.8; // accelerated demo simulation
-    const variation = (Math.random() * 0.02 - 0.01);
-    const stepEnergy = Math.max(0.01, baseIncrement + variation);
-
-    session.energyDeliveredKwh = Number((session.energyDeliveredKwh + stepEnergy).toFixed(2));
-    session.currentCost = Number((session.energyDeliveredKwh * session.ratePerKwh).toFixed(2));
-    session.walletRemaining = Math.max(0, Number((session.initialWalletBalance - session.currentCost).toFixed(2)));
-
-    // Battery calculation
-    const addedSoc = (session.energyDeliveredKwh / (session.vehicleBatteryCapacityKWh || 40.5)) * 100;
-    session.batteryPercentage = Math.min(100, Math.round(session.vehicleStartBatteryPercentage + addedSoc));
-
-    this.activeSession = session;
-    this.notify();
-  }
-
-  /**
-   * Stop the active session and generate final summary
+   * Stop and bill the active session via POST /v1/charging/sessions/{session_id}/stop
+   * Calculates actual costs, settles wallet reservation, refunds unused amount, and sends receipt.
    */
   public async stopSession(): Promise<ChargingSummaryData | null> {
-    this.stopSimulationTimer();
+    this.stopTimers();
 
     if (!this.activeSession) {
+      const live = await this.syncActiveSession();
+      if (!live) {
+        return this.getLatestSummary();
+      }
+    }
+
+    const targetId = this.activeSession?.sessionId;
+    if (!targetId) {
       return this.getLatestSummary();
     }
 
-    const session = { ...this.activeSession };
-    session.status = 'COMPLETED';
-    session.stoppedAt = new Date().toISOString();
+    const stoppedSession = this.activeSession;
+    const backendSummary = await chargingApiService.stopSession(targetId);
 
-    const hours = Math.floor(session.durationSeconds / 3600);
-    const mins = Math.floor((session.durationSeconds % 3600) / 60);
-    const secs = session.durationSeconds % 60;
-    const durationFormatted =
-      hours > 0
-        ? `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
-        : `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    // Accurate financial settlement audit
+    const actualCostINR = Number((backendSummary.totalCost ?? 0).toFixed(2));
+    const reservedAmountINR = Number(
+      (this.amountToReserve || Math.max(50, actualCostINR)).toFixed(2)
+    );
+    const refundAmountINR = Number(
+      Math.max(0, reservedAmountINR - actualCostINR).toFixed(2)
+    );
+    const finalWalletBalanceINR = Number(
+      (backendSummary.walletRemaining ?? 0).toFixed(2)
+    );
+    const initialWalletBalanceINR = Number(
+      (this.initialBalance || finalWalletBalanceINR + actualCostINR).toFixed(2)
+    );
+    const txnRef = `TXN-EWAY-${targetId}-${Date.now().toString(36).toUpperCase()}`;
 
-    const summary: ChargingSummaryData = {
-      sessionId: session.sessionId,
-      chargerId: session.chargerId,
-      stationName: session.stationName,
-      location: session.location,
-      vehicleName: session.vehicleName,
-      vehiclePlate: session.vehiclePlate,
-      energyDeliveredKwh: session.energyDeliveredKwh,
-      durationSeconds: session.durationSeconds,
-      durationFormatted,
-      totalCost: session.currentCost,
-      ratePerKwh: session.ratePerKwh,
-      walletRemaining: session.walletRemaining,
-      startedAt: session.startedAt,
-      stoppedAt: session.stoppedAt,
-      finalBatteryPercentage: session.batteryPercentage,
+    const enrichedSummary: ChargingSummaryData = {
+      ...backendSummary,
+      sessionId: String(backendSummary.sessionId || targetId),
+      sessionNumber: (backendSummary as any).sessionNumber || `SES-${targetId}`,
+      transactionReference: txnRef,
+      initialWalletBalanceINR,
+      reservedAmountINR,
+      actualCostINR,
+      refundAmountINR,
+      finalWalletBalanceINR,
     };
 
-    // Save summary to session storage
-    sessionStorage.setItem(SUMMARY_STORAGE_KEY, JSON.stringify(summary));
-
-    // Deduct cost and save history in customer service
-    try {
-      if (session.currentCost > 0) {
-        await authoritativeWalletService.debitWallet({
-          amountINR: session.currentCost,
-          title: 'Charging Session Completed',
-          description: `${session.stationName} · ${session.energyDeliveredKwh} kWh delivered`,
-          category: 'charging_fee',
-          metadata: {
-            stationName: session.stationName,
-            chargerId: session.chargerId,
-            kwh: session.energyDeliveredKwh,
-            duration: summary.durationFormatted,
-          },
-        });
-      } else {
-        await customerService.updateProfile({ walletBalance: session.walletRemaining });
-      }
-
-      if (session.reservationId) {
-        // mark reservation completed
-        const reservations = await customerService.getReservations();
-        const target = reservations.find((r) => r.id === session.reservationId);
-        if (target) {
-          target.status = 'completed';
-        }
-      }
-    } catch {
-      // ignore
-    }
+    sessionStorage.setItem(SUMMARY_STORAGE_KEY, JSON.stringify(enrichedSummary));
 
     this.activeSession = null;
     this.notify();
 
-    return summary;
+    // Trigger automatic verified receipt and email dispatch
+    try {
+      const profile = await customerService.getProfile();
+      receiptEmailService.generateAndSendReceipt({
+        sessionId: String(enrichedSummary.sessionId),
+        sessionNumber: enrichedSummary.sessionNumber,
+        stationName: enrichedSummary.stationName,
+        location: enrichedSummary.location,
+        chargerId: enrichedSummary.chargerId,
+        vehicleName: enrichedSummary.vehicleName,
+        vehiclePlate: enrichedSummary.vehiclePlate || stoppedSession?.vehiclePlate,
+        batteryCapacityKWh: stoppedSession?.vehicleBatteryCapacityKWh || 40.5,
+        initialBatteryPercentage: stoppedSession?.vehicleStartBatteryPercentage ?? 20,
+        finalBatteryPercentage: enrichedSummary.finalBatteryPercentage,
+        energyDeliveredKwh: enrichedSummary.energyDeliveredKwh,
+        ratePerKwh: enrichedSummary.ratePerKwh,
+        durationFormatted: enrichedSummary.durationFormatted,
+        durationSeconds: enrichedSummary.durationSeconds,
+        startedAt: enrichedSummary.startedAt,
+        stoppedAt: enrichedSummary.stoppedAt,
+        totalCost: enrichedSummary.totalCost,
+        initialWalletBalance: initialWalletBalanceINR,
+        reservedAmount: reservedAmountINR,
+        walletRemaining: finalWalletBalanceINR,
+        customerName: profile?.name || 'EV Driver',
+        customerEmail: profile?.email || '',
+        customerPhone: profile?.phoneNumber,
+        costBreakdown: enrichedSummary.costBreakdown,
+      });
+    } catch (e) {
+      console.warn('Receipt dispatch notification error:', e);
+    }
+
+    // Refresh wallet balance & ledger from backend after billing
+    authoritativeWalletService.syncFromBackend().catch(() => { });
+    window.dispatchEvent(new CustomEvent('powergrid_notifications_updated'));
+
+    return enrichedSummary;
   }
 
   public getLatestSummary(): ChargingSummaryData | null {

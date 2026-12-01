@@ -1,0 +1,1074 @@
+/* ==========================================================================
+   Eway to Your EVs - Premium Customer Wallet Styles
+   AI Glassmorphism Design System
+   ========================================================================== */
+
+.eway-wallet-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* Toast Notification */
+.eway-wallet__toast {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  background-color: rgba(11, 27, 42, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  border-left: 4px solid #39E600;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 10001;
+  animation: ewaySlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.eway-wallet__toast-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: #39E600;
+  color: #0B1B2A;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+}
+
+.eway-wallet__toast-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   1. HERO WALLET BALANCE CARD
+   ========================================================================== */
+.eway-wallet__hero {
+  position: relative;
+  background: linear-gradient(135deg, rgba(11, 27, 52, 0.85) 0%, rgba(15, 36, 68, 0.8) 60%, rgba(10, 25, 48, 0.9) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 32px 36px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.eway-wallet__hero-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.eway-wallet__hero-badge-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.eway-wallet__hero-logo-wrap {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #0B1B2A;
+  box-shadow: 0 0 10px rgba(57, 230, 0, 0.5);
+  flex-shrink: 0;
+}
+
+.eway-wallet__hero-logo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.eway-wallet__hero-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #39E600;
+}
+
+.eway-wallet__active-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #39E600;
+  background-color: rgba(57, 230, 0, 0.15);
+  border: 1px solid rgba(57, 230, 0, 0.35);
+  padding: 2px 8px;
+  border-radius: 9999px;
+  letter-spacing: 0.04em;
+}
+
+.eway-wallet__balance-group {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.eway-wallet__balance-currency {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #39E600;
+  line-height: 1;
+}
+
+.eway-wallet__balance {
+  font-size: 3.2rem;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin: 0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.eway-wallet__balance-label {
+  font-size: 0.92rem;
+  color: #94A3B8;
+  margin: 0;
+  max-width: 540px;
+  line-height: 1.4;
+}
+
+.eway-wallet__hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.eway-wallet__add-money-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 26px;
+  border-radius: 12px;
+  border: none;
+  background: #39E600;
+  color: #060D19;
+  font-size: 0.96rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(57, 230, 0, 0.35);
+  transition: all 0.2s ease;
+}
+
+.eway-wallet__add-money-btn:hover {
+  background: #44FF00;
+  box-shadow: 0 6px 20px rgba(57, 230, 0, 0.5);
+  transform: translateY(-1px);
+}
+
+.eway-wallet__add-card-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.eway-wallet__add-card-btn:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.eway-wallet__statement-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 18px;
+  border-radius: 12px;
+  border: none;
+  background-color: transparent;
+  color: #94A3B8;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.eway-wallet__statement-btn:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   2. SUMMARY STAT CARDS (4 CARDS)
+   ========================================================================== */
+.eway-wallet__summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.eway-wallet__summary-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(11, 23, 44, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  transition: all 0.2s ease;
+}
+
+.eway-wallet__summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.eway-wallet__summary-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.eway-wallet__summary-icon--green {
+  background-color: rgba(57, 230, 0, 0.12);
+  color: #39E600;
+  border: 1px solid rgba(57, 230, 0, 0.25);
+}
+
+.eway-wallet__summary-icon--navy {
+  background-color: rgba(56, 189, 248, 0.12);
+  color: #38BDF8;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.eway-wallet__summary-icon--emerald {
+  background-color: rgba(56, 189, 248, 0.12);
+  color: #38BDF8;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.eway-wallet__summary-icon--lime {
+  background-color: rgba(57, 230, 0, 0.12);
+  color: #39E600;
+  border: 1px solid rgba(57, 230, 0, 0.25);
+}
+
+.eway-wallet__summary-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.eway-wallet__summary-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.eway-wallet__summary-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #94A3B8;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   3. SAVED PAYMENT METHODS SECTION
+   ========================================================================== */
+.eway-wallet__saved-container {
+  background: rgba(11, 23, 44, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.eway-wallet__saved-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.eway-wallet__section-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.eway-wallet__section-sub {
+  font-size: 0.85rem;
+  color: #94A3B8;
+  margin: 4px 0 0 0;
+}
+
+.eway-wallet__add-method-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: none;
+  background-color: #39E600;
+  color: #060D19;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 2px 8px rgba(57, 230, 0, 0.3);
+}
+
+.eway-wallet__add-method-btn:hover {
+  background-color: #44FF00;
+}
+
+/* Saved Empty State */
+.eway-wallet__saved-empty {
+  padding: 36px 20px;
+  border-radius: 16px;
+  background-color: rgba(255, 255, 255, 0.02);
+  border: 2px dashed rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.eway-wallet__empty-icon {
+  font-size: 2.2rem;
+}
+
+.eway-wallet__empty-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+}
+
+.eway-wallet__empty-desc {
+  font-size: 0.85rem;
+  color: #94A3B8;
+  max-width: 420px;
+  margin: 0 0 8px 0;
+}
+
+/* Saved Cards Grid */
+.eway-wallet__saved-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.eway-wallet__method-card {
+  padding: 18px;
+  border-radius: 16px;
+  background-color: rgba(15, 30, 56, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: all 0.2s ease;
+}
+
+.eway-wallet__method-card:hover {
+  border-color: rgba(56, 189, 248, 0.35);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+  background-color: rgba(18, 36, 68, 0.75);
+}
+
+.eway-wallet__method-card--default {
+  border-color: #39E600 !important;
+  background: rgba(16, 34, 62, 0.85) !important;
+  box-shadow: 0 0 16px rgba(57, 230, 0, 0.25) !important;
+}
+
+.eway-wallet__card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eway-wallet__card-brand-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eway-wallet__card-type-icon {
+  font-size: 1.25rem;
+}
+
+.eway-wallet__card-brand-name {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.eway-wallet__badge-default {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #39E600;
+  background-color: rgba(57, 230, 0, 0.15);
+  border: 1px solid rgba(57, 230, 0, 0.35);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.eway-wallet__card-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.eway-wallet__card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.eway-wallet__card-sub {
+  font-size: 0.78rem;
+  color: #94A3B8;
+  font-weight: 500;
+}
+
+.eway-wallet__card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.eway-wallet__card-btn-default {
+  background: none;
+  border: none;
+  color: #39E600;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: all 0.15s ease;
+}
+
+.eway-wallet__card-btn-default:hover {
+  text-decoration: underline;
+}
+
+.eway-wallet__card-primary-indicator {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #39E600;
+}
+
+.eway-wallet__card-btn-delete {
+  background: none;
+  border: none;
+  color: #94A3B8;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+}
+
+.eway-wallet__card-btn-delete:hover {
+  color: #EF4444;
+  background-color: rgba(239, 68, 68, 0.15);
+}
+
+/* Add Card Dashed Box */
+.eway-wallet__add-card-placeholder {
+  min-height: 140px;
+  border-radius: 16px;
+  border: 2px dashed rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.02);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 16px;
+}
+
+.eway-wallet__add-card-placeholder:hover {
+  border-color: #39E600;
+  background-color: rgba(57, 230, 0, 0.05);
+}
+
+.eway-wallet__add-card-plus {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #39E600;
+  font-size: 1.1rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  transition: all 0.2s ease;
+}
+
+.eway-wallet__add-card-placeholder:hover .eway-wallet__add-card-plus {
+  background-color: #39E600;
+  color: #060D19;
+}
+
+.eway-wallet__add-card-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.eway-wallet__add-card-hint {
+  font-size: 0.72rem;
+  color: #94A3B8;
+}
+
+/* ==========================================================================
+   4. TRANSACTION HISTORY SECTION
+   ========================================================================== */
+.eway-wallet__tx-container {
+  background: rgba(11, 23, 44, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.eway-wallet__tx-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.eway-wallet__controls-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.eway-wallet__search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.eway-wallet__search-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 0.85rem;
+  color: #94A3B8;
+  pointer-events: none;
+}
+
+.eway-wallet__search-input {
+  padding: 10px 32px 10px 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 0.85rem;
+  color: #ffffff;
+  width: 220px;
+  transition: all 0.15s ease;
+  outline: none;
+}
+
+.eway-wallet__search-input:focus {
+  border-color: #39E600;
+  width: 260px;
+  box-shadow: 0 0 0 3px rgba(57, 230, 0, 0.15);
+}
+
+.eway-wallet__search-clear {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  color: #94A3B8;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.eway-wallet__sort-select {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.eway-wallet__sort-select option {
+  background: #0B172A;
+  color: #ffffff;
+}
+
+/* Filters */
+.eway-wallet__filters-bar {
+  display: flex;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 10px;
+  overflow-x: auto;
+}
+
+.eway-wallet__filters {
+  display: flex;
+  gap: 8px;
+}
+
+.eway-wallet__filter-tab {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94A3B8;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.eway-wallet__filter-tab:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.eway-wallet__filter-tab--active {
+  background-color: #39E600 !important;
+  color: #060D19 !important;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(57, 230, 0, 0.35);
+}
+
+/* Table */
+.eway-wallet__table-wrapper {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.eway-wallet__table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.88rem;
+}
+
+.eway-wallet__th {
+  background-color: rgba(14, 28, 55, 0.6);
+  padding: 14px 16px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #94A3B8;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+
+.eway-wallet__row {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.eway-wallet__row:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.eway-wallet__td {
+  padding: 14px 16px;
+  vertical-align: middle;
+  color: #ffffff;
+}
+
+.eway-wallet__td--date {
+  font-size: 0.82rem;
+  color: #94A3B8;
+  white-space: nowrap;
+}
+
+.eway-wallet__ref-code {
+  font-family: monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #38BDF8;
+  background-color: rgba(56, 189, 248, 0.12);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.eway-wallet__type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.eway-wallet__type-text--recharge {
+  background-color: rgba(57, 230, 0, 0.15);
+  color: #39E600;
+}
+
+.eway-wallet__type-text--charging {
+  background-color: rgba(56, 189, 248, 0.15);
+  color: #38BDF8;
+}
+
+.eway-wallet__type-text--refund {
+  background-color: rgba(139, 92, 246, 0.15);
+  color: #A78BFA;
+}
+
+.eway-wallet__method-sub {
+  display: block;
+  font-size: 0.72rem;
+  color: #94A3B8;
+  margin-top: 3px;
+}
+
+.eway-wallet__desc-main {
+  display: block;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.eway-wallet__desc-sub {
+  display: block;
+  font-size: 0.75rem;
+  color: #94A3B8;
+}
+
+.eway-wallet__amount--positive {
+  color: #39E600;
+  font-weight: 800;
+}
+
+.eway-wallet__amount--negative {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.eway-wallet__status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.eway-wallet__status-pill--success {
+  background-color: rgba(57, 230, 0, 0.15);
+  color: #39E600;
+}
+
+.eway-wallet__td--balance {
+  font-weight: 700;
+  color: #94A3B8;
+}
+
+.eway-wallet__view-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.eway-wallet__view-btn:hover {
+  background-color: #39E600;
+  color: #060D19;
+  border-color: #39E600;
+}
+
+/* Mobile Card List (Hidden on desktop) */
+.eway-wallet__mobile-list {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eway-wallet__mobile-card {
+  padding: 16px;
+  border-radius: 14px;
+  background-color: rgba(15, 30, 56, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.eway-wallet__mobile-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eway-wallet__mobile-card-type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eway-wallet__mobile-tx-id {
+  font-size: 0.75rem;
+  color: #38BDF8;
+  font-family: monospace;
+}
+
+.eway-wallet__mobile-amount {
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.eway-wallet__mobile-card-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.eway-wallet__mobile-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.eway-wallet__mobile-desc {
+  font-size: 0.8rem;
+  color: #94A3B8;
+}
+
+.eway-wallet__mobile-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.eway-wallet__mobile-date {
+  font-size: 0.75rem;
+  color: #94A3B8;
+}
+
+.eway-wallet__mobile-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eway-wallet__mobile-balance {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #94A3B8;
+}
+
+/* Pagination */
+.eway-wallet__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.eway-wallet__pagination-info {
+  font-size: 0.82rem;
+  color: #94A3B8;
+  font-weight: 500;
+}
+
+.eway-wallet__pagination-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eway-wallet__page-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.eway-wallet__page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.eway-wallet__page-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eway-wallet__page-num--active {
+  background-color: #39E600;
+  color: #060D19;
+  border-color: #39E600;
+}
+
+/* Animations */
+@keyframes ewaySlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (320px, 375px, 768px, 1024px, 1280px)
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .eway-wallet__summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .eway-wallet__table-wrapper {
+    display: none;
+  }
+  .eway-wallet__mobile-list {
+    display: flex;
+  }
+  .eway-wallet__hero {
+    padding: 24px;
+  }
+  .eway-wallet__balance {
+    font-size: 2.5rem;
+  }
+  .eway-wallet__hero-graphic {
+    display: none;
+  }
+  .eway-wallet__saved-container,
+  .eway-wallet__tx-container {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 540px) {
+  .eway-wallet__summary-grid {
+    grid-template-columns: 1fr;
+  }
+  .eway-wallet__hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .eway-wallet__add-money-btn,
+  .eway-wallet__add-card-btn,
+  .eway-wallet__statement-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .eway-wallet__search-input,
+  .eway-wallet__search-input:focus {
+    width: 100%;
+  }
+  .eway-wallet__controls-row {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

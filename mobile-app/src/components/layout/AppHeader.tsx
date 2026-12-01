@@ -1,14 +1,14 @@
-import React from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { ChevronLeft, Bell } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Bell, Menu, ArrowLeft } from 'lucide-react';
+import { customerService } from '../../services/customerService';
+import { MoreMenuSheet } from './MoreMenuSheet';
 import './AppHeader.css';
 
 interface AppHeaderProps {
   title?: string;
   showBack?: boolean;
   onBack?: () => void;
-  showNotifications?: boolean;
   hasUnread?: boolean;
 }
 
@@ -16,71 +16,92 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   title,
   showBack = false,
   onBack,
-  showNotifications = true,
-  hasUnread = true,
+  hasUnread,
 }) => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { user } = useAuth();
+  const [unreadCount, setUnreadCount] = useState<number>(2);
+  const [isMoreOpen, setIsMoreOpen] = useState<boolean>(false);
 
-  const handleBack = () => {
-    if (onBack) {
-      onBack();
-    } else {
-      navigate(-1);
-    }
-  };
+  useEffect(() => {
+    customerService.getNotifications().then((notifs) => {
+      setUnreadCount(notifs.filter((n) => !n.isRead).length);
+    });
+  }, []);
 
-  const getInitials = () => {
-    if (user?.name) {
-      const parts = user.name.split(' ');
-      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-      return user.name.slice(0, 2).toUpperCase();
-    }
-    return 'EV';
-  };
+  const effectiveUnread = hasUnread !== undefined ? (hasUnread ? unreadCount || 2 : 0) : unreadCount;
 
   return (
-    <header className="app-header">
-      <div className="app-header-inner">
-        <div className="app-header-left">
+    <>
+      <header className="eway-mobile-header">
+        <div className="eway-mobile-header-inner">
           {showBack ? (
-            <button className="app-header-back-btn" onClick={handleBack} aria-label="Go Back">
-              <ChevronLeft size={22} />
-            </button>
+            <div className="eway-mobile-header-left">
+              <button
+                type="button"
+                className="eway-header-back-btn"
+                onClick={onBack || (() => navigate(-1))}
+                aria-label="Go back"
+              >
+                <ArrowLeft size={22} />
+              </button>
+              {title && <h1 className="eway-header-title">{title}</h1>}
+            </div>
           ) : (
-            <div className="app-header-brand" onClick={() => navigate('/home')}>
-              <img src="/assets/voltgrid-ev-logo.png" alt="Voltgrid EV" className="app-header-logo" />
-              <span className="app-header-title">
-                VOLT<span className="app-header-title-accent">GRID</span>
-              </span>
+            <div
+              className="eway-mobile-brand-group"
+              onClick={() => navigate('/customer/dashboard')}
+            >
+              <div className="eway-header-logo-wrap">
+                <img
+                  src="/eway-logo.png"
+                  alt="Eway to Your EVs"
+                  className="eway-header-logo-img"
+                  onError={(e) => {
+                    // Fallback in case of image load delay
+                    (e.target as HTMLElement).style.display = 'none';
+                  }}
+                />
+              </div>
+              <div className="eway-header-brand-texts">
+                <span className="eway-header-brand-title">Eway to Your EVs</span>
+                <span className="eway-header-brand-sub">EV Charging Network</span>
+              </div>
             </div>
           )}
-          {showBack && title && <span className="app-header-title">{title}</span>}
-        </div>
 
-        <div className="app-header-actions">
-          {showNotifications && (
+          <div className="eway-header-right-actions">
+            {/* Notification Bell */}
             <button
-              className="app-header-icon-btn"
-              onClick={() => navigate('/notifications')}
+              type="button"
+              className="eway-header-icon-btn"
+              onClick={() => navigate('/customer/notifications')}
               aria-label="Notifications"
             >
-              <Bell size={20} />
-              {hasUnread && <span className="app-header-badge" />}
+              <Bell size={21} />
+              {effectiveUnread > 0 && (
+                <span className="eway-header-badge">{effectiveUnread}</span>
+              )}
             </button>
-          )}
 
-          <div
-            className="app-header-avatar"
-            onClick={() => navigate('/profile')}
-            style={{ cursor: 'pointer' }}
-            title={user?.name || 'My Profile'}
-          >
-            {getInitials()}
+            {/* More / Menu Drawer Toggle */}
+            <button
+              type="button"
+              className="eway-header-icon-btn eway-header-menu-btn"
+              onClick={() => setIsMoreOpen(true)}
+              aria-label="Menu"
+            >
+              <Menu size={22} />
+            </button>
           </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Slide-up secondary navigation sheet */}
+      <MoreMenuSheet
+        isOpen={isMoreOpen}
+        onClose={() => setIsMoreOpen(false)}
+        unreadCount={effectiveUnread}
+      />
+    </>
   );
 };

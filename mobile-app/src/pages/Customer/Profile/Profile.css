@@ -1,0 +1,773 @@
+/* ================================================================
+   POWERGRID / EWAY CUSTOMER PROFILE — AI GLASSMORPHISM REDESIGN
+   ================================================================ */
+
+.powergrid-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 680px;
+  box-sizing: border-box;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  color: #ffffff;
+}
+
+/* Toast Notification */
+.powergrid-profile__toast {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: rgba(8, 18, 38, 0.95);
+  color: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 20px rgba(57, 230, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 4px solid #39e600;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: powergrid-profile-toast-in 0.25s ease-out;
+}
+
+.powergrid-profile__toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background-color: #39e600;
+  color: #030814;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.powergrid-profile__toast-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+@keyframes powergrid-profile-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ================================================================
+   TOP HEADER
+   ================================================================ */
+.powergrid-profile__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.powergrid-profile__title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.powergrid-profile__edit-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 8px 18px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  transition: all 0.2s ease;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.powergrid-profile__edit-trigger:hover:not(:disabled) {
+  background: rgba(57, 230, 0, 0.12);
+  border-color: rgba(57, 230, 0, 0.35);
+  color: #39e600;
+  transform: translateY(-1px);
+}
+
+.powergrid-profile__edit-trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ================================================================
+   BODY CONTAINER
+   ================================================================ */
+.powergrid-profile__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+/* ================================================================
+   IDENTITY HERO (AVATAR & INFO)
+   ================================================================ */
+.powergrid-profile__identity {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.powergrid-profile__avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #39e600 0%, #00d4f2 100%);
+  color: #030814;
+  font-size: 1.85rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: -0.02em;
+  box-shadow: 0 0 24px rgba(0, 212, 242, 0.35);
+  flex-shrink: 0;
+}
+
+.powergrid-profile__identity-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.powergrid-profile__name {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.powergrid-profile__badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.powergrid-profile__verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(57, 230, 0, 0.12);
+  color: #39e600;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(57, 230, 0, 0.3);
+}
+
+.powergrid-profile__member-since {
+  font-size: 0.84rem;
+  color: #94a3b8;
+  margin: 2px 0 0 0;
+}
+
+/* ================================================================
+   PERSONAL INFORMATION CARD
+   ================================================================ */
+.powergrid-profile__card {
+  background: rgba(11, 23, 44, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  padding: 8px 24px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.powergrid-profile__info-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.powergrid-profile__info-row--last {
+  border-bottom: none;
+}
+
+.powergrid-profile__info-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #00d4f2;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.powergrid-profile__info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.powergrid-profile__info-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: capitalize;
+}
+
+.powergrid-profile__info-val {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+/* ================================================================
+   STATISTICS GRID (3 COLUMNS)
+   ================================================================ */
+.powergrid-profile__stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.powergrid-profile__stat-card {
+  background: rgba(11, 23, 44, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  outline: none;
+}
+
+.powergrid-profile__stat-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 212, 242, 0.4);
+  background: rgba(16, 33, 62, 0.82);
+  box-shadow: 0 8px 30px rgba(0, 212, 242, 0.15);
+}
+
+.powergrid-profile__stat-val {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.powergrid-profile__stat-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+/* ================================================================
+   QUICK LOWER NAVIGATION
+   ================================================================ */
+.powergrid-profile__nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.powergrid-profile__nav-item {
+  background: rgba(11, 23, 44, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  outline: none;
+}
+
+.powergrid-profile__nav-item:hover {
+  border-color: rgba(0, 212, 242, 0.4);
+  background: rgba(16, 33, 62, 0.82);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+
+.powergrid-profile__nav-item:hover .powergrid-profile__nav-arrow {
+  transform: translateX(4px);
+  color: #39e600;
+}
+
+.powergrid-profile__nav-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+}
+
+.powergrid-profile__nav-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.powergrid-profile__nav-icon-box--yellow {
+  background: rgba(250, 204, 21, 0.14);
+  color: #facc15;
+}
+
+.powergrid-profile__nav-icon-box--green {
+  background: rgba(57, 230, 0, 0.14);
+  color: #39e600;
+}
+
+.powergrid-profile__nav-icon-box--indigo {
+  background: rgba(99, 102, 241, 0.14);
+  color: #818cf8;
+}
+
+.powergrid-profile__nav-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.powergrid-profile__nav-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.powergrid-profile__nav-desc {
+  font-size: 0.82rem;
+  color: #94a3b8;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.powergrid-profile__nav-arrow {
+  color: #64748b;
+  transition: transform 0.2s ease, color 0.2s ease;
+  flex-shrink: 0;
+}
+
+/* ================================================================
+   LOGOUT BUTTON
+   ================================================================ */
+.powergrid-profile__logout-row {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 6px;
+}
+
+.powergrid-profile__logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1.5px solid rgba(239, 68, 68, 0.35);
+  color: #ef4444;
+  padding: 10px 22px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.powergrid-profile__logout-btn:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: #ef4444;
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3);
+  transform: translateY(-1px);
+}
+
+/* ================================================================
+   MODAL DIALOGS
+   ================================================================ */
+.powergrid-profile__modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(3, 8, 20, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.powergrid-profile__modal {
+  background: rgba(8, 18, 38, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 212, 242, 0.15);
+  padding: 28px;
+  box-sizing: border-box;
+  color: #ffffff;
+}
+
+.powergrid-profile__modal--small {
+  max-width: 400px;
+}
+
+.powergrid-profile__modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.powergrid-profile__modal-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+}
+
+.powergrid-profile__dialog-text {
+  font-size: 0.92rem;
+  color: #cbd5e1;
+  line-height: 1.5;
+  margin: 10px 0 24px 0;
+}
+
+.powergrid-profile__modal-close {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 1.1rem;
+  color: #94a3b8;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.powergrid-profile__modal-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.powergrid-profile__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.powergrid-profile__form-error {
+  padding: 10px 14px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.powergrid-profile__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.powergrid-profile__label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.powergrid-profile__input,
+.powergrid-profile__select {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: #ffffff;
+  box-sizing: border-box;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.powergrid-profile__select option {
+  background: #0a1930;
+  color: #ffffff;
+}
+
+.powergrid-profile__input:focus,
+.powergrid-profile__select:focus {
+  border-color: #39e600;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 3px rgba(57, 230, 0, 0.2);
+}
+
+.powergrid-profile__input--disabled {
+  background: rgba(255, 255, 255, 0.02);
+  color: #64748b !important;
+  cursor: not-allowed;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.powergrid-profile__field-hint {
+  font-size: 0.76rem;
+  color: #64748b;
+}
+
+.powergrid-profile__modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.powergrid-profile__cancel-btn {
+  height: 44px;
+  padding: 0 18px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.powergrid-profile__cancel-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.powergrid-profile__save-btn {
+  height: 44px;
+  padding: 0 24px;
+  background: linear-gradient(135deg, #39e600 0%, #2cb300 100%);
+  color: #030814;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(57, 230, 0, 0.35);
+  transition: all 0.2s ease;
+}
+
+.powergrid-profile__save-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(57, 230, 0, 0.45);
+}
+
+.powergrid-profile__save-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.powergrid-profile__danger-btn {
+  height: 44px;
+  padding: 0 20px;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
+  transition: all 0.2s ease;
+}
+
+.powergrid-profile__danger-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.45);
+}
+
+/* ================================================================
+   LOADING SKELETON
+   ================================================================ */
+.powergrid-profile__skeleton-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.powergrid-profile__skeleton-identity,
+.powergrid-profile__skeleton-card,
+.powergrid-profile__skeleton-stats,
+.powergrid-profile__skeleton-nav {
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgba(11, 23, 44, 0.6) 25%, rgba(18, 38, 72, 0.7) 50%, rgba(11, 23, 44, 0.6) 75%);
+  background-size: 200% 100%;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  animation: powergrid-skeleton 1.5s infinite;
+}
+
+.powergrid-profile__skeleton-identity { height: 80px; }
+.powergrid-profile__skeleton-card { height: 200px; }
+.powergrid-profile__skeleton-stats { height: 85px; }
+.powergrid-profile__skeleton-nav { height: 180px; }
+
+/* Error State */
+.powergrid-profile__error-card {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 20px;
+  padding: 40px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.powergrid-profile__error-icon {
+  font-size: 2.5rem;
+  margin-bottom: 12px;
+}
+
+.powergrid-profile__error-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ef4444;
+  margin: 0 0 8px 0;
+}
+
+.powergrid-profile__error-desc {
+  font-size: 0.88rem;
+  color: #94a3b8;
+  margin: 0 0 16px 0;
+}
+
+.powergrid-profile__retry-btn {
+  background: linear-gradient(135deg, #39e600 0%, #2cb300 100%);
+  color: #030814;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* ================================================================
+   RESPONSIVE DESIGN
+   ================================================================ */
+@media (max-width: 640px) {
+  .powergrid-profile {
+    gap: 18px;
+  }
+
+  .powergrid-profile__identity {
+    gap: 16px;
+  }
+
+  .powergrid-profile__avatar {
+    width: 68px;
+    height: 68px;
+    font-size: 1.6rem;
+  }
+
+  .powergrid-profile__name {
+    font-size: 1.25rem;
+  }
+
+  .powergrid-profile__card {
+    padding: 6px 18px;
+  }
+
+  .powergrid-profile__info-row {
+    padding: 14px 0;
+    gap: 12px;
+  }
+
+  .powergrid-profile__info-icon-box {
+    width: 36px;
+    height: 36px;
+  }
+
+  .powergrid-profile__stat-card {
+    padding: 14px 10px;
+  }
+
+  .powergrid-profile__stat-val {
+    font-size: 1.3rem;
+  }
+
+  .powergrid-profile__stat-label {
+    font-size: 0.75rem;
+  }
+
+  .powergrid-profile__nav-item {
+    padding: 14px 16px;
+  }
+
+  .powergrid-profile__nav-icon-box {
+    width: 38px;
+    height: 38px;
+  }
+}

@@ -56,10 +56,14 @@ export const Wallet: React.FC = () => {
     setIsLoading(true);
     setError(null);
     try {
-      const prof = await customerService.getProfile();
+      const [prof, synced, methods] = await Promise.all([
+        customerService.getProfile(),
+        authoritativeWalletService.syncFromBackend(),
+        paymentGatewayService.fetchSavedMethods(),
+      ]);
       setProfile(prof);
-      setBalance(authoritativeWalletService.getBalance());
-      setSavedMethods(paymentGatewayService.getSavedMethods());
+      setBalance(synced.balance);
+      setSavedMethods(methods);
     } catch {
       setError('Unable to load wallet information. Please check your connection.');
     } finally {
@@ -95,25 +99,25 @@ export const Wallet: React.FC = () => {
   const { records: currentTransactions, total, totalPages, summary: summaries } = queryResult;
 
   // Handle Export CSV Statement
-  const handleExportStatement = () => {
-    const csvContent = authoritativeWalletService.generateCsvStatement();
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `eway_wallet_statement_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    showToast('Official Eway Wallet Statement downloaded successfully!', 'success');
+  const handleExportStatement = async () => {
+    try {
+      await authoritativeWalletService.downloadCsvStatement();
+      showToast('Official Eway Wallet Statement downloaded successfully!', 'success');
+    } catch {
+      showToast('Failed to download wallet statement.', 'error');
+    }
   };
 
   // Set default payment method
-  const handleSetDefaultMethod = (id: string) => {
-    const ok = paymentGatewayService.setDefaultMethod(id);
-    if (ok) {
-      setSavedMethods(paymentGatewayService.getSavedMethods());
-      showToast('Default payment method updated successfully.', 'success');
+  const handleSetDefaultMethod = async (id: string) => {
+    try {
+      const ok = await paymentGatewayService.setDefaultMethod(id);
+      if (ok) {
+        setSavedMethods(paymentGatewayService.getSavedMethods());
+        showToast('Default payment method updated successfully.', 'success');
+      }
+    } catch {
+      showToast('Failed to update default payment method.', 'error');
     }
   };
 
@@ -123,14 +127,19 @@ export const Wallet: React.FC = () => {
   };
 
   // Confirm remove payment method
-  const handleConfirmRemoveMethod = () => {
+  const handleConfirmRemoveMethod = async () => {
     if (!methodToRemove) return;
-    const ok = paymentGatewayService.deleteSavedMethod(methodToRemove.id);
-    if (ok) {
-      setSavedMethods(paymentGatewayService.getSavedMethods());
-      showToast(`Removed ${methodToRemove.title} from saved methods.`, 'success');
+    try {
+      const ok = await paymentGatewayService.deleteSavedMethod(methodToRemove.id);
+      if (ok) {
+        setSavedMethods(paymentGatewayService.getSavedMethods());
+        showToast(`Removed ${methodToRemove.title} from saved methods.`, 'success');
+      }
+    } catch {
+      showToast('Failed to remove payment method.', 'error');
+    } finally {
+      setMethodToRemove(null);
     }
-    setMethodToRemove(null);
   };
 
   // Add new payment method success callback

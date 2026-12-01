@@ -1,0 +1,322 @@
+.more-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(2, 6, 17, 0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.more-sheet-container {
+  background: linear-gradient(180deg, #0b1a30 0%, #061122 100%);
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 12px 20px calc(24px + env(safe-area-inset-bottom)) 20px;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+  animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.more-sheet-handle-bar {
+  width: 44px;
+  height: 4px;
+  background-color: rgba(255, 255, 255, 0.25);
+  border-radius: 9999px;
+  margin: 0 auto 16px auto;
+}
+
+.more-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.more-sheet-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.more-sheet-profile-card:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.more-sheet-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #a3e635 0%, #65a30d 100%);
+  color: #030b17;
+  font-weight: 800;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 16px rgba(163, 230, 53, 0.3);
+  flex-shrink: 0;
+}
+
+.more-sheet-user-meta {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.more-sheet-user-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.more-sheet-user-name {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.more-sheet-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(163, 230, 53, 0.15);
+  color: #a3e635;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.more-sheet-user-phone {
+  color: #94a3b8;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.more-sheet-profile-arrow {
+  color: #64748b;
+}
+
+.more-sheet-close-btn {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  margin-left: 10px;
+}
+
+.more-sheet-close-btn:active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* Wallet Strip */
+.more-sheet-wallet-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, rgba(163, 230, 53, 0.1) 0%, rgba(56, 189, 248, 0.1) 100%);
+  border: 1px solid rgba(163, 230, 53, 0.25);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  cursor: pointer;
+}
+
+.more-sheet-wallet-strip-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.more-sheet-wallet-icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(163, 230, 53, 0.2);
+  color: #a3e635;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.more-sheet-wallet-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.more-sheet-wallet-val {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.more-sheet-wallet-add-btn {
+  background: #a3e635;
+  color: #030b17;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(163, 230, 53, 0.3);
+}
+
+/* Menu list */
+.more-sheet-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.more-sheet-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  text-align: left;
+  transition: all 0.15s;
+}
+
+.more-sheet-menu-item:active {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.more-sheet-menu-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.more-sheet-menu-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.more-sheet-menu-icon--cyan {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+}
+
+.more-sheet-menu-icon--green {
+  background: rgba(163, 230, 53, 0.15);
+  color: #a3e635;
+}
+
+.more-sheet-menu-icon--yellow {
+  background: rgba(250, 204, 21, 0.15);
+  color: #facc15;
+}
+
+.more-sheet-menu-icon--blue {
+  background: rgba(96, 165, 250, 0.15);
+  color: #60a5fa;
+}
+
+.more-sheet-menu-icon--purple {
+  background: rgba(192, 132, 252, 0.15);
+  color: #c084fc;
+}
+
+.more-sheet-menu-texts {
+  display: flex;
+  flex-direction: column;
+}
+
+.more-sheet-menu-title {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.more-sheet-menu-sub {
+  color: #94a3b8;
+  font-size: 12px;
+  margin-top: 1px;
+}
+
+.more-sheet-menu-arrow {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.more-sheet-unread-pill {
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  margin-right: 6px;
+}
+
+/* Footer */
+.more-sheet-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.more-sheet-logout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: #f87171;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 12px;
+  transition: all 0.15s;
+}
+
+.more-sheet-logout-btn:active {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+.more-sheet-version-tag {
+  text-align: center;
+  font-size: 11px;
+  color: #475569;
+}
+

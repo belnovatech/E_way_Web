@@ -11,7 +11,8 @@ export interface ExportFilterInfo {
 
 export const exportChargingHistoryToExcel = (
   sessions: ChargingHistoryItem[],
-  filters?: ExportFilterInfo
+  filters?: ExportFilterInfo,
+  customerName?: string
 ) => {
   // 1. Prepare Summary Sheet data
   const totalSessions = sessions.length;
@@ -23,12 +24,12 @@ export const exportChargingHistoryToExcel = (
   const generatedAt = now.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
   const summaryData = [
-    ['POWERGRID EV CHARGING PLATFORM'],
+    ['VOLTGRID EV CHARGING PLATFORM'],
     ['Customer Charging History & Tax Audit Report'],
     [],
     ['Report Metadata', ''],
     ['Generated On', generatedAt],
-    ['Customer Name', 'Bala Krishna'],
+    ['Customer Name', customerName || 'Registered EV Driver'],
     ['Active Status Filter', filters?.statusFilter || 'All Statuses'],
     ['Vehicle Category Filter', filters?.vehicleTypeFilter || 'All Categories'],
     ['Date Range', filters?.startDate ? `${filters.startDate} to ${filters.endDate || 'Present'}` : 'All Time'],

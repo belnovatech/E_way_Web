@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AdminWalletTransaction } from '../../types/admin';
 import { AdminDataTable, Column } from '../../components/AdminDataTable/AdminDataTable';
-import { authoritativeWalletService } from '../../../services/walletService';
+import { adminService } from '../../services/adminService';
 import './AdminWalletPayments.css';
 
 export const AdminWalletPayments: React.FC = () => {
@@ -10,60 +10,34 @@ export const AdminWalletPayments: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const updateTransactions = () => {
-      const ledger = authoritativeWalletService.getAllRecords();
-      const dynamicTx: AdminWalletTransaction[] = ledger.map((l) => ({
-        id: l.id,
-        transactionRef: l.referenceId,
-        gatewayTxnId: l.gatewayReferenceId || 'Internal Ledger',
-        userName: l.customerName || 'Bala Krishna',
-        userId: l.customerPhone || '8074407557',
-        amountINR: l.amountINR,
-        type: (l.type === 'recharge' ? 'Topup' : l.type === 'charging' ? 'SessionDebit' : 'Refund') as AdminWalletTransaction['type'],
-        paymentGateway: l.paymentMethod,
-        status: 'Completed',
-        timestamp: l.date,
-      }));
-
-      // Additional driver activity records
-      const otherDriverTx: AdminWalletTransaction[] = [
-        {
-          id: 'tx_other_01',
-          transactionRef: 'PG-TX-901824',
-          userName: 'Praveen Kumar',
-          userId: '9848011223',
-          amountINR: 1000,
-          type: 'Topup',
-          paymentGateway: 'Razorpay UPI',
-          status: 'Completed',
-          timestamp: '2024-12-16 14:40',
-        },
-        {
-          id: 'tx_other_02',
-          transactionRef: 'PG-TX-901822',
-          userName: 'Divya Sri',
-          userId: '9701234567',
-          amountINR: 500,
-          type: 'Topup',
-          paymentGateway: 'HDFC NetBanking',
-          status: 'Completed',
-          timestamp: '2024-12-16 13:50',
-        },
-      ];
-
-      const combined = [...dynamicTx, ...otherDriverTx];
-      setTransactions(combined);
-      setFiltered(combined);
-      setIsLoading(false);
-    };
-
-    updateTransactions();
-    const unsub = authoritativeWalletService.subscribe(() => {
-      updateTransactions();
-    });
-
-    return () => unsub();
+    loadTransactions();
   }, []);
+
+  const loadTransactions = async () => {
+    setIsLoading(true);
+    try {
+      const res = await adminService.getWalletTransactions();
+      const list = Array.isArray(res) ? res.map((t: any) => ({
+        id: String(t.id || t.transactionRef || t.referenceNumber),
+        transactionRef: t.transactionRef || t.referenceNumber || String(t.id),
+        gatewayTxnId: t.gatewayTxnId || t.gatewayReferenceId || 'Settled',
+        userName: t.userName || t.customerName || 'Registered Driver',
+        userId: String(t.userId || t.customerId || ''),
+        amountINR: Number(t.amountINR || t.amount || 0),
+        type: (t.type === 'recharge' || t.type === 'Topup' ? 'Topup' : t.type === 'charging' ? 'SessionDebit' : 'Refund') as AdminWalletTransaction['type'],
+        paymentGateway: t.paymentGateway || t.paymentMethod || 'UPI',
+        status: t.status || 'Completed',
+        timestamp: t.timestamp || t.date || t.createdAt || 'Recent',
+      })) : [];
+      setTransactions(list);
+      setFiltered(list);
+    } catch {
+      setTransactions([]);
+      setFiltered([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleSearch = (term: string) => {
     const q = term.toLowerCase();

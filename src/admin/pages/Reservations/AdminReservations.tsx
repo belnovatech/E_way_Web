@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AdminReservation } from '../../types/admin';
 import { AdminDataTable, Column } from '../../components/AdminDataTable/AdminDataTable';
+import { adminService } from '../../services/adminService';
 import './AdminReservations.css';
 
 export const AdminReservations: React.FC = () => {
@@ -9,83 +10,38 @@ export const AdminReservations: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Generate simulated AP network reservations based on sessions
-    const dummyReservations: AdminReservation[] = [
-      {
-        id: 'res_01',
-        reservationNumber: 'PG-RES-84920',
-        userName: 'Praveen Kumar',
-        userPhone: '+91 98480 11223',
-        stationName: 'Vijayawada Central Fast Charging',
-        pointCode: 'AP-Z01-CP04',
-        vehiclePlate: 'AP 16 CK 9921',
-        scheduledStartTime: 'Today, 04:00 PM',
-        durationMinutes: 45,
-        slotFeeINR: 50,
-        status: 'Confirmed',
-        createdAt: 'Today, 02:15 PM',
-      },
-      {
-        id: 'res_02',
-        reservationNumber: 'PG-RES-84921',
-        userName: 'Lakshmi Narayana',
-        userPhone: '+91 94401 22334',
-        stationName: 'Amaravati Capital Secretariat Hub',
-        pointCode: 'AP-Z04-CP02',
-        vehiclePlate: 'AP 39 EE 1004',
-        scheduledStartTime: 'Today, 05:30 PM',
-        durationMinutes: 60,
-        slotFeeINR: 50,
-        status: 'Confirmed',
-        createdAt: 'Today, 01:40 PM',
-      },
-      {
-        id: 'res_03',
-        reservationNumber: 'PG-RES-84919',
-        userName: 'Divya Sri',
-        userPhone: '+91 89190 33445',
-        stationName: 'Beach Road Supercharge Hub',
-        pointCode: 'AP-Z02-CP05',
-        vehiclePlate: 'AP 31 AB 1234',
-        scheduledStartTime: 'Today, 03:30 PM',
-        durationMinutes: 30,
-        slotFeeINR: 50,
-        status: 'Active',
-        createdAt: 'Today, 11:20 AM',
-      },
-      {
-        id: 'res_04',
-        reservationNumber: 'PG-RES-84915',
-        userName: 'Srinivas Rao',
-        userPhone: '+91 98850 44556',
-        stationName: 'Tirupati Alipiri Foothills Station',
-        pointCode: 'AP-Z03-CP01',
-        vehiclePlate: 'AP 03 BY 8844',
-        scheduledStartTime: 'Today, 01:00 PM',
-        durationMinutes: 45,
-        slotFeeINR: 50,
-        status: 'Completed',
-        createdAt: 'Today, 09:00 AM',
-      },
-      {
-        id: 'res_05',
-        reservationNumber: 'PG-RES-84910',
-        userName: 'Kalyan Chakravarthy',
-        userPhone: '+91 97000 55667',
-        stationName: 'Kakinada Smart City Port Station',
-        pointCode: 'AP-Z06-CP08',
-        vehiclePlate: 'AP 05 TD 5050',
-        scheduledStartTime: 'Today, 12:00 PM',
-        durationMinutes: 30,
-        slotFeeINR: 50,
-        status: 'Cancelled',
-        createdAt: 'Yesterday',
-      },
-    ];
-    setReservations(dummyReservations);
-    setFiltered(dummyReservations);
-    setIsLoading(false);
+    loadReservations();
   }, []);
+
+  const loadReservations = async () => {
+    setIsLoading(true);
+    try {
+      const res = await adminService.getReservations();
+      const list: AdminReservation[] = Array.isArray(res)
+        ? res.map((r: any) => ({
+          id: String(r.id || r.reservationNumber),
+          reservationNumber: r.reservationNumber || `RES-${r.id}`,
+          userName: r.userName || r.customerName || 'EV Driver',
+          userPhone: r.userPhone || r.customerPhone || 'N/A',
+          stationName: r.stationName || r.station?.name || 'Charging Hub',
+          pointCode: r.pointCode || r.chargerCode || r.chargerId || 'EVSE-01',
+          vehiclePlate: r.vehiclePlate || r.licensePlate || 'N/A',
+          scheduledStartTime: r.scheduledStartTime || r.startTime || r.date || 'Scheduled',
+          durationMinutes: Number(r.durationMinutes) || 30,
+          slotFeeINR: Number(r.slotFeeINR) || 50,
+          status: (r.status || 'Confirmed') as any,
+          createdAt: r.createdAt || 'Recent',
+        }))
+        : [];
+      setReservations(list);
+      setFiltered(list);
+    } catch {
+      setReservations([]);
+      setFiltered([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleSearch = (term: string) => {
     const q = term.toLowerCase();
@@ -163,7 +119,7 @@ export const AdminReservations: React.FC = () => {
     <div className="pg-admin-res">
       <div className="pg-admin-res__header">
         <div>
-          <h1 className="pg-admin-res__title">Slot Reservations (5 Upcoming)</h1>
+          <h1 className="pg-admin-res__title">Slot Reservations ({reservations.length} Active)</h1>
           <p className="pg-admin-res__subtitle">
             Manage advance driver bookings, hold timers, and slot occupancy
           </p>

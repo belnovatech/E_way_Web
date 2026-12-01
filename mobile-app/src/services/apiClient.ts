@@ -1,135 +1,95 @@
-import { API_CONFIG } from './apiConfig';
-import { AppApiError } from './errorHandler';
-import { Preferences } from '@capacitor/preferences';
+import { ENV } from '../config/environment';
 
-export interface RequestOptions {
+export interface ApiRequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
   headers?: Record<string, string>;
   body?: unknown;
   timeoutMs?: number;
-  retries?: number;
 }
 
-const AUTH_TOKEN_KEY = 'vg_auth_token';
+export class ApiError extends Error {
+  public status: number;
+  public userMessage: string;
 
-export async function getStoredToken(): Promise<string | null> {
-  try {
-    const res = await Preferences.get({ key: AUTH_TOKEN_KEY });
-    if (res.value) return res.value;
-  } catch {
-    // Fallback to localStorage/sessionStorage
+  constructor(status: number, message: string, userMessage?: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.userMessage = userMessage || 'Something went wrong. Please check your connection and try again.';
   }
-  return sessionStorage.getItem(AUTH_TOKEN_KEY) || localStorage.getItem(AUTH_TOKEN_KEY);
 }
 
-export async function setStoredToken(token: string): Promise<void> {
-  try {
-    await Preferences.set({ key: AUTH_TOKEN_KEY, value: token });
-  } catch {
-    // Fallback
-  }
-  sessionStorage.setItem(AUTH_TOKEN_KEY, token);
-  localStorage.setItem(AUTH_TOKEN_KEY, token);
-}
-
-export async function clearStoredToken(): Promise<void> {
-  try {
-    await Preferences.remove({ key: AUTH_TOKEN_KEY });
-  } catch {
-    // Fallback
-  }
-  sessionStorage.removeItem(AUTH_TOKEN_KEY);
-  localStorage.removeItem(AUTH_TOKEN_KEY);
-}
-
-export async function apiClient<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+/**
+ * Clean HTTP client abstraction layer
+ */
+export async function apiClient<T>(endpoint: string, options: ApiRequestOptions = {}): Promise<T> {
   const {
     method = 'GET',
     headers = {},
     body,
-    timeoutMs = API_CONFIG.REQUEST_TIMEOUT_MS,
-    retries = method === 'GET' ? API_CONFIG.MAX_RETRIES : 0,
+    timeoutMs = 10000,
   } = options;
 
-  const url = `${API_CONFIG.BASE_URL.replace(/\/$/, '')}/${endpoint.replace(/^\//, '')}`;
-  const token = await getStoredToken();
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-  let attempt = 0;
-  while (attempt <= retries) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const url = `${ENV.API_BASE_URL.replace(/\/$/, '')}/${endpoint.replace(/^\//, '')}`;
 
-    try {
-      const response = await fetch(url, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          ...headers,
-        },
-        body: body ? JSON.stringify(body) : undefined,
-        signal: controller.signal,
-      });
+  try {
+    const response = await fetch(url, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        ...headers,
+      },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    });
 
-      clearTimeout(timer);
+    clearTimeout(timeoutId);
 
-      let data: unknown = null;
-      const contentType = response.headers.get('content-type');
-      if (contentType && contentType.includes('application/json')) {
-        data = await response.json();
-      } else {
-        data = await response.text();
-      }
+    const contentType = response.headers.get('content-type');
+    let data: unknown = null;
 
-      if (!response.ok) {
-        const parsedMessage =
-          typeof data === 'object' && data !== null && 'message' in data
-            ? String((data as { message: unknown }).message)
-            : 'Server returned an error response.';
-
-        let friendly = 'Unable to complete request. Please try again.';
-        if (response.status === 400 || response.status === 422) {
-          friendly = parsedMessage || 'Invalid information provided.';
-        } else if (response.status === 401 || response.status === 403) {
-          friendly = 'Your session has expired or is unauthorized. Please log in.';
-        } else if (response.status === 404) {
-          friendly = 'The requested resource was not found.';
-        } else if (response.status >= 500) {
-          friendly = 'Voltgrid servers are momentarily unavailable. Please retry shortly.';
-        }
-
-        throw new AppApiError(response.status, parsedMessage, friendly, data);
-      }
-
-      return data as T;
-    } catch (err: unknown) {
-      clearTimeout(timer);
-
-      if (err instanceof AppApiError) {
-        throw err;
-      }
-
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        if (attempt < retries) {
-          attempt++;
-          continue;
-        }
-        throw new AppApiError(408, 'Request timed out', 'Request took too long to complete. Please retry.');
-      }
-
-      if (attempt < retries) {
-        attempt++;
-        continue;
-      }
-
-      throw new AppApiError(
-        0,
-        'Network error',
-        'Unable to connect to Voltgrid EV services. Please check your network connection.'
-      );
+    if (contentType && contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      data = await response.text();
     }
-  }
 
-  throw new AppApiError(0, 'Unknown failure', 'Failed after retries.');
+    if (!response.ok) {
+      const parsedMessage = typeof data === 'object' && data !== null && 'message' in data 
+        ? String((data as { message: unknown }).message)
+        : 'The server returned an unexpected error.';
+
+      let friendlyMessage = 'Unable to complete your request. Please try again.';
+      if (response.status === 400 || response.status === 422) {
+        friendlyMessage = parsedMessage || 'Invalid request details provided.';
+      } else if (response.status === 401 || response.status === 403) {
+        friendlyMessage = 'Authentication failed. Please check your credentials.';
+      } else if (response.status === 404) {
+        friendlyMessage = 'Requested service endpoint could not be found.';
+      } else if (response.status >= 500) {
+        friendlyMessage = 'Our servers are currently experiencing issues. Please try again in a few moments.';
+      }
+
+      throw new ApiError(response.status, parsedMessage, friendlyMessage);
+    }
+
+    return data as T;
+  } catch (error: unknown) {
+    clearTimeout(timeoutId);
+
+    if (error instanceof ApiError) {
+      throw error;
+    }
+
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new ApiError(408, 'Request timed out', 'Request took too long to complete. Please try again.');
+    }
+
+    // Network error or fetch failure
+    throw new ApiError(0, 'Network request failed', 'Unable to connect to Eway to Your EVs services. Please check your network connection.');
+  }
 }

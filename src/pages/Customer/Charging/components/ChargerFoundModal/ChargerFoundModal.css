@@ -275,3 +275,126 @@
     padding: 0.65rem 1.25rem 1rem;
   }
 }
+
+/* Target Battery Control & Wallet Reservation Styles */
+.voltgrid-target-control-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.voltgrid-target-control-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.voltgrid-target-control-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.voltgrid-target-control-val {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #9ae600;
+}
+
+.voltgrid-target-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.voltgrid-target-pill {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.voltgrid-target-pill--active {
+  background: #9ae600;
+  color: #060c18;
+  border-color: #9ae600;
+  font-weight: 700;
+}
+
+.voltgrid-target-pill:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.voltgrid-target-slider {
+  width: 100%;
+  accent-color: #9ae600;
+  cursor: pointer;
+  height: 6px;
+}
+
+.voltgrid-reservation-calc-box {
+  background: rgba(6, 182, 212, 0.04);
+  border: 1px solid rgba(6, 182, 212, 0.15);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.voltgrid-calc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+.voltgrid-calc-label {
+  color: #94a3b8;
+}
+
+.voltgrid-calc-val {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.voltgrid-calc-val--reserve {
+  color: #f59e0b;
+  font-weight: 800;
+}
+
+.voltgrid-calc-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 4px 0;
+}
+
+.voltgrid-insufficient-notice {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.voltgrid-vehicle-dropdown-select {
+  background: #0f172a;
+  color: #ffffff;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+}

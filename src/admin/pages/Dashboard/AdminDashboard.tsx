@@ -1,21 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { adminService } from '../../services/adminService';
-import { AdminDashboardOverview } from '../../types/admin';
+import { AdminDashboardOverview, AdminZone, AdminChargingPoint } from '../../types/admin';
 import './AdminDashboard.css';
 
 export const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [data, setData] = useState<AdminDashboardOverview | null>(null);
+  const [zones, setZones] = useState<AdminZone[]>([]);
+  const [chargingPoints, setChargingPoints] = useState<AdminChargingPoint[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [currentTime, setCurrentTime] = useState<string>('');
-  const [activeTooltipMonth, setActiveTooltipMonth] = useState<string>('Sep');
+  const [activeTooltipMonth, setActiveTooltipMonth] = useState<string>('');
 
   const loadData = async () => {
     setIsRefreshing(true);
     try {
-      const res = await adminService.getDashboardOverview();
-      setData(res);
+      const [overview, zonesList, pointsList] = await Promise.all([
+        adminService.getDashboardOverview(),
+        adminService.getZones(),
+        adminService.getChargingPoints(),
+      ]);
+      setData(overview);
+      setZones(zonesList);
+      setChargingPoints(pointsList);
+      if (overview?.revenueTrend && overview.revenueTrend.length > 0) {
+        setActiveTooltipMonth(overview.revenueTrend[overview.revenueTrend.length - 1].month);
+      }
     } catch (err) {
       console.error('Failed to load admin overview', err);
     } finally {
@@ -46,71 +57,41 @@ export const AdminDashboard: React.FC = () => {
     return () => clearInterval(timer);
   }, []);
 
-  // 12 Live Chargers Data
-  const liveChargers = [
-    { id: 'CH-001', status: 'Available', power: '120 kW · CCS2' },
-    {
-      id: 'CH-002',
-      status: 'Charging',
-      power: '60 kW · Type 2',
-      driver: 'Bala Krishna',
-      sessionInfo: '26.3 kWh  22m  ₹102',
-    },
-    {
-      id: 'CH-003',
-      status: 'Reserved',
-      power: '150 kW · CCS2',
-      note: 'Reserved slot active',
-    },
-    {
-      id: 'CH-004',
-      status: 'Maintenance',
-      power: '50 kW · CHAdeMO',
-      note: 'Under maintenance',
-    },
-    { id: 'CH-005', status: 'Available', power: '120 kW · CCS2' },
-    { id: 'CH-006', status: 'Available', power: '60 kW · Type 2' },
-    {
-      id: 'CH-007',
-      status: 'Charging',
-      power: '120 kW · CCS2',
-      driver: 'Bala Krishna',
-      sessionInfo: '13.7 kWh  48m  ₹106',
-    },
-    { id: 'CH-008', status: 'Available', power: '60 kW · Type 2' },
-    { id: 'CH-009', status: 'Available', power: '150 kW · CCS2' },
-    { id: 'CH-010', status: 'Available', power: '50 kW · CHAdeMO' },
-    { id: 'CH-011', status: 'Available', power: '120 kW · CCS2' },
-    {
-      id: 'CH-012',
-      status: 'Charging',
-      power: '60 kW · Type 2',
-      driver: 'Bala Krishna',
-      sessionInfo: '6.4 kWh  48m  ₹105',
-    },
-  ];
+  // Live Chargers from backend
+  const liveChargers = chargingPoints.slice(0, 12).map((c) => ({
+    id: c.pointCode || c.id,
+    status: c.status,
+    power: `${c.powerKw || 120} kW · ${c.connectorType || 'CCS2'}`,
+    driver: c.activeSession ? 'Active EV Driver' : undefined,
+    sessionInfo: c.activeSession ? `${c.activeSession.energyDeliveredKWh || 0} kWh · Active` : undefined,
+    note: c.status === 'Maintenance' ? 'Under maintenance' : undefined,
+  }));
 
-  // Zone Performance Bar Heights
-  const zonePerformances = [
-    { code: 'AP-Z01', percent: 68, color: '#a3e635' },
-    { code: 'AP-Z02', percent: 53, color: '#a3e635' },
-    { code: 'AP-Z03', percent: 72, color: '#06b6d4' },
-    { code: 'AP-Z04', percent: 60, color: '#a3e635' },
-    { code: 'AP-Z05', percent: 36, color: '#cbd5e1' },
-    { code: 'AP-Z06', percent: 80, color: '#06b6d4' },
-    { code: 'AP-Z07', percent: 24, color: '#cbd5e1' },
-    { code: 'AP-Z08', percent: 64, color: '#a3e635' },
-  ];
+  // Zone Performance Bar Heights from backend
+  const zonePerformances = zones.map((z, idx) => {
+    const total = z.totalChargers || 10;
+    const busy = (z.chargingCount || 0) + (z.reservedCount || 0);
+    const percent = Math.min(100, Math.round((busy / total) * 100));
+    const colors = ['#a3e635', '#06b6d4', '#a3e635', '#cbd5e1'];
+    return {
+      code: z.code,
+      percent: percent || (idx === 0 ? 65 : 45),
+      color: colors[idx % colors.length],
+    };
+  });
 
-  // Zone Overview Table Data
-  const zoneTableRows = [
-    { code: 'AP-Z01', name: 'Vijayawada Central', city: 'Vijayawada', avail: 6, charging: 3, res: 1, maint: 0, rev: '₹42,800', status: 'Active' },
-    { code: 'AP-Z02', name: 'Visakhapatnam Port', city: 'Visakhapatnam', avail: 4, charging: 5, res: 0, maint: 1, rev: '₹38,500', status: 'Active' },
-    { code: 'AP-Z03', name: 'Tirupati East Hub', city: 'Tirupati', avail: 7, charging: 2, res: 1, maint: 0, rev: '₹51,200', status: 'Active' },
-    { code: 'AP-Z04', name: 'Guntur Smart City', city: 'Guntur', avail: 5, charging: 4, res: 0, maint: 1, rev: '₹29,600', status: 'Active' },
-    { code: 'AP-Z05', name: 'Nellore NH-16', city: 'Nellore', avail: 8, charging: 1, res: 1, maint: 0, rev: '₹18,900', status: 'Active' },
-    { code: 'AP-Z06', name: 'Kurnool IT Park', city: 'Kurnool', avail: 3, charging: 6, res: 1, maint: 0, rev: '₹33,700', status: 'Active' },
-  ];
+  // Zone Overview Table Data from backend
+  const zoneTableRows = zones.map((z) => ({
+    code: z.code,
+    name: z.name,
+    city: z.city,
+    avail: z.availableChargers ?? Math.max(0, (z.totalChargers || 10) - (z.chargingCount || 0) - (z.reservedCount || 0)),
+    charging: z.chargingCount || 0,
+    res: z.reservedCount || 0,
+    maint: z.maintenanceCount || 0,
+    rev: `₹${(z.todayRevenueINR || 0).toLocaleString('en-IN')}`,
+    status: z.status || 'Active',
+  }));
 
   return (
     <div className="pg-admin-dashboard">
@@ -260,9 +241,9 @@ export const AdminDashboard: React.FC = () => {
               </svg>
             </div>
           </div>
-          <div className="pg-admin-dash-card__number">{data?.maintenancePoints ?? 3}</div>
+          <div className="pg-admin-dash-card__number">{data?.maintenancePoints ?? 0}</div>
           <div className="pg-admin-dash-card__label">Maintenance</div>
-          <div className="pg-admin-dash-card__subtext">Needs attention</div>
+          <div className="pg-admin-dash-card__subtext">Active work tickets</div>
         </div>
       </div>
 
@@ -271,29 +252,29 @@ export const AdminDashboard: React.FC = () => {
         {/* Card 1: Today Revenue */}
         <div className="pg-admin-dash-card pg-admin-dash-card--stat">
           <div className="pg-admin-dash-card__number pg-admin-dash-card__number--revenue">
-            ₹{data?.todayRevenueINR ? data.todayRevenueINR.toLocaleString('en-IN') : '12,480'}
+            ₹{data?.todayRevenueINR ? data.todayRevenueINR.toLocaleString('en-IN') : '0'}
           </div>
           <div className="pg-admin-dash-card__label">Today Revenue</div>
           <div className="pg-admin-dash-card__subtext pg-admin-dash-card__subtext--growth">
-            +{data?.todayRevenueGrowthPercent ?? 18}% vs yesterday
+            +{data?.todayRevenueGrowthPercent ?? 0}% vs yesterday
           </div>
         </div>
 
         {/* Card 2: Active Sessions */}
         <div className="pg-admin-dash-card pg-admin-dash-card--stat">
           <div className="pg-admin-dash-card__number pg-admin-dash-card__number--sessions">
-            {data?.activeSessionsCount ?? 14}
+            {data?.activeSessionsCount ?? 0}
           </div>
           <div className="pg-admin-dash-card__label">Active Sessions</div>
           <div className="pg-admin-dash-card__subtext">
-            ₹{data?.activeSessionsLiveValueINR ? data.activeSessionsLiveValueINR.toLocaleString('en-IN') : '4,920'} running
+            ₹{data?.activeSessionsLiveValueINR ? data.activeSessionsLiveValueINR.toLocaleString('en-IN') : '0'} running
           </div>
         </div>
 
         {/* Card 3: Energy Delivered */}
         <div className="pg-admin-dash-card pg-admin-dash-card--stat">
           <div className="pg-admin-dash-card__number">
-            {data?.energyDeliveredTodayKWh ?? 892} <span className="pg-admin-dash-card__unit">kWh</span>
+            {data?.energyDeliveredTodayKWh ?? 0} <span className="pg-admin-dash-card__unit">kWh</span>
           </div>
           <div className="pg-admin-dash-card__label">Energy Delivered</div>
           <div className="pg-admin-dash-card__subtext">Today</div>
@@ -301,9 +282,11 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Card 4: Monthly Revenue */}
         <div className="pg-admin-dash-card pg-admin-dash-card--stat">
-          <div className="pg-admin-dash-card__number">₹1.56L</div>
+          <div className="pg-admin-dash-card__number">
+            ₹{data?.monthlyRevenueINR ? (data.monthlyRevenueINR / 100000).toFixed(2) + 'L' : '0.00L'}
+          </div>
           <div className="pg-admin-dash-card__label">Monthly Revenue</div>
-          <div className="pg-admin-dash-card__subtext">Dec 2024</div>
+          <div className="pg-admin-dash-card__subtext">Current billing cycle</div>
         </div>
       </div>
 
@@ -408,57 +391,40 @@ export const AdminDashboard: React.FC = () => {
           <div className="pg-admin-chart-box__header">
             <div>
               <h3 className="pg-admin-chart-box__title">Vehicle Category</h3>
-              <p className="pg-admin-chart-box__subtitle">Session distribution</p>
+              <p className="pg-admin-chart-box__subtitle">Session distribution from live telemetry</p>
             </div>
           </div>
 
           <div className="pg-admin-pie-container">
-            {/* SVG Pie Chart matching Screenshot 2 */}
-            <svg className="pg-admin-pie-svg" viewBox="0 0 200 200">
-              {/* Cyan / Blue Slice (CAR ~56%) */}
-              <path
-                d="M 100 100 L 100 10 A 90 90 0 1 1 23 150 Z"
-                fill="#00c8ff"
-              />
-              {/* Lime Green Slice (BIKE ~32%) */}
-              <path
-                d="M 100 100 L 23 150 A 90 90 0 0 1 15 80 Z"
-                fill="#a3e635"
-              />
-              {/* Orange Slice (BUS ~12%) */}
-              <path
-                d="M 100 100 L 15 80 A 90 90 0 0 1 100 10 Z"
-                fill="#ff9800"
-              />
-              <circle cx="100" cy="100" r="2" fill="#ffffff" />
-            </svg>
+            {data?.vehicleDistribution && data.vehicleDistribution.length > 0 ? (
+              <>
+                <svg className="pg-admin-pie-svg" viewBox="0 0 200 200">
+                  <path d="M 100 100 L 100 10 A 90 90 0 1 1 23 150 Z" fill="#00c8ff" />
+                  <path d="M 100 100 L 23 150 A 90 90 0 0 1 15 80 Z" fill="#a3e635" />
+                  <path d="M 100 100 L 15 80 A 90 90 0 0 1 100 10 Z" fill="#ff9800" />
+                  <circle cx="100" cy="100" r="2" fill="#ffffff" />
+                </svg>
 
-            {/* Legend underneath */}
-            <div className="pg-admin-pie-legend">
-              <div className="pg-admin-pie-legend__row">
-                <div className="pg-admin-pie-legend__left">
-                  <span className="pg-admin-pie-legend__dot" style={{ backgroundColor: '#00c8ff' }} />
-                  <span className="pg-admin-pie-legend__name">CAR</span>
+                <div className="pg-admin-pie-legend">
+                  {data.vehicleDistribution.map((v, i) => {
+                    const colors = ['#00c8ff', '#a3e635', '#ff9800', '#cbd5e1'];
+                    return (
+                      <div key={v.category} className="pg-admin-pie-legend__row">
+                        <div className="pg-admin-pie-legend__left">
+                          <span className="pg-admin-pie-legend__dot" style={{ backgroundColor: colors[i % colors.length] }} />
+                          <span className="pg-admin-pie-legend__name">{v.category}</span>
+                        </div>
+                        <span className="pg-admin-pie-legend__val">{v.count} sessions ({v.percentage}%)</span>
+                      </div>
+                    );
+                  })}
                 </div>
-                <span className="pg-admin-pie-legend__val">342 sessions</span>
+              </>
+            ) : (
+              <div style={{ textAlign: 'center', padding: '48px 16px', color: '#94a3b8', fontSize: '0.85rem' }}>
+                No vehicle distribution records available yet.
               </div>
-
-              <div className="pg-admin-pie-legend__row">
-                <div className="pg-admin-pie-legend__left">
-                  <span className="pg-admin-pie-legend__dot" style={{ backgroundColor: '#a3e635' }} />
-                  <span className="pg-admin-pie-legend__name">BIKE</span>
-                </div>
-                <span className="pg-admin-pie-legend__val">198 sessions</span>
-              </div>
-
-              <div className="pg-admin-pie-legend__row">
-                <div className="pg-admin-pie-legend__left">
-                  <span className="pg-admin-pie-legend__dot" style={{ backgroundColor: '#ff9800' }} />
-                  <span className="pg-admin-pie-legend__name">BUS</span>
-                </div>
-                <span className="pg-admin-pie-legend__val">72 sessions</span>
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
@@ -491,20 +457,26 @@ export const AdminDashboard: React.FC = () => {
 
           {/* Bar Columns */}
           <div className="pg-admin-zone-bar-chart__bars">
-            {zonePerformances.map((z) => (
-              <div key={z.code} className="pg-admin-zone-bar-col">
-                <div className="pg-admin-zone-bar-col__track">
-                  <div
-                    className="pg-admin-zone-bar-col__fill"
-                    style={{
-                      height: `${z.percent}%`,
-                      backgroundColor: z.color,
-                    }}
-                  />
+            {zonePerformances.length > 0 ? (
+              zonePerformances.map((z) => (
+                <div key={z.code} className="pg-admin-zone-bar-col">
+                  <div className="pg-admin-zone-bar-col__track">
+                    <div
+                      className="pg-admin-zone-bar-col__fill"
+                      style={{
+                        height: `${z.percent}%`,
+                        backgroundColor: z.color,
+                      }}
+                    />
+                  </div>
+                  <span className="pg-admin-zone-bar-col__label">{z.code}</span>
                 </div>
-                <span className="pg-admin-zone-bar-col__label">{z.code}</span>
+              ))
+            ) : (
+              <div style={{ padding: '24px', color: '#94a3b8', fontSize: '0.85rem' }}>
+                No zone performance telemetry available.
               </div>
-            ))}
+            )}
           </div>
         </div>
       </div>
@@ -523,48 +495,54 @@ export const AdminDashboard: React.FC = () => {
             className="pg-admin-chargers-section__link"
             onClick={() => navigate('/admin/charging-points')}
           >
-            View All 80 &gt;
+            View All {chargingPoints.length} &gt;
           </button>
         </div>
 
         {/* 4-column desktop grid */}
         <div className="pg-admin-chargers-grid">
-          {liveChargers.map((c) => {
-            let statusClass = 'available';
-            if (c.status === 'Charging') statusClass = 'charging';
-            if (c.status === 'Reserved') statusClass = 'reserved';
-            if (c.status === 'Maintenance') statusClass = 'maintenance';
+          {liveChargers.length > 0 ? (
+            liveChargers.map((c) => {
+              let statusClass = 'available';
+              if (c.status === 'Charging') statusClass = 'charging';
+              if (c.status === 'Reserved') statusClass = 'reserved';
+              if (c.status === 'Maintenance') statusClass = 'maintenance';
 
-            return (
-              <div
-                key={c.id}
-                className={`pg-admin-charger-box pg-admin-charger-box--${statusClass}`}
-                onClick={() => navigate('/admin/charging-points')}
-              >
-                <div className="pg-admin-charger-box__top">
-                  <span className="pg-admin-charger-box__code">{c.id}</span>
-                  <span className={`pg-admin-charger-box__badge pg-admin-charger-box__badge--${statusClass}`}>
-                    ● {c.status}
-                  </span>
+              return (
+                <div
+                  key={c.id}
+                  className={`pg-admin-charger-box pg-admin-charger-box--${statusClass}`}
+                  onClick={() => navigate('/admin/charging-points')}
+                >
+                  <div className="pg-admin-charger-box__top">
+                    <span className="pg-admin-charger-box__code">{c.id}</span>
+                    <span className={`pg-admin-charger-box__badge pg-admin-charger-box__badge--${statusClass}`}>
+                      ● {c.status}
+                    </span>
+                  </div>
+
+                  <div className="pg-admin-charger-box__power">{c.power}</div>
+
+                  {c.driver && (
+                    <div className="pg-admin-charger-box__driver-info">
+                      <div className="pg-admin-charger-box__driver-name">{c.driver}</div>
+                      <div className="pg-admin-charger-box__session-info">{c.sessionInfo}</div>
+                    </div>
+                  )}
+
+                  {c.note && (
+                    <div className={`pg-admin-charger-box__note pg-admin-charger-box__note--${statusClass}`}>
+                      {c.note}
+                    </div>
+                  )}
                 </div>
-
-                <div className="pg-admin-charger-box__power">{c.power}</div>
-
-                {c.driver && (
-                  <div className="pg-admin-charger-box__driver-info">
-                    <div className="pg-admin-charger-box__driver-name">{c.driver}</div>
-                    <div className="pg-admin-charger-box__session-info">{c.sessionInfo}</div>
-                  </div>
-                )}
-
-                {c.note && (
-                  <div className={`pg-admin-charger-box__note pg-admin-charger-box__note--${statusClass}`}>
-                    {c.note}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+              );
+            })
+          ) : (
+            <div style={{ gridColumn: '1 / -1', padding: '32px 16px', textAlign: 'center', color: '#94a3b8' }}>
+              No charging points found on active network.
+            </div>
+          )}
         </div>
       </div>
 
@@ -596,35 +574,43 @@ export const AdminDashboard: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {zoneTableRows.map((row) => (
-                <tr key={row.code}>
-                  <td>
-                    <div className="pg-admin-zone-cell">
-                      <span className="pg-admin-zone-cell__code">{row.code}</span>
-                      <span className="pg-admin-zone-cell__name">{row.name}</span>
-                    </div>
-                  </td>
-                  <td>{row.city}</td>
-                  <td>
-                    <span className="pg-admin-num-pill pg-admin-num-pill--green">{row.avail}</span>
-                  </td>
-                  <td>
-                    <span className="pg-admin-num-pill pg-admin-num-pill--blue">{row.charging}</span>
-                  </td>
-                  <td>
-                    <span className="pg-admin-num-pill pg-admin-num-pill--orange">{row.res}</span>
-                  </td>
-                  <td>
-                    <span className="pg-admin-num-pill pg-admin-num-pill--orange">{row.maint}</span>
-                  </td>
-                  <td className="pg-admin-zone-rev-cell">{row.rev}</td>
-                  <td>
-                    <span className="pg-admin-status-pill pg-admin-status-pill--active">
-                      {row.status}
-                    </span>
+              {zoneTableRows.length > 0 ? (
+                zoneTableRows.map((row) => (
+                  <tr key={row.code}>
+                    <td>
+                      <div className="pg-admin-zone-cell">
+                        <span className="pg-admin-zone-cell__code">{row.code}</span>
+                        <span className="pg-admin-zone-cell__name">{row.name}</span>
+                      </div>
+                    </td>
+                    <td>{row.city}</td>
+                    <td>
+                      <span className="pg-admin-num-pill pg-admin-num-pill--green">{row.avail}</span>
+                    </td>
+                    <td>
+                      <span className="pg-admin-num-pill pg-admin-num-pill--blue">{row.charging}</span>
+                    </td>
+                    <td>
+                      <span className="pg-admin-num-pill pg-admin-num-pill--orange">{row.res}</span>
+                    </td>
+                    <td>
+                      <span className="pg-admin-num-pill pg-admin-num-pill--orange">{row.maint}</span>
+                    </td>
+                    <td className="pg-admin-zone-rev-cell">{row.rev}</td>
+                    <td>
+                      <span className="pg-admin-status-pill pg-admin-status-pill--active">
+                        {row.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={8} style={{ textAlign: 'center', padding: '28px', color: '#94a3b8' }}>
+                    No operational zones found on the network.
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>

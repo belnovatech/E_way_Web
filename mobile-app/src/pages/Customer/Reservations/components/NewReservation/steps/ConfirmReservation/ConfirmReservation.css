@@ -1,0 +1,245 @@
+.pg-step-confirm {
+  width: 100%;
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+.pg-step-confirm__card {
+  background: rgba(11, 23, 44, 0.75);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+.pg-step-confirm__grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pg-step-confirm__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.pg-step-confirm__row:last-child {
+  border-bottom: none;
+}
+
+.pg-step-confirm__row--highlight {
+  background: rgba(255, 255, 255, 0.04);
+  padding: 12px 14px;
+  border-radius: 12px;
+  border-bottom: none;
+  margin: 4px 0;
+}
+
+.pg-step-confirm__label {
+  font-size: 0.88rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.pg-step-confirm__value {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: right;
+}
+
+.pg-step-confirm__value--cost {
+  font-size: 1.25rem;
+  color: #39e600;
+  font-weight: 800;
+}
+
+.pg-step-confirm__value--low {
+  color: #ef4444;
+}
+
+.pg-step-confirm__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-top: 20px;
+  font-size: 0.82rem;
+  color: #38bdf8;
+  line-height: 1.4;
+}
+
+.pg-step-confirm__notice svg {
+  min-width: 18px;
+  margin-top: 2px;
+}
+
+.pg-step-confirm__low-balance-box {
+  background-color: rgba(245, 158, 11, 0.12);
+  border: 1.5px solid rgba(245, 158, 11, 0.35);
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pg-step-confirm__low-bal-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.pg-step-confirm__low-bal-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.pg-step-confirm__low-bal-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fbbf24;
+  display: block;
+}
+
+.pg-step-confirm__low-bal-desc {
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  margin: 2px 0 0 0;
+}
+
+.pg-step-confirm__low-bal-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.pg-step-confirm__topup-btn {
+  padding: 10px 14px;
+  background-color: #39e600;
+  color: #060d19;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pg-step-confirm__topup-btn:hover {
+  background-color: #44ff00;
+}
+
+.pg-step-confirm__direct-pay-btn {
+  padding: 10px 14px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pg-step-confirm__direct-pay-btn:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.pg-step-confirm__error {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  margin-top: 16px;
+  font-weight: 500;
+}
+
+.pg-step-confirm__actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.pg-step-confirm__back-btn {
+  flex: 1;
+  padding: 14px 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pg-step-confirm__back-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.pg-step-confirm__submit-btn {
+  flex: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 20px;
+  background: #39e600;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #060d19;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(57, 230, 0, 0.35);
+}
+
+.pg-step-confirm__submit-btn:hover:not(:disabled) {
+  background: #44ff00;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(57, 230, 0, 0.5);
+}
+
+.pg-step-confirm__submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.pg-step-confirm__btn-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(6, 13, 25, 0.3);
+  border-top-color: #060d19;
+  border-radius: 50%;
+  animation: pgStepSpin 0.7s linear infinite;
+}
+
+@media (max-width: 480px) {
+  .pg-step-confirm__card {
+    padding: 18px 16px;
+  }
+  .pg-step-confirm__row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .pg-step-confirm__value {
+    text-align: left;
+  }
+}

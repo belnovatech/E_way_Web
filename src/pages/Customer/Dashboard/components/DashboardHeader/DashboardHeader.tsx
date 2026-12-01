@@ -11,7 +11,7 @@ interface DashboardHeaderProps {
 
 export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   profile,
-  unreadCount = 2,
+  unreadCount = 0,
   isLoading = false,
 }) => {
   const navigate = useNavigate();
@@ -32,7 +32,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             <span className="pg-dheader__skeleton-name">Loading...</span>
           ) : (
             <>
-              {profile?.name || 'Bala Krishna'} <span className="pg-dheader__wave" role="img" aria-label="wave">👋</span>
+              {profile?.name || 'EV Driver'} <span className="pg-dheader__wave" role="img" aria-label="wave">👋</span>
             </>
           )}
         </h1>
@@ -53,7 +53,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             <circle cx="12" cy="10" r="3" />
           </svg>
           <span className="pg-dheader__loc-text">
-            {profile?.city || 'Vijayawada'}, {profile?.state || 'Andhra Pradesh'}
+            {profile?.city && profile?.state ? `${profile.city}, ${profile.state}` : profile?.city || profile?.state || 'Location set via GPS'}
           </span>
         </div>
       </div>
